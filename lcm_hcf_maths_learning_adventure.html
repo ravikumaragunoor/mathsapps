@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="LCM & HCF">
+    <meta name="description" content="Interactive Class VI Mathematics learning app for LCM and HCF with step-by-step division, Euclid's continued division, factor trees, practice, and quizzes.">
+    <title>LCM & HCF – Maths Learning Adventure</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka for friendly headings & Nunito for crisp readability -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 50%, #fdf2f8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .math-badge {
+            font-family: 'Fredoka', sans-serif;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .math-badge:hover {
+            transform: scale(1.1) rotate(-2deg);
+        }
+        .btn-3d {
+            transition: all 0.15s ease;
+            border-bottom-width: 4px;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.85) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .pop-in {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            70% { transform: scale(1.03); box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        .bell-ringing {
+            animation: pulseRing 0.8s ease-out;
+        }
+        .div-table-row {
+            animation: popIn 0.3s ease-out forwards;
+        }
+        /* Custom scrollbar for horizontal tables on small screens */
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        /* Clean classroom-ready print styles for Printable Worksheets */
+        @media print {
+            body {
+                background: #ffffff !important;
+            }
+            header, nav, footer, .no-print, #toast-banner {
+                display: none !important;
+            }
+            .app-section {
+                display: none !important;
+            }
+            #sec-worksheet {
+                display: block !important;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .print-break-inside-avoid {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col">
+
+    <!-- Top Sticky Header & Rewards Bar -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-md border-b-4 border-indigo-500">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+            <!-- Brand Logo -->
+            <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white flex items-center justify-center text-2xl shadow-md group-hover:rotate-6 transition-transform">
+                    <i class="fa-solid fa-shapes"></i>
+                </div>
+                <div>
+                    <div class="font-heading text-lg sm:text-xl font-bold bg-gradient-to-r from-indigo-600 to-pink-600 bg-clip-text text-transparent leading-tight">
+                        LCM &amp; HCF Adventure
+                    </div>
+                    <div class="text-[11px] sm:text-xs font-extrabold text-indigo-700 tracking-wide">
+                        Class VI Maths • PREPARED BY RAVI KUMAR AGUNOOR TGT MATHEMATICS
+                    </div>
+                </div>
+            </button>
+
+            <!-- Star Rewards & Quick Home Button -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="downloadStandaloneHTML()" class="no-print btn-3d bg-indigo-500 hover:bg-indigo-600 border-indigo-700 text-white px-3 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow" title="Download this app as index.html to host or share offline">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hidden md:inline">Save Site</span>
+                </button>
+                <button id="voice-toggle-btn" onclick="toggleVoiceNarration()" class="btn-3d bg-teal-500 hover:bg-teal-600 border-teal-700 text-white px-3 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow" title="Toggle Audio Narration">
+                    <i id="voice-toggle-icon" class="fa-solid fa-volume-xmark"></i>
+                    <span class="hidden sm:inline" id="voice-toggle-label">Audio Off</span>
+                </button>
+                <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-400 px-3 py-1.5 rounded-full shadow-sm" title="Earn stars by completing lessons, practice & quizzes!">
+                    <i class="fa-solid fa-star text-amber-500 text-base sm:text-lg animate-pulse"></i>
+                    <span id="star-count" class="font-heading font-bold text-amber-800 text-sm sm:text-base">0</span>
+                    <span class="hidden sm:inline text-xs font-bold text-amber-700">Stars</span>
+                </div>
+                <button onclick="navigateTo('home')" class="btn-3d bg-indigo-500 hover:bg-indigo-600 border-indigo-700 text-white px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-house"></i>
+                    <span class="hidden sm:inline">Home</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Secondary Quick Navigation Pills -->
+        <nav class="bg-indigo-50/90 border-t border-indigo-100 px-2 py-2 overflow-x-auto">
+            <div class="max-w-7xl mx-auto flex items-center gap-1.5 sm:gap-2 min-w-max">
+                <button onclick="navigateTo('home')" data-nav="home" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-sm">
+                    <i class="fa-solid fa-house mr-1"></i> Home
+                </button>
+                <button onclick="navigateTo('concepts')" data-nav="concepts" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-700 hover:bg-white">
+                    <i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> Basics &amp; Concepts
+                </button>
+                <button onclick="navigateTo('learn-lcm')" data-nav="learn-lcm" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-700 hover:bg-white">
+                    <i class="fa-solid fa-arrow-up-right-dots text-blue-500 mr-1"></i> Learn LCM
+                </button>
+                <button onclick="navigateTo('learn-hcf')" data-nav="learn-hcf" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-700 hover:bg-white">
+                    <i class="fa-solid fa-scissors text-emerald-500 mr-1"></i> Learn HCF
+                </button>
+                <button onclick="navigateTo('calculator')" data-nav="calculator" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-700 hover:bg-white">
+                    <i class="fa-solid fa-calculator text-purple-500 mr-1"></i> Calculator &amp; Compare
+                </button>
+                <button onclick="navigateTo('reallife')" data-nav="reallife" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-700 hover:bg-white">
+                    <i class="fa-solid fa-earth-asia text-orange-500 mr-1"></i> Real-Life Maths
+                </button>
+                <button onclick="navigateTo('practice')" data-nav="practice" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-700 hover:bg-white">
+                    <i class="fa-solid fa-pencil text-pink-500 mr-1"></i> Practice (30 Qs)
+                </button>
+                <button onclick="navigateTo('quiz')" data-nav="quiz" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-700 hover:bg-white">
+                    <i class="fa-solid fa-trophy text-yellow-500 mr-1"></i> Quiz Challenge
+                </button>
+                <button onclick="navigateTo('assessment')" data-nav="assessment" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-700 hover:bg-white">
+                    <i class="fa-solid fa-clipboard-check text-teal-600 mr-1"></i> Final Assessment
+                </button>
+                <button onclick="navigateTo('worksheet')" data-nav="worksheet" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-700 hover:bg-white">
+                    <i class="fa-solid fa-print text-indigo-600 mr-1"></i> Print Worksheet
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Floating Encouraging Toast Notification -->
+    <div id="toast-banner" class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border-2 border-amber-400 flex items-center gap-3 pop-in">
+        <div id="toast-icon" class="text-2xl text-amber-400"><i class="fa-solid fa-star"></i></div>
+        <div>
+            <div id="toast-title" class="font-heading font-bold text-sm text-amber-300">Awesome Job!</div>
+            <div id="toast-msg" class="text-xs text-slate-200">You earned +5 Stars!</div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8">
+
+        <!-- =========================================================
+             SECTION 1: HOME SCREEN
+             ========================================================= -->
+        <section id="sec-home" class="app-section space-y-8 pop-in">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white p-6 sm:p-10 shadow-xl">
+                <div class="relative z-10 max-w-3xl space-y-4">
+                    <div class="inline-flex flex-wrap items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold">
+                        <span><i class="fa-solid fa-graduation-cap text-yellow-300"></i> Class VI Interactive Maths Lab</span>
+                        <span class="hidden sm:inline">•</span>
+                        <span class="text-yellow-200 uppercase tracking-wide">PREPARED BY RAVI KUMAR AGUNOOR TGT MATHEMATICS</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-5xl font-bold leading-tight">
+                        Welcome to LCM &amp; HCF Learning Adventure!
+                    </h1>
+                    <p class="text-base sm:text-xl text-indigo-100 font-semibold">
+                        Learn LCM and HCF step by step with colourful animations, factor trees, division tables, real-life games, and fun challenges!
+                    </p>
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <button onclick="navigateTo('concepts')" class="btn-3d bg-amber-400 hover:bg-amber-300 border-amber-600 text-slate-900 px-5 py-3 rounded-2xl font-bold text-base shadow-lg flex items-center gap-2">
+                            <i class="fa-solid fa-book-open"></i> Start with Basics
+                        </button>
+                        <button onclick="navigateTo('calculator')" class="btn-3d bg-white/20 hover:bg-white/30 border-white/40 text-white px-5 py-3 rounded-2xl font-bold text-base backdrop-blur-sm flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Try Live Calculator
+                        </button>
+                    </div>
+                </div>
+                <!-- Decorative Floating Numbers -->
+                <div class="hidden lg:flex absolute right-8 top-1/2 -translate-y-1/2 gap-4 opacity-90 select-none">
+                    <div class="w-24 h-24 rounded-3xl bg-yellow-400 text-slate-900 font-heading text-4xl font-bold flex items-center justify-center shadow-lg -rotate-6">12</div>
+                    <div class="w-24 h-24 rounded-3xl bg-emerald-400 text-slate-900 font-heading text-4xl font-bold flex items-center justify-center shadow-lg rotate-6 mt-8">18</div>
+                    <div class="w-24 h-24 rounded-3xl bg-sky-300 text-slate-900 font-heading text-4xl font-bold flex items-center justify-center shadow-lg -rotate-3">36</div>
+                </div>
+            </div>
+
+            <!-- Four Main Navigation Buttons -->
+            <div>
+                <h2 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-compass text-indigo-600"></i> Choose Your Learning Path
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <!-- 1. Learn LCM -->
+                    <button onclick="navigateTo('learn-lcm')" class="group text-left bg-white rounded-3xl p-6 shadow-md hover:shadow-xl border-b-8 border-blue-500 transition-all hover:-translate-y-1">
+                        <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-arrow-up-right-dots"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-blue-950 mb-1">1. Learn LCM</h3>
+                        <p class="text-sm text-slate-600 font-semibold mb-4">
+                            Master Least Common Multiple using Division Tables &amp; Factor Trees!
+                        </p>
+                        <span class="inline-flex items-center gap-1 text-blue-600 font-bold text-sm">
+                            Start Lesson <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </span>
+                    </button>
+
+                    <!-- 2. Learn HCF -->
+                    <button onclick="navigateTo('learn-hcf')" class="group text-left bg-white rounded-3xl p-6 shadow-md hover:shadow-xl border-b-8 border-emerald-500 transition-all hover:-translate-y-1">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-scissors"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-emerald-950 mb-1">2. Learn HCF</h3>
+                        <p class="text-sm text-slate-600 font-semibold mb-4">
+                            Find Highest Common Factor using Euclid's Continued Division &amp; Prime Factors!
+                        </p>
+                        <span class="inline-flex items-center gap-1 text-emerald-600 font-bold text-sm">
+                            Start Lesson <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </span>
+                    </button>
+
+                    <!-- 3. Practice Zone -->
+                    <button onclick="navigateTo('practice')" class="group text-left bg-white rounded-3xl p-6 shadow-md hover:shadow-xl border-b-8 border-pink-500 transition-all hover:-translate-y-1">
+                        <div class="w-14 h-14 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-pencil"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-pink-950 mb-1">3. Practice Zone</h3>
+                        <p class="text-sm text-slate-600 font-semibold mb-4">
+                            Solve 30 interactive problems with step-by-step hints and solutions!
+                        </p>
+                        <span class="inline-flex items-center gap-1 text-pink-600 font-bold text-sm">
+                            Start Practising <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </span>
+                    </button>
+
+                    <!-- 4. Quiz Challenge -->
+                    <button onclick="navigateTo('quiz')" class="group text-left bg-white rounded-3xl p-6 shadow-md hover:shadow-xl border-b-8 border-amber-500 transition-all hover:-translate-y-1">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-amber-950 mb-1">4. Quiz Challenge</h3>
+                        <p class="text-sm text-slate-600 font-semibold mb-4">
+                            Take a 10-question timed-free quiz and become a Maths Champion!
+                        </p>
+                        <span class="inline-flex items-center gap-1 text-amber-600 font-bold text-sm">
+                            Play Quiz <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Extra Modules Quick Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="navigateTo('concepts')" class="bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 rounded-2xl p-4 flex items-center gap-4 text-left transition">
+                    <div class="w-12 h-12 rounded-xl bg-amber-400 text-white flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <div>
+                        <div class="font-heading font-bold text-amber-950">Concept Builder</div>
+                        <div class="text-xs text-amber-800 font-semibold">Factors, Multiples, Primes &amp; Composites</div>
+                    </div>
+                </button>
+                <button onclick="navigateTo('reallife')" class="bg-orange-50 hover:bg-orange-100 border-2 border-orange-200 rounded-2xl p-4 flex items-center gap-4 text-left transition">
+                    <div class="w-12 h-12 rounded-xl bg-orange-500 text-white flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                    <div>
+                        <div class="font-heading font-bold text-orange-950">Real-Life Applications</div>
+                        <div class="text-xs text-orange-800 font-semibold">Ringing Bells, Running Tracks &amp; Chocolates</div>
+                    </div>
+                </button>
+                <button onclick="navigateTo('assessment')" class="bg-teal-50 hover:bg-teal-100 border-2 border-teal-200 rounded-2xl p-4 flex items-center gap-4 text-left transition">
+                    <div class="w-12 h-12 rounded-xl bg-teal-600 text-white flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <div>
+                        <div class="font-heading font-bold text-teal-950">Final Assessment</div>
+                        <div class="text-xs text-teal-800 font-semibold">12-Question Checkup &amp; Report Card</div>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECTION 2: CONCEPTUAL LEARNING
+             ========================================================= -->
+        <section id="sec-concepts" class="app-section hidden space-y-6 pop-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-t-8 border-amber-400">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Step 1 • Building Blocks</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Conceptual Learning: Know Your Numbers!</h2>
+                    </div>
+                    <button onclick="navigateTo('learn-lcm')" class="btn-3d bg-blue-500 hover:bg-blue-600 border-blue-700 text-white px-4 py-2 rounded-xl font-bold text-sm">
+                        Next: Learn LCM <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Grid of A, B, C, D -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- A. Factor -->
+                    <div class="bg-sky-50 rounded-2xl p-5 border-2 border-sky-200 space-y-3">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-xl bg-sky-500 text-white font-heading font-bold text-xl flex items-center justify-center">A</span>
+                                <h3 class="text-xl font-bold text-sky-950">What is a Factor?</h3>
+                            </div>
+                            <button onclick="speakText('What is a Factor? A factor of a number divides that number exactly without leaving any remainder. For example, factors of 12 are 1, 2, 3, 4, 6, and 12.')" class="bg-sky-200 hover:bg-sky-300 text-sky-950 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 shrink-0" title="Listen to explanation">
+                                <i class="fa-solid fa-volume-high"></i> Read
+                            </button>
+                        </div>
+                        <p class="text-slate-700 font-semibold text-sm sm:text-base">
+                            A <strong>factor</strong> of a number divides that number <strong>exactly</strong> without leaving any remainder!
+                        </p>
+                        <div class="bg-white rounded-xl p-4 border border-sky-200">
+                            <div class="text-xs font-bold text-sky-700 uppercase mb-2">Example: Factors of 12</div>
+                            <div class="flex flex-wrap gap-2 mb-2">
+                                <span class="math-badge px-3 py-1 rounded-lg bg-sky-500 text-white font-bold text-lg">1</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-sky-500 text-white font-bold text-lg">2</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-sky-500 text-white font-bold text-lg">3</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-sky-500 text-white font-bold text-lg">4</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-sky-500 text-white font-bold text-lg">6</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-sky-500 text-white font-bold text-lg">12</span>
+                            </div>
+                            <p class="text-xs text-slate-500 font-semibold">Because 1×12=12, 2×6=12, and 3×4=12. Factors are finite (limited).</p>
+                        </div>
+                        <!-- Interactive Factor Finder -->
+                        <div class="pt-1 flex items-center gap-2">
+                            <label class="text-xs font-bold text-sky-900">Try another number:</label>
+                            <input type="number" id="concept-factor-input" value="18" min="1" max="100" class="w-20 px-2.5 py-1 rounded-lg border-2 border-sky-300 font-bold text-center">
+                            <button onclick="updateConceptFactor()" class="bg-sky-600 text-white px-3 py-1 rounded-lg text-xs font-bold hover:bg-sky-700">Show Factors</button>
+                        </div>
+                        <div id="concept-factor-output" class="text-sm font-bold text-sky-900 bg-sky-100/70 px-3 py-2 rounded-lg">
+                            Factors of 18 = 1, 2, 3, 6, 9, 18
+                        </div>
+                    </div>
+
+                    <!-- B. Multiple -->
+                    <div class="bg-purple-50 rounded-2xl p-5 border-2 border-purple-200 space-y-3">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-xl bg-purple-500 text-white font-heading font-bold text-xl flex items-center justify-center">B</span>
+                                <h3 class="text-xl font-bold text-purple-950">What is a Multiple?</h3>
+                            </div>
+                            <button onclick="speakText('What is a Multiple? A multiple is what we get when we multiply a number by 1, 2, 3, 4 and so on, just like its multiplication table. For example, multiples of 4 are 4, 8, 12, 16, 20, 24.')" class="bg-purple-200 hover:bg-purple-300 text-purple-950 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 shrink-0" title="Listen to explanation">
+                                <i class="fa-solid fa-volume-high"></i> Read
+                            </button>
+                        </div>
+                        <p class="text-slate-700 font-semibold text-sm sm:text-base">
+                            A <strong>multiple</strong> is what we get when we multiply a number by 1, 2, 3, 4... (just like its multiplication table!).
+                        </p>
+                        <div class="bg-white rounded-xl p-4 border border-purple-200">
+                            <div class="text-xs font-bold text-purple-700 uppercase mb-2">Example: Multiples of 4</div>
+                            <div class="flex flex-wrap gap-2 mb-2">
+                                <span class="math-badge px-3 py-1 rounded-lg bg-purple-500 text-white font-bold text-lg">4</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-purple-500 text-white font-bold text-lg">8</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-purple-500 text-white font-bold text-lg">12</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-purple-500 text-white font-bold text-lg">16</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-purple-500 text-white font-bold text-lg">20</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-purple-500 text-white font-bold text-lg">24...</span>
+                            </div>
+                            <p class="text-xs text-slate-500 font-semibold">Multiples go on forever (infinite)!</p>
+                        </div>
+                        <!-- Interactive Multiple Finder -->
+                        <div class="pt-1 flex items-center gap-2">
+                            <label class="text-xs font-bold text-purple-900">Try another number:</label>
+                            <input type="number" id="concept-multiple-input" value="6" min="1" max="50" class="w-20 px-2.5 py-1 rounded-lg border-2 border-purple-300 font-bold text-center">
+                            <button onclick="updateConceptMultiple()" class="bg-purple-600 text-white px-3 py-1 rounded-lg text-xs font-bold hover:bg-purple-700">Show Multiples</button>
+                        </div>
+                        <div id="concept-multiple-output" class="text-sm font-bold text-purple-900 bg-purple-100/70 px-3 py-2 rounded-lg">
+                            Multiples of 6 = 6, 12, 18, 24, 30, 36...
+                        </div>
+                    </div>
+
+                    <!-- C. Prime Numbers -->
+                    <div class="bg-emerald-50 rounded-2xl p-5 border-2 border-emerald-200 space-y-3">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-xl bg-emerald-500 text-white font-heading font-bold text-xl flex items-center justify-center">C</span>
+                                <h3 class="text-xl font-bold text-emerald-950">What are Prime Numbers?</h3>
+                            </div>
+                            <button onclick="speakText('What are Prime Numbers? A number greater than 1 that has only two factors: 1 and itself. Examples are 2, 3, 5, 7, 11, 13, 17, 19. Fun fact: 2 is the smallest and only even prime number!')" class="bg-emerald-200 hover:bg-emerald-300 text-emerald-950 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 shrink-0" title="Listen to explanation">
+                                <i class="fa-solid fa-volume-high"></i> Read
+                            </button>
+                        </div>
+                        <p class="text-slate-700 font-semibold text-sm sm:text-base">
+                            A number greater than 1 that has <strong>only two factors</strong>: <strong>1</strong> and <strong>itself</strong>.
+                        </p>
+                        <div class="bg-white rounded-xl p-4 border border-emerald-200">
+                            <div class="text-xs font-bold text-emerald-700 uppercase mb-2">First Few Prime Numbers:</div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="math-badge px-3 py-1 rounded-lg bg-emerald-500 text-white font-bold text-lg">2</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-emerald-500 text-white font-bold text-lg">3</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-emerald-500 text-white font-bold text-lg">5</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-emerald-500 text-white font-bold text-lg">7</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-emerald-500 text-white font-bold text-lg">11</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-emerald-500 text-white font-bold text-lg">13</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-emerald-500 text-white font-bold text-lg">17</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-emerald-500 text-white font-bold text-lg">19</span>
+                            </div>
+                            <p class="text-xs text-emerald-800 font-bold mt-2"><i class="fa-solid fa-star text-amber-500"></i> Fun Fact: 2 is the smallest and ONLY even prime number!</p>
+                        </div>
+                    </div>
+
+                    <!-- D. Composite Numbers -->
+                    <div class="bg-rose-50 rounded-2xl p-5 border-2 border-rose-200 space-y-3">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-xl bg-rose-500 text-white font-heading font-bold text-xl flex items-center justify-center">D</span>
+                                <h3 class="text-xl font-bold text-rose-950">What are Composite Numbers?</h3>
+                            </div>
+                            <button onclick="speakText('What are Composite Numbers? A number greater than 1 that has more than two factors is called a composite number. Examples are 4, 6, 8, 9, 10, 12, 15. Note that 1 is neither prime nor composite.')" class="bg-rose-200 hover:bg-rose-300 text-rose-950 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 shrink-0" title="Listen to explanation">
+                                <i class="fa-solid fa-volume-high"></i> Read
+                            </button>
+                        </div>
+                        <p class="text-slate-700 font-semibold text-sm sm:text-base">
+                            A number greater than 1 that has <strong>more than two factors</strong> is called a composite number.
+                        </p>
+                        <div class="bg-white rounded-xl p-4 border border-rose-200">
+                            <div class="text-xs font-bold text-rose-700 uppercase mb-2">Examples of Composite Numbers:</div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="math-badge px-3 py-1 rounded-lg bg-rose-500 text-white font-bold text-lg">4</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-rose-500 text-white font-bold text-lg">6</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-rose-500 text-white font-bold text-lg">8</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-rose-500 text-white font-bold text-lg">9</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-rose-500 text-white font-bold text-lg">10</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-rose-500 text-white font-bold text-lg">12</span>
+                                <span class="math-badge px-3 py-1 rounded-lg bg-rose-500 text-white font-bold text-lg">15</span>
+                            </div>
+                            <p class="text-xs text-rose-800 font-bold mt-2"><i class="fa-solid fa-circle-info"></i> Note: 1 is neither prime nor composite!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- E. Difference Between LCM and HCF -->
+                <div class="mt-8 bg-gradient-to-br from-indigo-50 via-white to-emerald-50 rounded-3xl p-6 border-2 border-indigo-200">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-heading font-bold text-xl flex items-center justify-center">E</span>
+                        <h3 class="text-2xl font-bold text-slate-900">Difference Between LCM and HCF</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- LCM Card -->
+                        <div class="bg-white rounded-2xl p-5 border-2 border-blue-300 shadow-sm space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 font-extrabold text-xs">L.C.M.</span>
+                                <i class="fa-solid fa-bell text-2xl text-blue-500"></i>
+                            </div>
+                            <h4 class="text-xl font-bold text-blue-900">Least Common Multiple</h4>
+                            <ul class="text-sm text-slate-700 font-semibold space-y-2">
+                                <li><i class="fa-solid fa-check text-blue-500 mr-1.5"></i> The <strong>smallest</strong> number that is a multiple of both given numbers.</li>
+                                <li><i class="fa-solid fa-check text-blue-500 mr-1.5"></i> Always <strong>greater than or equal to</strong> the larger number.</li>
+                                <li class="bg-blue-50 p-3 rounded-xl text-blue-900">
+                                    <strong>Real-Life Situation:</strong> Bus A comes every <strong>4 mins</strong> and Bus B comes every <strong>6 mins</strong>. When will both buses meet at the stop together? <br>
+                                    <span class="text-blue-700 font-extrabold">Answer: LCM of 4 and 6 = 12 minutes!</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- HCF Card -->
+                        <div class="bg-white rounded-2xl p-5 border-2 border-emerald-300 shadow-sm space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-xs">H.C.F.</span>
+                                <i class="fa-solid fa-gifts text-2xl text-emerald-500"></i>
+                            </div>
+                            <h4 class="text-xl font-bold text-emerald-900">Highest Common Factor</h4>
+                            <ul class="text-sm text-slate-700 font-semibold space-y-2">
+                                <li><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i> The <strong>greatest</strong> number that divides both given numbers completely.</li>
+                                <li><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i> Always <strong>less than or equal to</strong> the smaller number.</li>
+                                <li class="bg-emerald-50 p-3 rounded-xl text-emerald-900">
+                                    <strong>Real-Life Situation:</strong> You have <strong>12 chocolates</strong> and <strong>18 candies</strong> to pack into identical gift boxes with nothing left over. Maximum boxes? <br>
+                                    <span class="text-emerald-700 font-extrabold">Answer: HCF of 12 and 18 = 6 boxes!</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECTION 3: LEARN LCM (DIVISION & PRIME FACTORISATION)
+             ========================================================= -->
+        <section id="sec-learn-lcm" class="app-section hidden space-y-6 pop-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-t-8 border-blue-500">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="bg-blue-100 text-blue-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Module 2 • Least Common Multiple</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Learn LCM Step by Step</h2>
+                    </div>
+                    <button onclick="navigateTo('learn-hcf')" class="btn-3d bg-emerald-500 hover:bg-emerald-600 border-emerald-700 text-white px-4 py-2 rounded-xl font-bold text-sm">
+                        Next: Learn HCF <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Interactive Controls for Any Two Numbers -->
+                <div class="bg-blue-50 p-4 sm:p-5 rounded-2xl border border-blue-200 mb-6 flex flex-wrap items-end gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-blue-900 uppercase mb-1">First Number</label>
+                        <input type="number" id="lcm-in-a" value="12" min="1" max="500" class="w-28 sm:w-32 px-3 py-2 rounded-xl border-2 border-blue-300 font-heading text-xl font-bold text-center focus:outline-none focus:border-blue-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-blue-900 uppercase mb-1">Second Number</label>
+                        <input type="number" id="lcm-in-b" value="18" min="1" max="500" class="w-28 sm:w-32 px-3 py-2 rounded-xl border-2 border-blue-300 font-heading text-xl font-bold text-center focus:outline-none focus:border-blue-600">
+                    </div>
+                    <button onclick="loadInteractiveLCM()" class="btn-3d bg-blue-600 hover:bg-blue-700 border-blue-800 text-white px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base">
+                        <i class="fa-solid fa-play mr-1"></i> Animate LCM
+                    </button>
+                    <button onclick="document.getElementById('lcm-in-a').value=12; document.getElementById('lcm-in-b').value=18; loadInteractiveLCM();" class="px-3 py-2.5 bg-white text-blue-700 border border-blue-300 rounded-xl font-bold text-sm hover:bg-blue-100">
+                        Reset (12 &amp; 18)
+                    </button>
+                </div>
+
+                <!-- Method 1: LCM Division Method -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-8">
+                    <div class="lg:col-span-6 bg-slate-50 rounded-2xl p-5 border-2 border-slate-200">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-blue-950">Method 1: Common Division Method</h3>
+                            <span id="lcm-step-badge" class="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full">Step 1 of 5</span>
+                        </div>
+
+                        <!-- Animated Division Table -->
+                        <div id="lcm-div-table-container" class="bg-white rounded-xl p-5 border border-slate-200 font-heading text-2xl sm:text-3xl overflow-x-auto min-h-[240px] flex flex-col justify-center">
+                            <!-- Dynamically populated -->
+                        </div>
+
+                        <!-- Step Navigation Buttons -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 mt-4">
+                            <button id="lcm-prev-btn" onclick="stepLCM(-1)" class="btn-3d bg-slate-200 hover:bg-slate-300 border-slate-400 text-slate-800 px-4 py-2 rounded-xl font-bold text-sm disabled:opacity-40">
+                                <i class="fa-solid fa-backward-step mr-1"></i> Previous Step
+                            </button>
+                            <button onclick="showAllLCMSteps()" class="px-3 py-2 text-blue-700 font-bold text-sm hover:underline">
+                                Show All Steps
+                            </button>
+                            <button id="lcm-next-btn" onclick="stepLCM(1)" class="btn-3d bg-blue-600 hover:bg-blue-700 border-blue-800 text-white px-5 py-2 rounded-xl font-bold text-sm disabled:opacity-40">
+                                Next Step <i class="fa-solid fa-forward-step ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Teacher's Live Explanation Box -->
+                    <div class="lg:col-span-6 bg-amber-50 rounded-2xl p-5 border-2 border-amber-200 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center text-xl font-bold shadow">
+                                <i class="fa-solid fa-chalkboard-user"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <h4 class="font-bold text-amber-950 text-lg">Teacher's Step Explanation</h4>
+                                <p class="text-xs text-amber-800 font-semibold">Watch how prime divisors divide the numbers!</p>
+                            </div>
+                            <button onclick="speakElementText('lcm-step-explanation')" class="bg-amber-200 hover:bg-amber-300 text-amber-950 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shrink-0" title="Read this step aloud">
+                                <i class="fa-solid fa-volume-high"></i> Read
+                            </button>
+                        </div>
+
+                        <div id="lcm-step-explanation" class="bg-white p-4 rounded-xl border border-amber-200 text-slate-700 text-base leading-relaxed font-semibold min-h-[120px]">
+                            <!-- Dynamically populated -->
+                        </div>
+
+                        <div id="lcm-final-box" class="hidden bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-4 rounded-xl shadow-md pop-in">
+                            <div class="text-xs uppercase font-bold text-blue-100">Final LCM Calculation</div>
+                            <div id="lcm-final-formula" class="font-heading text-xl sm:text-2xl font-bold mt-1"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Method 2: LCM Prime Factorisation Method (Factor Trees) -->
+                <div class="bg-indigo-50/70 rounded-3xl p-6 border-2 border-indigo-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h3 class="text-xl sm:text-2xl font-bold text-indigo-950">Method 2: Prime Factorisation Method (Factor Trees)</h3>
+                        <button onclick="speakText('Prime Factorisation Method for LCM. Break each number into its prime factors using a factor tree, write them in exponential power form, and take every prime factor with its highest power.')" class="bg-indigo-200 hover:bg-indigo-300 text-indigo-950 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1" title="Read explanation aloud">
+                            <i class="fa-solid fa-volume-high"></i> Read Rule
+                        </button>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-700 font-semibold mb-5">
+                        Break each number into its prime factors using a <strong>Factor Tree</strong>, write them in <strong>exponential (power) form</strong>, and take <strong>every prime factor with its highest power</strong>!
+                    </p>
+
+                    <div id="lcm-prime-trees" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-5">
+                        <!-- Dynamically rendered SVG Factor Trees -->
+                    </div>
+
+                    <div id="lcm-prime-summary" class="bg-white rounded-2xl p-5 border-2 border-indigo-300 space-y-2">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECTION 4: LEARN HCF (CONTINUED DIVISION & PRIME FACTORISATION)
+             ========================================================= -->
+        <section id="sec-learn-hcf" class="app-section hidden space-y-6 pop-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-t-8 border-emerald-500">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Module 3 • Highest Common Factor</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Learn HCF Step by Step</h2>
+                    </div>
+                    <button onclick="navigateTo('calculator')" class="btn-3d bg-purple-600 hover:bg-purple-700 border-purple-800 text-white px-4 py-2 rounded-xl font-bold text-sm">
+                        Next: Calculator &amp; Compare <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Interactive Controls for Any Two Numbers -->
+                <div class="bg-emerald-50 p-4 sm:p-5 rounded-2xl border border-emerald-200 mb-6 flex flex-wrap items-end gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-emerald-900 uppercase mb-1">First Number</label>
+                        <input type="number" id="hcf-in-a" value="56" min="1" max="999" class="w-28 sm:w-32 px-3 py-2 rounded-xl border-2 border-emerald-300 font-heading text-xl font-bold text-center focus:outline-none focus:border-emerald-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-emerald-900 uppercase mb-1">Second Number</label>
+                        <input type="number" id="hcf-in-b" value="64" min="1" max="999" class="w-28 sm:w-32 px-3 py-2 rounded-xl border-2 border-emerald-300 font-heading text-xl font-bold text-center focus:outline-none focus:border-emerald-600">
+                    </div>
+                    <button onclick="loadInteractiveHCF()" class="btn-3d bg-emerald-600 hover:bg-emerald-700 border-emerald-800 text-white px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base">
+                        <i class="fa-solid fa-play mr-1"></i> Animate HCF
+                    </button>
+                    <button onclick="document.getElementById('hcf-in-a').value=56; document.getElementById('hcf-in-b').value=64; loadInteractiveHCF();" class="px-3 py-2.5 bg-white text-emerald-700 border border-emerald-300 rounded-xl font-bold text-sm hover:bg-emerald-100">
+                        Example (56 &amp; 64)
+                    </button>
+                    <button onclick="document.getElementById('hcf-in-a').value=12; document.getElementById('hcf-in-b').value=18; loadInteractiveHCF();" class="px-3 py-2.5 bg-white text-emerald-700 border border-emerald-300 rounded-xl font-bold text-sm hover:bg-emerald-100">
+                        Example (12 &amp; 18)
+                    </button>
+                </div>
+
+                <!-- Euclid's Continued Division Intro Banner -->
+                <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-200 rounded-2xl p-5 mb-6 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-emerald-900 font-bold text-lg">
+                            <i class="fa-solid fa-landmark text-emerald-600"></i>
+                            <span>HCF by Continued Division Method (Invented by Euclid)</span>
+                        </div>
+                        <button onclick="speakText('HCF by Continued Division Method, invented by the famous Greek mathematician Euclid. Divide the larger number by the smaller and then divide the previous divisor by the remainder until the remainder is 0. The last divisor is the HCF of the numbers.')" class="bg-emerald-200 hover:bg-emerald-300 text-emerald-950 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1" title="Read Euclid's rule aloud">
+                            <i class="fa-solid fa-volume-high"></i> Read Rule
+                        </button>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-700 font-semibold leading-relaxed">
+                        This method of division was invented by the famous Greek mathematician <strong>Euclid</strong>.
+                        Divide the <strong>larger number by the smaller</strong> and then divide the <strong>previous divisor by the remainder</strong> until the remainder is <strong>0</strong>. The <strong>last divisor</strong> is the HCF of the numbers.
+                        This method is useful to find the HCF of larger numbers.
+                    </p>
+                    <div class="bg-white/90 rounded-xl p-4 border border-emerald-200 text-sm sm:text-base font-semibold text-slate-800">
+                        <div class="text-emerald-800 font-bold mb-1">Example-2. Find the HCF of 56 and 64</div>
+                        <pre class="font-mono text-sm sm:text-base text-slate-900 leading-snug overflow-x-auto bg-slate-50 p-3 rounded-lg border border-slate-200">Solution:
+             56) 64 (1
+                -56
+                 ──
+Last divisor  8) 56 (7
+                -56
+                 ──
+       Remainder  0</pre>
+                        <p class="mt-2 text-emerald-900 font-bold">Last divisor is 8 when remainder becomes 0. Thus, HCF of 56 and 64 is 8.</p>
+                    </div>
+                </div>
+
+                <!-- Method 1: HCF Continued Division Method -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-8">
+                    <div class="lg:col-span-7 bg-slate-50 rounded-2xl p-5 border-2 border-slate-200">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-emerald-950">Method 1: Continued Division Method</h3>
+                            <span id="hcf-step-badge" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full">Step 1 of 2</span>
+                        </div>
+
+                        <div id="hcf-div-table-container" class="bg-white rounded-xl p-5 border border-slate-200 font-heading text-xl sm:text-2xl overflow-x-auto min-h-[240px]">
+                            <!-- Dynamically populated -->
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 mt-4">
+                            <button id="hcf-prev-btn" onclick="stepHCF(-1)" class="btn-3d bg-slate-200 hover:bg-slate-300 border-slate-400 text-slate-800 px-4 py-2 rounded-xl font-bold text-sm disabled:opacity-40">
+                                <i class="fa-solid fa-backward-step mr-1"></i> Previous Step
+                            </button>
+                            <button onclick="showAllHCFSteps()" class="px-3 py-2 text-emerald-700 font-bold text-sm hover:underline">
+                                Show All Steps
+                            </button>
+                            <button id="hcf-next-btn" onclick="stepHCF(1)" class="btn-3d bg-emerald-600 hover:bg-emerald-700 border-emerald-800 text-white px-5 py-2 rounded-xl font-bold text-sm disabled:opacity-40">
+                                Next Step <i class="fa-solid fa-forward-step ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Teacher's Live Explanation Box -->
+                    <div class="lg:col-span-5 bg-teal-50 rounded-2xl p-5 border-2 border-teal-200 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-full bg-teal-500 text-white flex items-center justify-center text-xl font-bold shadow">
+                                <i class="fa-solid fa-chalkboard-user"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <h4 class="font-bold text-teal-950 text-lg">Euclid's Step-by-Step Rule</h4>
+                                <p class="text-xs text-teal-800 font-semibold">Previous divisor becomes the new dividend!</p>
+                            </div>
+                            <button onclick="speakElementText('hcf-step-explanation')" class="bg-teal-200 hover:bg-teal-300 text-teal-950 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shrink-0" title="Read this step aloud">
+                                <i class="fa-solid fa-volume-high"></i> Read
+                            </button>
+                        </div>
+
+                        <div id="hcf-step-explanation" class="bg-white p-4 rounded-xl border border-teal-200 text-slate-700 text-base leading-relaxed font-semibold min-h-[130px]">
+                            <!-- Dynamically populated -->
+                        </div>
+
+                        <div id="hcf-final-box" class="hidden bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4 rounded-xl shadow-md pop-in">
+                            <div class="text-xs uppercase font-bold text-emerald-100">Final HCF Result</div>
+                            <div id="hcf-final-formula" class="font-heading text-xl sm:text-2xl font-bold mt-1"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Method 2: HCF Prime Factorisation Method -->
+                <div class="bg-emerald-50/70 rounded-3xl p-6 border-2 border-emerald-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h3 class="text-xl sm:text-2xl font-bold text-emerald-950">Method 2: Prime Factorisation Method</h3>
+                        <button onclick="speakText('Prime Factorisation Method for HCF. HCF is obtained by multiplying only the common prime factors with their smallest powers.')" class="bg-emerald-200 hover:bg-emerald-300 text-emerald-950 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1" title="Read rule aloud">
+                            <i class="fa-solid fa-volume-high"></i> Read Rule
+                        </button>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-700 font-semibold mb-4">
+                        HCF is obtained by multiplying <strong>ONLY the common prime factors</strong> (shown in <span class="bg-emerald-500 text-white px-2 py-0.5 rounded font-bold">Green</span>) with their smallest powers! Non-common factors are shown in <span class="bg-rose-200 text-rose-900 px-2 py-0.5 rounded font-bold">Pink</span>.
+                    </p>
+
+                    <div id="hcf-prime-display" class="bg-white rounded-2xl p-5 border-2 border-emerald-300 space-y-4">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECTION 5: INTERACTIVE CALCULATOR & COMPARE BOTH METHODS
+             ========================================================= -->
+        <section id="sec-calculator" class="app-section hidden space-y-8 pop-in">
+            <!-- Dedicated Calculator -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-t-8 border-purple-500">
+                <span class="bg-purple-100 text-purple-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Interactive Tool</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1 mb-2">LCM &amp; HCF Step-by-Step Calculator</h2>
+                <p class="text-slate-600 font-semibold text-sm sm:text-base mb-6">
+                    Enter any two positive whole numbers, pick LCM or HCF, choose your preferred method, and see the complete solution!
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 bg-purple-50 p-5 rounded-2xl border border-purple-200 items-end">
+                    <div>
+                        <label class="block text-xs font-bold text-purple-950 uppercase mb-1">First Number</label>
+                        <input type="number" id="calc-num1" value="24" placeholder="e.g. 24" class="w-full px-3 py-2.5 rounded-xl border-2 border-purple-300 font-heading text-xl font-bold text-center focus:outline-none focus:border-purple-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-purple-950 uppercase mb-1">Second Number</label>
+                        <input type="number" id="calc-num2" value="36" placeholder="e.g. 36" class="w-full px-3 py-2.5 rounded-xl border-2 border-purple-300 font-heading text-xl font-bold text-center focus:outline-none focus:border-purple-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-purple-950 uppercase mb-1">Find What?</label>
+                        <select id="calc-type" class="w-full px-3 py-3 rounded-xl border-2 border-purple-300 font-bold text-slate-800 bg-white focus:outline-none focus:border-purple-600">
+                            <option value="LCM">LCM (Least Common Multiple)</option>
+                            <option value="HCF">HCF (Highest Common Factor)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-purple-950 uppercase mb-1">Which Method?</label>
+                        <select id="calc-method" class="w-full px-3 py-3 rounded-xl border-2 border-purple-300 font-bold text-slate-800 bg-white focus:outline-none focus:border-purple-600">
+                            <option value="DIVISION">Division / Continued Division Method</option>
+                            <option value="PRIME">Prime Factorisation</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button onclick="runDedicatedCalculator()" class="w-full btn-3d bg-purple-600 hover:bg-purple-700 border-purple-800 text-white py-3 px-4 rounded-xl font-bold text-base shadow">
+                            <i class="fa-solid fa-calculator mr-1"></i> Calculate
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Friendly Validation Error Box -->
+                <div id="calc-error" class="hidden mt-4 bg-rose-100 border-2 border-rose-400 text-rose-900 px-4 py-3 rounded-2xl font-bold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation text-rose-600 text-lg"></i>
+                    <span id="calc-error-msg"></span>
+                </div>
+
+                <!-- Calculator Result Output -->
+                <div id="calc-result-container" class="mt-6 bg-slate-50 rounded-2xl p-5 sm:p-6 border-2 border-slate-200 space-y-5">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <!-- Compare Both Methods Side by Side -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-t-8 border-indigo-500">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <span class="bg-indigo-100 text-indigo-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Side-by-Side Comparison</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Compare Both Methods for <span id="comp-nums-label" class="text-indigo-600">24 &amp; 36</span></h2>
+                    </div>
+                </div>
+
+                <!-- 4-Panel Comparison Grid -->
+                <div id="comparison-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <!-- Dynamically populated -->
+                </div>
+
+                <!-- Golden Property Verification Banner -->
+                <div id="golden-rule-box" class="bg-gradient-to-r from-amber-100 to-yellow-100 border-2 border-amber-400 rounded-2xl p-5 mb-8 text-center">
+                    <!-- Dynamically populated -->
+                </div>
+
+                <!-- Difference Table -->
+                <h3 class="text-xl font-bold text-slate-900 mb-3">Difference Between Division Method &amp; Prime Factorisation Method</h3>
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-left border-collapse text-sm sm:text-base">
+                        <thead>
+                            <tr class="bg-indigo-600 text-white">
+                                <th class="p-4 font-heading">Feature</th>
+                                <th class="p-4 font-heading">Division / Continued Division Method</th>
+                                <th class="p-4 font-heading">Prime Factorisation Method</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 font-semibold">
+                            <tr class="bg-white">
+                                <td class="p-4 font-bold text-slate-800">How we start</td>
+                                <td class="p-4">For LCM, write both numbers in one row. For HCF (Euclid), divide the larger number by the smaller number.</td>
+                                <td class="p-4">Find the prime factors of each number separately (using factor trees).</td>
+                            </tr>
+                            <tr class="bg-slate-50">
+                                <td class="p-4 font-bold text-slate-800">Finding LCM</td>
+                                <td class="p-4">Divide until all numbers become 1, then multiply <strong>all divisors</strong> on the left.</td>
+                                <td class="p-4">Multiply every prime factor with its <strong>highest power</strong>.</td>
+                            </tr>
+                            <tr class="bg-white">
+                                <td class="p-4 font-bold text-slate-800">Finding HCF</td>
+                                <td class="p-4"><strong>Continued Division Method (Euclid):</strong> Divide larger number by smaller, then divide previous divisor by remainder until remainder is <strong>0</strong>. The <strong>last divisor</strong> is the HCF.</td>
+                                <td class="p-4">Multiply ONLY the <strong>common prime factors</strong> with their <strong>lowest powers</strong>.</td>
+                            </tr>
+                            <tr class="bg-slate-50">
+                                <td class="p-4 font-bold text-slate-800">Best used when</td>
+                                <td class="p-4">Numbers are large or we want a fast calculation.</td>
+                                <td class="p-4">We want to see the building blocks (powers of primes) of each number.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECTION 6: REAL-LIFE APPLICATIONS
+             ========================================================= -->
+        <section id="sec-reallife" class="app-section hidden space-y-6 pop-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-t-8 border-orange-500">
+                <span class="bg-orange-100 text-orange-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Maths Around Us</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1 mb-2">Where Do We Use LCM &amp; HCF in Everyday Life?</h2>
+                <p class="text-slate-600 font-semibold mb-6">Click the interactive simulations below to see LCM and HCF in action!</p>
+
+                <!-- Interactive Simulators -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- Simulator 1: Two Ringing Bells (LCM) -->
+                    <div class="bg-blue-50 rounded-3xl p-6 border-2 border-blue-200 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full">LCM Simulator</span>
+                            <i class="fa-solid fa-bell text-2xl text-blue-600"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-blue-950">1. Two School Bells Ringing Together</h3>
+                        <p class="text-sm text-slate-700 font-semibold">
+                            School Bell A rings every <strong>4 minutes</strong> and Bell B rings every <strong>6 minutes</strong>. If they ring together at 8:00 AM, after how many minutes will they ring together again?
+                        </p>
+
+                        <!-- Visual Timeline -->
+                        <div class="bg-white p-4 rounded-2xl border border-blue-200 space-y-3">
+                            <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+                                <span>0 min</span>
+                                <span>4 min</span>
+                                <span>6 min</span>
+                                <span>8 min</span>
+                                <span class="text-blue-700 font-extrabold">12 min (TOGETHER!)</span>
+                            </div>
+                            <div class="grid grid-cols-12 gap-1">
+                                <div class="h-6 rounded bg-amber-400 flex items-center justify-center text-[10px] font-bold">Both</div>
+                                <div class="h-6 rounded bg-slate-100"></div>
+                                <div class="h-6 rounded bg-slate-100"></div>
+                                <div class="h-6 rounded bg-blue-400 text-white flex items-center justify-center text-[10px] font-bold">A</div>
+                                <div class="h-6 rounded bg-slate-100"></div>
+                                <div class="h-6 rounded bg-indigo-400 text-white flex items-center justify-center text-[10px] font-bold">B</div>
+                                <div class="h-6 rounded bg-slate-100"></div>
+                                <div class="h-6 rounded bg-blue-400 text-white flex items-center justify-center text-[10px] font-bold">A</div>
+                                <div class="h-6 rounded bg-slate-100"></div>
+                                <div class="h-6 rounded bg-slate-100"></div>
+                                <div class="h-6 rounded bg-slate-100"></div>
+                                <div id="bell-12-cell" class="h-6 rounded bg-emerald-500 text-white flex items-center justify-center text-[10px] font-extrabold">A+B!</div>
+                            </div>
+                            <div class="flex items-center justify-between pt-2">
+                                <button onclick="triggerBellDemo()" class="btn-3d bg-blue-600 hover:bg-blue-700 border-blue-800 text-white px-4 py-2 rounded-xl font-bold text-xs sm:text-sm">
+                                    <i class="fa-solid fa-play mr-1"></i> Ring Bells Now!
+                                </button>
+                                <span class="font-heading font-bold text-blue-900 text-sm sm:text-base">LCM(4, 6) = 12 mins</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Simulator 2: Dividing Chocolates Equally (HCF) -->
+                    <div class="bg-emerald-50 rounded-3xl p-6 border-2 border-emerald-200 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full">HCF Simulator</span>
+                            <i class="fa-solid fa-cubes-stacked text-2xl text-emerald-600"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-emerald-950">2. Dividing Chocolates Equally</h3>
+                        <p class="text-sm text-slate-700 font-semibold">
+                            Riya has <strong>12 Dark Chocolates</strong> and <strong>18 Milk Chocolates</strong>. What is the <strong>maximum number of children</strong> she can share them equally with so no chocolate is left?
+                        </p>
+
+                        <div class="bg-white p-4 rounded-2xl border border-emerald-200 space-y-3">
+                            <div id="choco-plates" class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+                                <!-- Populated via JS -->
+                            </div>
+                            <div class="flex items-center justify-between pt-2">
+                                <button onclick="renderChocoPlates()" class="btn-3d bg-emerald-600 hover:bg-emerald-700 border-emerald-800 text-white px-4 py-2 rounded-xl font-bold text-xs sm:text-sm">
+                                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Pack Equal Plates
+                                </button>
+                                <span class="font-heading font-bold text-emerald-900 text-sm sm:text-base">HCF(12, 18) = 6 Children</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- More Everyday Examples Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-sky-50/70 p-5 rounded-2xl border border-sky-200 space-y-3">
+                        <h4 class="font-bold text-lg text-sky-950"><i class="fa-solid fa-repeat text-sky-600 mr-1.5"></i> More LCM Situations (Meeting Again)</h4>
+                        <div class="bg-white p-3.5 rounded-xl border border-sky-100 text-sm font-semibold text-slate-700">
+                            <strong>Running Around a Playground:</strong> Aarav takes <strong>8 minutes</strong> to complete one round of a park, and Kabir takes <strong>12 minutes</strong>. Starting together, they meet at the starting line after <strong>LCM(8, 12) = 24 minutes</strong>.
+                        </div>
+                        <div class="bg-white p-3.5 rounded-xl border border-sky-100 text-sm font-semibold text-slate-700">
+                            <strong>Traffic Lights Flashing Together:</strong> Two traffic lights blink every <strong>15 seconds</strong> and <strong>20 seconds</strong>. They blink together every <strong>LCM(15, 20) = 60 seconds</strong>.
+                        </div>
+                    </div>
+
+                    <div class="bg-teal-50/70 p-5 rounded-2xl border border-teal-200 space-y-3">
+                        <h4 class="font-bold text-lg text-teal-950"><i class="fa-solid fa-scissors text-teal-600 mr-1.5"></i> More HCF Situations (Equal Sharing/Cutting)</h4>
+                        <div class="bg-white p-3.5 rounded-xl border border-teal-100 text-sm font-semibold text-slate-700">
+                            <strong>Cutting Ribbons into Largest Equal Pieces:</strong> Two ribbons of lengths <strong>24 cm</strong> and <strong>36 cm</strong> are cut into equal pieces of maximum length. Each piece is <strong>HCF(24, 36) = 12 cm</strong> long!
+                        </div>
+                        <div class="bg-white p-3.5 rounded-xl border border-teal-100 text-sm font-semibold text-slate-700">
+                            <strong>Arranging Students into Equal Rows:</strong> <strong>20 boys</strong> and <strong>30 girls</strong> stand in rows with equal students in each row. Maximum students per row = <strong>HCF(20, 30) = 10 students</strong>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECTION 7: PRACTICE ZONE (30 PROBLEMS)
+             ========================================================= -->
+        <section id="sec-practice" class="app-section hidden space-y-6 pop-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-t-8 border-pink-500">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="bg-pink-100 text-pink-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">30 Interactive Problems</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Practice Zone</h2>
+                        <p class="text-slate-600 font-semibold text-sm">Try answering first! The full solution unlocks after you attempt the question.</p>
+                    </div>
+                    <div class="bg-pink-50 border border-pink-200 px-4 py-2 rounded-2xl text-right">
+                        <div class="text-xs font-bold text-pink-700 uppercase">Solved Correctly</div>
+                        <div class="font-heading text-2xl font-bold text-pink-900"><span id="practice-solved-count">0</span> / 30</div>
+                    </div>
+                </div>
+
+                <!-- Category Filter Tabs -->
+                <div class="flex flex-wrap gap-2 mb-6">
+                    <button onclick="filterPractice('ALL')" data-pfilter="ALL" class="pfilter-btn px-4 py-2 rounded-xl font-bold text-sm bg-pink-600 text-white shadow">All (30)</button>
+                    <button onclick="filterPractice('LCM')" data-pfilter="LCM" class="pfilter-btn px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200">LCM Problems (10)</button>
+                    <button onclick="filterPractice('HCF')" data-pfilter="HCF" class="pfilter-btn px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200">HCF Problems (10)</button>
+                    <button onclick="filterPractice('MIXED')" data-pfilter="MIXED" class="pfilter-btn px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200">Mixed &amp; Word Problems (10)</button>
+                </div>
+
+                <!-- Practice Cards List -->
+                <div id="practice-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Interactive Fill-in-the-Blank Division Ladder Challenge -->
+                <div class="mt-8 bg-indigo-50/80 rounded-3xl p-5 sm:p-6 border-2 border-indigo-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-full uppercase">Bonus Interactive</span>
+                            <h3 class="text-xl font-bold text-indigo-950 mt-1">Fill-in-the-Blank Euclid's Division Ladder</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 font-semibold">Complete the missing numbers in finding the HCF of <strong>56 and 64</strong>!</p>
+                        </div>
+                        <button onclick="checkLadderChallenge()" class="btn-3d bg-indigo-600 hover:bg-indigo-700 border-indigo-800 text-white px-4 py-2 rounded-xl font-bold text-sm">
+                            Check Ladder
+                        </button>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-indigo-200 font-mono text-base sm:text-xl space-y-2 max-w-lg">
+                        <div class="flex flex-wrap items-center gap-1.5 font-bold">
+                            <span class="text-emerald-700">56</span><span class="text-slate-500">)</span>
+                            <span class="text-slate-900 border-b-2 border-slate-800 px-2">64</span>
+                            <span class="text-slate-500">(</span>
+                            <input id="lad-q1" type="number" class="w-12 text-center border-2 border-indigo-400 rounded-lg bg-indigo-50 text-indigo-900 font-bold" placeholder="?">
+                        </div>
+                        <div class="pl-14 text-rose-600 font-bold">-56</div>
+                        <div class="pl-4 flex flex-wrap items-center gap-1.5 font-bold border-t-2 border-slate-800 pt-2">
+                            <span class="text-xs font-sans bg-emerald-600 text-white px-2 py-0.5 rounded">Last divisor</span>
+                            <input id="lad-r1" type="number" class="w-14 text-center border-2 border-indigo-400 rounded-lg bg-indigo-50 text-indigo-900 font-bold" placeholder="?">
+                            <span class="text-slate-500">)</span>
+                            <span class="text-slate-900 border-b-2 border-slate-800 px-2">56</span>
+                            <span class="text-slate-500">(</span>
+                            <input id="lad-q2" type="number" class="w-12 text-center border-2 border-indigo-400 rounded-lg bg-indigo-50 text-indigo-900 font-bold" placeholder="?">
+                        </div>
+                        <div class="pl-28 text-rose-600 font-bold">-56</div>
+                        <div class="pl-20 border-t-2 border-slate-800 pt-1 text-emerald-700 font-extrabold">Remainder 0</div>
+                    </div>
+                    <div id="ladder-feedback" class="hidden mt-3 p-3 rounded-xl text-sm font-bold"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECTION 8: QUIZ CHALLENGE (10 RANDOM QUESTIONS)
+             ========================================================= -->
+        <section id="sec-quiz" class="app-section hidden space-y-6 pop-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-t-8 border-amber-500">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">10-Question Challenge</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Quiz Challenge</h2>
+                        <p class="text-slate-600 font-semibold text-sm">Pick the correct answer for each randomly generated question!</p>
+                    </div>
+                    <button onclick="initQuiz()" class="btn-3d bg-amber-400 hover:bg-amber-300 border-amber-600 text-slate-900 px-4 py-2 rounded-xl font-bold text-sm">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> New Quiz
+                    </button>
+                </div>
+
+                <!-- Quiz Progress Bar -->
+                <div class="mb-6">
+                    <div class="flex justify-between text-xs font-bold text-slate-600 mb-1.5">
+                        <span id="quiz-progress-text">Question 1 of 10</span>
+                        <span id="quiz-score-live" class="text-amber-700">Score: 0</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-300" style="width: 10%;"></div>
+                    </div>
+                </div>
+
+                <!-- Active Question Card -->
+                <div id="quiz-active-area" class="bg-amber-50/70 rounded-3xl p-6 border-2 border-amber-200 space-y-5">
+                    <div id="quiz-question-text" class="font-heading text-xl sm:text-2xl font-bold text-slate-900"></div>
+                    <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    <div id="quiz-feedback" class="hidden p-4 rounded-2xl font-bold text-sm"></div>
+                    <div class="flex justify-end">
+                        <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden btn-3d bg-indigo-600 hover:bg-indigo-700 border-indigo-800 text-white px-6 py-2.5 rounded-xl font-bold text-sm">
+                            Next Question <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quiz Result Summary -->
+                <div id="quiz-result-area" class="hidden text-center bg-gradient-to-br from-amber-50 via-white to-yellow-50 rounded-3xl p-8 border-4 border-amber-400 shadow-lg space-y-4 pop-in">
+                    <div id="quiz-trophy-icon" class="text-6xl text-amber-500"><i class="fa-solid fa-trophy"></i></div>
+                    <h3 id="quiz-result-title" class="text-3xl font-bold text-slate-900"></h3>
+                    <div id="quiz-result-score" class="font-heading text-4xl font-bold text-indigo-700"></div>
+                    <div id="quiz-result-pct" class="text-lg font-bold text-slate-600"></div>
+                    <p id="quiz-result-msg" class="text-base font-bold text-amber-800"></p>
+                    <button onclick="initQuiz()" class="btn-3d bg-amber-500 hover:bg-amber-400 border-amber-700 text-slate-900 px-6 py-3 rounded-2xl font-bold text-base">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> Restart Quiz Challenge
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECTION 9: LEARNING ASSESSMENT & REPORT CARD
+             ========================================================= -->
+        <section id="sec-assessment" class="app-section hidden space-y-6 pop-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-t-8 border-teal-600">
+                <span class="bg-teal-100 text-teal-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Module 7 • Final Checkup</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1 mb-4">Learning Assessment &amp; Summary</h2>
+
+                <!-- What Did You Learn Summary -->
+                <div class="bg-teal-50 rounded-2xl p-5 border border-teal-200 mb-8">
+                    <h3 class="text-lg font-bold text-teal-950 mb-2"><i class="fa-solid fa-graduation-cap text-teal-600 mr-1.5"></i> What Did You Learn Today?</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm font-semibold text-slate-700">
+                        <div class="bg-white p-3 rounded-xl border border-teal-100"><strong>1. Factors &amp; Multiples:</strong> Factors divide exactly; multiples are multiplication tables.</div>
+                        <div class="bg-white p-3 rounded-xl border border-teal-100"><strong>2. LCM:</strong> Smallest common multiple. Multiply all prime factors with highest powers.</div>
+                        <div class="bg-white p-3 rounded-xl border border-teal-100"><strong>3. HCF:</strong> Greatest common factor. Multiply common prime factors or use Euclid's continued division.</div>
+                        <div class="bg-white p-3 rounded-xl border border-teal-100"><strong>4. Golden Rule:</strong> HCF × LCM = First Number × Second Number.</div>
+                    </div>
+                </div>
+
+                <!-- 12 Assessment Questions Form -->
+                <div id="assessment-form" class="space-y-8">
+                    <!-- Part A: 5 Concept-Based Questions -->
+                    <div>
+                        <h3 class="text-xl font-bold text-indigo-900 mb-3 pb-2 border-b-2 border-indigo-100">
+                            Part A: Concept-Based Questions (5 Questions)
+                        </h3>
+                        <div id="assess-part-a" class="space-y-4"></div>
+                    </div>
+
+                    <!-- Part B: 5 Calculation Problems -->
+                    <div>
+                        <h3 class="text-xl font-bold text-blue-900 mb-3 pb-2 border-b-2 border-blue-100">
+                            Part B: Calculation Problems (5 Questions)
+                        </h3>
+                        <div id="assess-part-b" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    </div>
+
+                    <!-- Part C: 2 Real-Life Application Problems -->
+                    <div>
+                        <h3 class="text-xl font-bold text-emerald-900 mb-3 pb-2 border-b-2 border-emerald-100">
+                            Part C: Real-Life Application Problems (2 Questions)
+                        </h3>
+                        <div id="assess-part-c" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    </div>
+
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <button onclick="gradeAssessment()" class="btn-3d bg-teal-600 hover:bg-teal-700 border-teal-800 text-white px-6 py-3.5 rounded-2xl font-bold text-base shadow-lg">
+                            <i class="fa-solid fa-clipboard-check mr-1.5"></i> Submit &amp; Generate Assessment Report
+                        </button>
+                        <button onclick="resetAssessment()" class="px-5 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl font-bold text-sm">
+                            Reset Assessment
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Final Assessment Report Card -->
+                <div id="assessment-report" class="hidden mt-8 bg-gradient-to-br from-indigo-50 via-white to-teal-50 rounded-3xl p-6 sm:p-8 border-4 border-teal-500 shadow-xl pop-in">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECTION 10: PRINTABLE CLASSROOM WORKSHEET
+             ========================================================= -->
+        <section id="sec-worksheet" class="app-section hidden space-y-6 pop-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-t-8 border-indigo-600">
+                <!-- Controls (hidden when printing) -->
+                <div class="no-print flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-200">
+                    <div>
+                        <span class="bg-indigo-100 text-indigo-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Classroom Ready</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Printable Worksheet Generator</h2>
+                        <p class="text-sm text-slate-600 font-semibold">Generate a clean A4 worksheet with step-writing space and an optional Teacher's Answer Key.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button onclick="generateWorksheet()" class="btn-3d bg-amber-400 hover:bg-amber-300 border-amber-600 text-slate-900 px-4 py-2.5 rounded-xl font-bold text-sm">
+                            <i class="fa-solid fa-shuffle mr-1"></i> New Questions
+                        </button>
+                        <button onclick="toggleWorksheetAnswerKey()" id="ws-key-btn" class="btn-3d bg-emerald-600 hover:bg-emerald-700 border-emerald-800 text-white px-4 py-2.5 rounded-xl font-bold text-sm">
+                            <i class="fa-solid fa-key mr-1"></i> Show Answer Key
+                        </button>
+                        <button onclick="window.print()" class="btn-3d bg-indigo-600 hover:bg-indigo-700 border-indigo-800 text-white px-5 py-2.5 rounded-xl font-bold text-sm">
+                            <i class="fa-solid fa-print mr-1"></i> Print Worksheet
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Printable Sheet Header -->
+                <div class="border-2 border-slate-800 rounded-xl p-4 mb-6">
+                    <div class="text-center border-b border-slate-400 pb-2 mb-3">
+                        <h3 class="font-heading text-2xl font-bold text-slate-900">Class VI Mathematics Worksheet: LCM &amp; HCF</h3>
+                        <p class="text-xs font-bold text-slate-600 uppercase tracking-wide">PREPARED BY RAVI KUMAR AGUNOOR TGT MATHEMATICS</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm font-bold text-slate-800">
+                        <div>Name: _________________________</div>
+                        <div>Class / Sec: VI – ______</div>
+                        <div>Date: ____ / ____ / 20____</div>
+                    </div>
+                </div>
+
+                <!-- Worksheet Questions Container -->
+                <div id="worksheet-questions" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Toggleable Teacher's Answer Key -->
+                <div id="worksheet-answer-key" class="hidden mt-8 border-2 border-emerald-600 rounded-xl p-5 bg-emerald-50/50 print-break-inside-avoid">
+                    <h4 class="font-heading text-lg font-bold text-emerald-900 mb-3"><i class="fa-solid fa-check-double mr-1"></i> Teacher's Answer Key</h4>
+                    <div id="worksheet-key-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm font-bold text-slate-800">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 px-4 text-center text-xs sm:text-sm text-slate-500 font-semibold mt-12">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div><strong class="text-indigo-700">LCM &amp; HCF – Maths Learning Adventure</strong> • Built for Class VI Students</div>
+            <div class="text-indigo-800 font-extrabold uppercase tracking-wide">PREPARED BY RAVI KUMAR AGUNOOR TGT MATHEMATICS</div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         JAVASCRIPT LOGIC: MATH ENGINE, ANIMATIONS, PRACTICE, QUIZ & ASSESSMENT
+         ===================================================================== -->
+    <script>
+        /* ==========================================================================
+           0. GLOBAL STATE & NAVIGATION
+           ========================================================================== */
+        let totalStars = 0;
+        let voiceEnabled = false;
+        let lcmData = { a: 12, b: 18, steps: [], currentStep: 0, lcm: 36 };
+        let hcfData = { a: 56, b: 64, steps: [], currentStep: 0, hcf: 8 };
+        let solvedPracticeIds = new Set();
+        let attemptedPracticeIds = new Set();
+        let quizState = { questions: [], index: 0, score: 0, answered: false };
+
+        function addStars(count, title, msg) {
+            totalStars += count;
+            document.getElementById('star-count').textContent = totalStars;
+            showToast(title, `${msg} (+${count} Stars)`, 'fa-star text-amber-400');
+        }
+
+        function showToast(title, msg, iconClass = 'fa-star text-amber-400') {
+            const banner = document.getElementById('toast-banner');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').innerHTML = `<i class="fa-solid ${iconClass}"></i>`;
+            banner.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
+        }
+
+        function navigateTo(sectionId) {
+            document.querySelectorAll('.app-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById('sec-' + sectionId);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-pill').forEach(btn => {
+                if (btn.dataset.nav === sectionId) {
+                    btn.className = 'nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-700 hover:bg-white';
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* ==========================================================================
+           1. AUDIO NARRATION (SpeechSynthesis)
+           ========================================================================== */
+        function toggleVoiceNarration() {
+            voiceEnabled = !voiceEnabled;
+            const icon = document.getElementById('voice-toggle-icon');
+            const label = document.getElementById('voice-toggle-label');
+            if (voiceEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                label.textContent = 'Audio On';
+                speakText('Audio narration turned on.');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark';
+                label.textContent = 'Audio Off';
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            }
+        }
+
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.rate = 0.95;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function speakElementText(elId) {
+            const el = document.getElementById(elId);
+            if (el) speakText(el.innerText);
+        }
+
+        /* ==========================================================================
+           2. REUSABLE MATHEMATICAL ENGINE
+           ========================================================================== */
+        function getFactors(n) {
+            const f = [];
+            for (let i = 1; i <= n; i++) {
+                if (n % i === 0) f.push(i);
+            }
+            return f;
+        }
+
+        function getPrimeFactorization(n) {
+            const factors = [];
+            let d = 2, num = n;
+            while (num > 1) {
+                while (num % d === 0) {
+                    factors.push(d);
+                    num = num / d;
+                }
+                d++;
+                if (d * d > num && num > 1) {
+                    factors.push(num);
+                    break;
+                }
+            }
+            return factors;
+        }
+
+        function getPrimePowerMap(n) {
+            const map = {};
+            getPrimeFactorization(n).forEach(p => { map[p] = (map[p] || 0) + 1; });
+            return map;
+        }
+
+        function formatPowerHTML(map) {
+            const keys = Object.keys(map).map(Number).sort((a, b) => a - b);
+            if (keys.length === 0) return '1';
+            return keys.map(p => `${p}<sup class="text-xs font-extrabold">${map[p]}</sup>`).join(' × ');
+        }
+
+        function computeHCF(a, b) {
+            let x = Math.abs(a), y = Math.abs(b);
+            while (y !== 0) {
+                const t = y;
+                y = x % y;
+                x = t;
+            }
+            return x;
+        }
+
+        function computeLCM(a, b) {
+            return Math.abs(a * b) / computeHCF(a, b);
+        }
+
+        function getLCMDivisionSteps(a, b) {
+            const steps = [];
+            let x = a, y = b, d = 2;
+            while (x > 1 || y > 1) {
+                if (x % d === 0 || y % d === 0) {
+                    const nextX = x % d === 0 ? x / d : x;
+                    const nextY = y % d === 0 ? y / d : y;
+                    let reason = '';
+                    if (x % d === 0 && y % d === 0) {
+                        reason = `We pick prime number <strong>${d}</strong> because it divides both <strong>${x}</strong> and <strong>${y}</strong>! (${x} ÷ ${d} = ${nextX}, ${y} ÷ ${d} = ${nextY})`;
+                    } else if (x % d === 0) {
+                        reason = `We pick prime number <strong>${d}</strong> because it divides <strong>${x}</strong> (${x} ÷ ${d} = ${nextX}). Since ${d} does not divide ${y}, we bring <strong>${y}</strong> down as it is.`;
+                    } else {
+                        reason = `We pick prime number <strong>${d}</strong> because it divides <strong>${y}</strong> (${y} ÷ ${d} = ${nextY}). Since ${d} does not divide ${x}, we bring <strong>${x}</strong> down as it is.`;
+                    }
+                    steps.push({ divisor: d, x, y, nextX, nextY, reason });
+                    x = nextX;
+                    y = nextY;
+                } else {
+                    d++;
+                }
+            }
+            return steps;
+        }
+
+        function getEuclidSteps(a, b) {
+            const steps = [];
+            let dividend = Math.max(a, b);
+            let divisor = Math.min(a, b);
+            if (divisor === 0) return steps;
+            while (divisor > 0) {
+                const quotient = Math.floor(dividend / divisor);
+                const product = divisor * quotient;
+                const remainder = dividend % divisor;
+                steps.push({ dividend, divisor, quotient, product, remainder });
+                if (remainder === 0) break;
+                dividend = divisor;
+                divisor = remainder;
+            }
+            return steps;
+        }
+
+        /* ==========================================================================
+           3. CONCEPTUAL LEARNING HELPERS
+           ========================================================================== */
+        function updateConceptFactor() {
+            const val = parseInt(document.getElementById('concept-factor-input').value, 10);
+            if (isNaN(val) || val < 1 || val > 200) return;
+            document.getElementById('concept-factor-output').textContent = `Factors of ${val} = ${getFactors(val).join(', ')}`;
+        }
+
+        function updateConceptMultiple() {
+            const val = parseInt(document.getElementById('concept-multiple-input').value, 10);
+            if (isNaN(val) || val < 1 || val > 100) return;
+            const m = [1, 2, 3, 4, 5, 6].map(i => val * i);
+            document.getElementById('concept-multiple-output').textContent = `Multiples of ${val} = ${m.join(', ')}...`;
+        }
+
+        /* ==========================================================================
+           4. SVG FACTOR TREE GENERATOR
+           ========================================================================== */
+        function buildFactorTreeHTML(num, colorClass = 'bg-blue-500') {
+            const primes = getPrimeFactorization(num);
+            if (primes.length <= 1) {
+                return `<div class="bg-white rounded-2xl p-4 border border-indigo-200 text-center">
+                    <div class="font-bold text-indigo-900 mb-2">Factor Tree of ${num}</div>
+                    <span class="inline-flex w-12 h-12 rounded-full ${colorClass} text-white font-heading text-xl font-bold items-center justify-center shadow">${num}</span>
+                    <div class="text-xs text-slate-500 font-bold mt-2">${num} is already prime (or 1)!</div>
+                </div>`;
+            }
+            let current = num;
+            const rows = [];
+            for (let i = 0; i < primes.length - 1; i++) {
+                const p = primes[i];
+                const rem = current / p;
+                rows.push(`<div class="flex items-center justify-center gap-6 my-1">
+                    <span class="w-10 h-10 rounded-full bg-emerald-500 text-white font-heading font-bold flex items-center justify-center shadow">${p}</span>
+                    <span class="text-slate-400 font-bold">×</span>
+                    <span class="w-11 h-11 rounded-full ${i === primes.length - 2 ? 'bg-emerald-500' : colorClass} text-white font-heading font-bold flex items-center justify-center shadow">${rem}</span>
+                </div>`);
+                current = rem;
+            }
+            return `<div class="bg-white rounded-2xl p-4 border border-indigo-200 text-center">
+                <div class="font-bold text-indigo-950 mb-2">Factor Tree of ${num}</div>
+                <div class="inline-flex w-12 h-12 rounded-full ${colorClass} text-white font-heading text-xl font-bold items-center justify-center shadow mb-1">${num}</div>
+                ${rows.join('<div class="text-slate-300 text-xs leading-none">↙ &nbsp;&nbsp;&nbsp;&nbsp; ↘</div>')}
+                <div class="mt-3 text-xs sm:text-sm font-bold text-slate-700 bg-slate-50 rounded-xl p-2">
+                    ${num} = ${primes.join(' × ')} = <span class="text-indigo-700">${formatPowerHTML(getPrimePowerMap(num))}</span>
+                </div>
+            </div>`;
+        }
+
+        /* ==========================================================================
+           5. LEARN LCM INTERACTIVE SECTION
+           ========================================================================== */
+        function loadInteractiveLCM() {
+            const a = parseInt(document.getElementById('lcm-in-a').value, 10);
+            const b = parseInt(document.getElementById('lcm-in-b').value, 10);
+            if (isNaN(a) || isNaN(b) || a < 1 || b < 1) {
+                showToast('Oops!', 'Please enter positive whole numbers only.', 'fa-circle-exclamation text-rose-400');
+                return;
+            }
+            const steps = getLCMDivisionSteps(a, b);
+            lcmData = { a, b, steps, currentStep: 0, lcm: computeLCM(a, b) };
+            renderLCMState();
+            renderLCMPrimeSection(a, b);
+        }
+
+        function stepLCM(delta) {
+            const max = lcmData.steps.length;
+            lcmData.currentStep = Math.max(0, Math.min(max - 1, lcmData.currentStep + delta));
+            renderLCMState();
+        }
+
+        function showAllLCMSteps() {
+            lcmData.currentStep = Math.max(0, lcmData.steps.length - 1);
+            renderLCMState();
+        }
+
+        function renderLCMState() {
+            const { steps, currentStep, lcm } = lcmData;
+            const tableEl = document.getElementById('lcm-div-table-container');
+            const explEl = document.getElementById('lcm-step-explanation');
+            const badge = document.getElementById('lcm-step-badge');
+            const finalBox = document.getElementById('lcm-final-box');
+            const finalFormula = document.getElementById('lcm-final-formula');
+
+            if (steps.length === 0) {
+                tableEl.innerHTML = `<div class="text-center text-lg text-slate-600">Both numbers are 1. LCM = 1</div>`;
+                badge.textContent = 'Done';
+                return;
+            }
+
+            badge.textContent = `Step ${currentStep + 1} of ${steps.length}`;
+            let html = '<div class="space-y-1 inline-block mx-auto">';
+            for (let i = 0; i <= currentStep; i++) {
+                const st = steps[i];
+                const isLatest = i === currentStep;
+                html += `<div class="div-table-row flex items-center border-b-2 border-slate-300 pb-1">
+                    <span class="w-12 text-right pr-3 font-bold ${isLatest ? 'text-rose-600 scale-110' : 'text-blue-700'} border-r-4 border-slate-700">${st.divisor}</span>
+                    <span class="pl-4 tracking-wide ${isLatest ? 'text-slate-900 font-bold' : 'text-slate-600'}">${st.x}, ${st.y}</span>
+                </div>`;
+            }
+            const last = steps[currentStep];
+            html += `<div class="flex items-center pt-1">
+                <span class="w-12 pr-3 border-r-4 border-slate-700">&nbsp;</span>
+                <span class="pl-4 font-bold ${last.nextX === 1 && last.nextY === 1 ? 'text-emerald-600' : 'text-indigo-600'}">${last.nextX}, ${last.nextY}</span>
+            </div></div>`;
+            tableEl.innerHTML = html;
+
+            explEl.innerHTML = steps[currentStep].reason;
+            if (voiceEnabled) speakText(steps[currentStep].reason.replace(/<[^>]+>/g, ''));
+
+            document.getElementById('lcm-prev-btn').disabled = currentStep === 0;
+            document.getElementById('lcm-next-btn').disabled = currentStep === steps.length - 1;
+
+            if (currentStep === steps.length - 1) {
+                const divs = steps.map(s => s.divisor).join(' × ');
+                finalFormula.textContent = `LCM = ${divs} = ${lcm}`;
+                finalBox.classList.remove('hidden');
+            } else {
+                finalBox.classList.add('hidden');
+            }
+        }
+
+        function renderLCMPrimeSection(a, b) {
+            document.getElementById('lcm-prime-trees').innerHTML =
+                buildFactorTreeHTML(a, 'bg-blue-500') + buildFactorTreeHTML(b, 'bg-purple-500');
+
+            const mapA = getPrimePowerMap(a);
+            const mapB = getPrimePowerMap(b);
+            const allPrimes = Array.from(new Set([...Object.keys(mapA), ...Object.keys(mapB)].map(Number))).sort((x, y) => x - y);
+            const maxMap = {};
+            const expanded = [];
+            allPrimes.forEach(p => {
+                const pow = Math.max(mapA[p] || 0, mapB[p] || 0);
+                maxMap[p] = pow;
+                for (let k = 0; k < pow; k++) expanded.push(p);
+            });
+            const lcm = computeLCM(a, b);
+            document.getElementById('lcm-prime-summary').innerHTML = `
+                <div class="text-sm sm:text-base font-bold text-slate-800 space-y-1">
+                    <div>${a} = ${formatPowerHTML(mapA)}</div>
+                    <div>${b} = ${formatPowerHTML(mapB)}</div>
+                    <div class="pt-2 border-t border-indigo-100 text-indigo-800">
+                        Highest Power Form: LCM = ${formatPowerHTML(maxMap)} = ${expanded.join(' × ') || '1'} = <span class="text-xl text-blue-700 font-extrabold">${lcm}</span>
+                    </div>
+                </div>`;
+        }
+
+        /* ==========================================================================
+           6. LEARN HCF INTERACTIVE SECTION (EUCLID'S CONTINUED DIVISION)
+           ========================================================================== */
+        function loadInteractiveHCF() {
+            const a = parseInt(document.getElementById('hcf-in-a').value, 10);
+            const b = parseInt(document.getElementById('hcf-in-b').value, 10);
+            if (isNaN(a) || isNaN(b) || a < 1 || b < 1) {
+                showToast('Oops!', 'Please enter positive whole numbers only.', 'fa-circle-exclamation text-rose-400');
+                return;
+            }
+            const steps = getEuclidSteps(a, b);
+            hcfData = { a, b, steps, currentStep: 0, hcf: computeHCF(a, b) };
+            renderHCFState();
+            renderHCFPrimeSection(a, b);
+        }
+
+        function stepHCF(delta) {
+            const max = hcfData.steps.length;
+            hcfData.currentStep = Math.max(0, Math.min(max - 1, hcfData.currentStep + delta));
+            renderHCFState();
+        }
+
+        function showAllHCFSteps() {
+            hcfData.currentStep = Math.max(0, hcfData.steps.length - 1);
+            renderHCFState();
+        }
+
+        function renderEuclidLadderHTML(steps, upToIndex) {
+            let html = '<div class="font-mono text-base sm:text-lg space-y-2">';
+            for (let i = 0; i <= upToIndex; i++) {
+                const st = steps[i];
+                const isLast = i === steps.length - 1;
+                const indent = i * 16;
+                html += `<div class="div-table-row" style="margin-left:${indent}px">
+                    <div class="font-bold">
+                        ${isLast ? '<span class="text-xs font-sans bg-emerald-600 text-white px-2 py-0.5 rounded mr-1">Last divisor</span>' : ''}
+                        <span class="text-emerald-700">${st.divisor}</span>) <span class="border-b-2 border-slate-800 px-1">${st.dividend}</span> (${st.quotient}
+                    </div>
+                    <div class="text-rose-600 font-bold" style="margin-left:38px">-${st.product}</div>
+                    <div class="border-t-2 border-slate-800 inline-block min-w-[60px] font-bold ${st.remainder === 0 ? 'text-emerald-700' : 'text-indigo-700'}" style="margin-left:38px">
+                        ${st.remainder === 0 ? 'Remainder 0' : st.remainder}
+                    </div>
+                </div>`;
+            }
+            html += '</div>';
+            return html;
+        }
+
+        function renderHCFState() {
+            const { steps, currentStep, hcf } = hcfData;
+            const tableEl = document.getElementById('hcf-div-table-container');
+            const explEl = document.getElementById('hcf-step-explanation');
+            const badge = document.getElementById('hcf-step-badge');
+            const finalBox = document.getElementById('hcf-final-box');
+            const finalFormula = document.getElementById('hcf-final-formula');
+
+            badge.textContent = `Step ${currentStep + 1} of ${steps.length}`;
+            tableEl.innerHTML = renderEuclidLadderHTML(steps, currentStep);
+
+            const st = steps[currentStep];
+            let reason = `Divide <strong>${st.dividend}</strong> by <strong>${st.divisor}</strong>. Quotient is <strong>${st.quotient}</strong> and remainder is <strong>${st.remainder}</strong>.`;
+            if (st.remainder === 0) {
+                reason += ` Since the remainder is <strong>0</strong>, stop! The <strong>last divisor ${st.divisor}</strong> is the HCF!`;
+            } else {
+                reason += ` Since remainder is not 0, next divide previous divisor <strong>${st.divisor}</strong> by remainder <strong>${st.remainder}</strong>.`;
+            }
+            explEl.innerHTML = reason;
+            if (voiceEnabled) speakText(reason.replace(/<[^>]+>/g, ''));
+
+            document.getElementById('hcf-prev-btn').disabled = currentStep === 0;
+            document.getElementById('hcf-next-btn').disabled = currentStep === steps.length - 1;
+
+            if (currentStep === steps.length - 1) {
+                finalFormula.textContent = `Last divisor = ${hcf} → HCF = ${hcf}`;
+                finalBox.classList.remove('hidden');
+            } else {
+                finalBox.classList.add('hidden');
+            }
+        }
+
+        function renderHCFPrimeSection(a, b) {
+            const pfA = getPrimeFactorization(a);
+            const pfB = getPrimeFactorization(b);
+            const mapA = getPrimePowerMap(a);
+            const mapB = getPrimePowerMap(b);
+            const commonUsed = {};
+            const allCommon = [];
+            Object.keys(mapA).forEach(p => {
+                if (mapB[p]) {
+                    const minPow = Math.min(mapA[p], mapB[p]);
+                    commonUsed[p] = minPow;
+                    for (let i = 0; i < minPow; i++) allCommon.push(Number(p));
+                }
+            });
+
+            const renderBadges = (arr) => {
+                const remain = { ...commonUsed };
+                return arr.map(p => {
+                    if (remain[p] > 0) {
+                        remain[p]--;
+                        return `<span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-500 text-white font-bold mx-0.5">${p}</span>`;
+                    }
+                    return `<span class="inline-block px-2.5 py-1 rounded-lg bg-rose-200 text-rose-900 font-bold mx-0.5">${p}</span>`;
+                }).join(' × ');
+            };
+
+            const hcf = computeHCF(a, b);
+            document.getElementById('hcf-prime-display').innerHTML = `
+                <div class="space-y-2 text-base font-bold">
+                    <div>${a} = ${renderBadges(pfA)}</div>
+                    <div>${b} = ${renderBadges(pfB)}</div>
+                </div>
+                <div class="pt-3 border-t border-emerald-200 font-bold text-emerald-900 text-base sm:text-lg">
+                    Common prime factors = ${allCommon.length ? allCommon.join(' × ') : '1'} → <span class="text-2xl text-emerald-700">HCF = ${hcf}</span>
+                </div>`;
+        }
+
+        /* ==========================================================================
+           7. INTERACTIVE CALCULATOR & COMPARISON
+           ========================================================================== */
+        function runDedicatedCalculator() {
+            const raw1 = document.getElementById('calc-num1').value.trim();
+            const raw2 = document.getElementById('calc-num2').value.trim();
+            const type = document.getElementById('calc-type').value;
+            const method = document.getElementById('calc-method').value;
+            const errBox = document.getElementById('calc-error');
+            const errMsg = document.getElementById('calc-error-msg');
+            const out = document.getElementById('calc-result-container');
+
+            const n1 = Number(raw1), n2 = Number(raw2);
+            if (!raw1 || !raw2 || !Number.isInteger(n1) || !Number.isInteger(n2) || n1 <= 0 || n2 <= 0) {
+                errMsg.textContent = 'Please enter two positive whole numbers (no zero, decimals, negatives, or empty fields).';
+                errBox.classList.remove('hidden');
+                return;
+            }
+            errBox.classList.add('hidden');
+
+            const lcm = computeLCM(n1, n2);
+            const hcf = computeHCF(n1, n2);
+            const map1 = getPrimePowerMap(n1);
+            const map2 = getPrimePowerMap(n2);
+
+            if (type === 'LCM' && method === 'DIVISION') {
+                const steps = getLCMDivisionSteps(n1, n2);
+                const rows = steps.map(s => `<div class="flex items-center border-b border-slate-200 py-0.5"><span class="w-10 text-right pr-2 font-bold text-blue-700 border-r-2 border-slate-700">${s.divisor}</span><span class="pl-3 font-mono">${s.x}, ${s.y}</span></div>`).join('');
+                out.innerHTML = `<h3 class="text-xl font-bold text-blue-900">LCM of ${n1} and ${n2} (Division Method)</h3>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 inline-block min-w-[200px]">${rows}<div class="flex items-center pt-0.5"><span class="w-10 pr-2 border-r-2 border-slate-700">&nbsp;</span><span class="pl-3 font-mono font-bold text-emerald-600">1, 1</span></div></div>
+                    <div class="text-lg font-bold text-blue-800">LCM = ${steps.map(s => s.divisor).join(' × ') || '1'} = <span class="text-2xl">${lcm}</span></div>`;
+            } else if (type === 'LCM' && method === 'PRIME') {
+                const allP = Array.from(new Set([...Object.keys(map1), ...Object.keys(map2)].map(Number))).sort((a, b) => a - b);
+                const maxMap = {};
+                allP.forEach(p => { maxMap[p] = Math.max(map1[p] || 0, map2[p] || 0); });
+                out.innerHTML = `<h3 class="text-xl font-bold text-indigo-900">LCM of ${n1} and ${n2} (Prime Factorisation)</h3>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-1 font-bold">
+                        <div>${n1} = ${formatPowerHTML(map1)}</div>
+                        <div>${n2} = ${formatPowerHTML(map2)}</div>
+                        <div class="pt-2 text-indigo-800">Highest Power Form: ${formatPowerHTML(maxMap)} = <span class="text-2xl">${lcm}</span></div>
+                    </div>`;
+            } else if (type === 'HCF' && method === 'DIVISION') {
+                const steps = getEuclidSteps(n1, n2);
+                out.innerHTML = `<h3 class="text-xl font-bold text-emerald-900">HCF of ${n1} and ${n2} (Euclid's Continued Division)</h3>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 overflow-x-auto">${renderEuclidLadderHTML(steps, steps.length - 1)}</div>
+                    <div class="text-lg font-bold text-emerald-800">Last divisor = ${hcf} → <span class="text-2xl">HCF = ${hcf}</span></div>`;
+            } else {
+                const minMap = {};
+                Object.keys(map1).forEach(p => { if (map2[p]) minMap[p] = Math.min(map1[p], map2[p]); });
+                out.innerHTML = `<h3 class="text-xl font-bold text-emerald-900">HCF of ${n1} and ${n2} (Prime Factorisation)</h3>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-1 font-bold">
+                        <div>${n1} = ${formatPowerHTML(map1)}</div>
+                        <div>${n2} = ${formatPowerHTML(map2)}</div>
+                        <div class="pt-2 text-emerald-800">Lowest Power of Common Primes: ${formatPowerHTML(minMap)} = <span class="text-2xl">${hcf}</span></div>
+                    </div>`;
+            }
+
+            updateComparisonSection(n1, n2, lcm, hcf, map1, map2);
+        }
+
+        function updateComparisonSection(n1, n2, lcm, hcf, map1, map2) {
+            document.getElementById('comp-nums-label').textContent = `${n1} & ${n2}`;
+            const lcmSteps = getLCMDivisionSteps(n1, n2);
+            const hcfSteps = getEuclidSteps(n1, n2);
+            document.getElementById('comparison-grid').innerHTML = `
+                <div class="bg-blue-50 p-4 rounded-2xl border border-blue-200">
+                    <div class="font-bold text-blue-900 mb-1">LCM (Division Method)</div>
+                    <div class="text-sm font-semibold">${lcmSteps.map(s => s.divisor).join(' × ') || '1'} = <strong>${lcm}</strong></div>
+                </div>
+                <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-200">
+                    <div class="font-bold text-indigo-900 mb-1">LCM (Prime Factorisation)</div>
+                    <div class="text-sm font-semibold">Highest powers of primes = <strong>${lcm}</strong></div>
+                </div>
+                <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+                    <div class="font-bold text-emerald-900 mb-1">HCF (Euclid's Continued Division)</div>
+                    <div class="text-sm font-semibold">Steps: ${hcfSteps.length} • Last divisor = <strong>${hcf}</strong></div>
+                </div>
+                <div class="bg-teal-50 p-4 rounded-2xl border border-teal-200">
+                    <div class="font-bold text-teal-900 mb-1">HCF (Prime Factorisation)</div>
+                    <div class="text-sm font-semibold">Common prime factors = <strong>${hcf}</strong></div>
+                </div>`;
+            document.getElementById('golden-rule-box').innerHTML = `
+                <div class="text-xs font-bold uppercase text-amber-800">Golden Property Check</div>
+                <div class="font-heading text-xl font-bold text-slate-900 mt-1">
+                    HCF × LCM = ${hcf} × ${lcm} = <span class="text-emerald-700">${hcf * lcm}</span> &nbsp;|&nbsp;
+                    ${n1} × ${n2} = <span class="text-emerald-700">${n1 * n2}</span> ✅
+                </div>`;
+        }
+
+        /* ==========================================================================
+           8. REAL-LIFE SIMULATORS
+           ========================================================================== */
+        function triggerBellDemo() {
+            const cell = document.getElementById('bell-12-cell');
+            cell.classList.remove('bell-ringing');
+            void cell.offsetWidth;
+            cell.classList.add('bell-ringing');
+            showToast('Ding Dong!', 'Both bells ring together at 12 minutes!', 'fa-bell text-amber-400');
+        }
+
+        function renderChocoPlates() {
+            const container = document.getElementById('choco-plates');
+            let html = '';
+            for (let i = 1; i <= 6; i++) {
+                html += `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+                    <div class="text-[10px] font-bold text-emerald-800">Child ${i}</div>
+                    <div class="text-sm font-bold text-amber-900">2D + 3M</div>
+                </div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        /* ==========================================================================
+           9. PRACTICE ZONE (30 PROBLEMS) & LADDER CHALLENGE
+           ========================================================================== */
+        const practiceProblems = [
+            { id: 1, cat: 'LCM', level: 'Easy', q: 'Find the LCM of 4 and 6.', ans: 12, hint: 'Multiples of 4: 4, 8, 12. Multiples of 6: 6, 12.', sol: '2 | 4, 6 → 2 | 2, 3 → 3 | 1, 3 → 1, 1. LCM = 2×2×3 = 12.' },
+            { id: 2, cat: 'LCM', level: 'Easy', q: 'Find the LCM of 3 and 5.', ans: 15, hint: 'Both 3 and 5 are prime numbers.', sol: 'LCM of two primes = 3 × 5 = 15.' },
+            { id: 3, cat: 'LCM', level: 'Easy', q: 'Find the LCM of 6 and 9.', ans: 18, hint: 'Divide by 3 first.', sol: 'LCM = 3 × 2 × 3 = 18.' },
+            { id: 4, cat: 'LCM', level: 'Easy', q: 'Find the LCM of 8 and 12.', ans: 24, hint: '8=2³, 12=2²×3.', sol: 'LCM = 2³ × 3 = 24.' },
+            { id: 5, cat: 'LCM', level: 'Medium', q: 'Find the LCM of 10 and 15.', ans: 30, hint: 'Common factor is 5.', sol: 'LCM = 5 × 2 × 3 = 30.' },
+            { id: 6, cat: 'LCM', level: 'Medium', q: 'Find the LCM of 12 and 18.', ans: 36, hint: '12=2²×3, 18=2×3².', sol: 'LCM = 2² × 3² = 36.' },
+            { id: 7, cat: 'LCM', level: 'Medium', q: 'Find the LCM of 14 and 21.', ans: 42, hint: 'Both divisible by 7.', sol: 'LCM = 7 × 2 × 3 = 42.' },
+            { id: 8, cat: 'LCM', level: 'Medium', q: 'Find the LCM of 16 and 24.', ans: 48, hint: '24 × 2 = 48 is divisible by 16.', sol: 'LCM = 2⁴ × 3 = 48.' },
+            { id: 9, cat: 'LCM', level: 'Challenging', q: 'Find the LCM of 18 and 24.', ans: 72, hint: '18=2×3², 24=2³×3.', sol: 'LCM = 2³ × 3² = 72.' },
+            { id: 10, cat: 'LCM', level: 'Challenging', q: 'Find the LCM of 20 and 25.', ans: 100, hint: '20=2²×5, 25=5².', sol: 'LCM = 2² × 5² = 100.' },
+            { id: 11, cat: 'HCF', level: 'Easy', q: 'Find the HCF of 8 and 12.', ans: 4, hint: 'Common factors: 1, 2, 4.', sol: '12 = 8×1 + 4; 8 = 4×2 + 0. HCF = 4.' },
+            { id: 12, cat: 'HCF', level: 'Easy', q: 'Find the HCF of 9 and 15.', ans: 3, hint: 'Both are in the 3 times table.', sol: '15 = 9×1 + 6; 9 = 6×1 + 3; 6 = 3×2 + 0. HCF = 3.' },
+            { id: 13, cat: 'HCF', level: 'Easy', q: 'Find the HCF of 10 and 20.', ans: 10, hint: '10 divides 20 exactly.', sol: '20 = 10×2 + 0. Last divisor = 10.' },
+            { id: 14, cat: 'HCF', level: 'Easy', q: 'Find the HCF of 14 and 21.', ans: 7, hint: 'Divide 21 by 14.', sol: '21 = 14×1 + 7; 14 = 7×2 + 0. HCF = 7.' },
+            { id: 15, cat: 'HCF', level: 'Medium', q: 'Find the HCF of 18 and 24.', ans: 6, hint: 'Divide 24 by 18.', sol: '24 = 18×1 + 6; 18 = 6×3 + 0. HCF = 6.' },
+            { id: 16, cat: 'HCF', level: 'Medium', q: 'Find the HCF of 24 and 36.', ans: 12, hint: 'Remainder when 36 ÷ 24 is 12.', sol: '36 = 24×1 + 12; 24 = 12×2 + 0. HCF = 12.' },
+            { id: 17, cat: 'HCF', level: 'Medium', q: 'Find the HCF of 30 and 45.', ans: 15, hint: '45 - 30 = 15.', sol: '45 = 30×1 + 15; 30 = 15×2 + 0. HCF = 15.' },
+            { id: 18, cat: 'HCF', level: 'Medium', q: 'Find the HCF of 56 and 64 (Euclid).', ans: 8, hint: '64 = 56×1 + 8.', sol: '64 = 56×1 + 8; 56 = 8×7 + 0. Last divisor = 8.' },
+            { id: 19, cat: 'HCF', level: 'Challenging', q: 'Find the HCF of 48 and 72.', ans: 24, hint: '72 - 48 = 24.', sol: '72 = 48×1 + 24; 48 = 24×2 + 0. HCF = 24.' },
+            { id: 20, cat: 'HCF', level: 'Challenging', q: 'Find the HCF of 42 and 70.', ans: 14, hint: '70 = 42×1 + 28.', sol: '42 = 28×1 + 14; 28 = 14×2 + 0. HCF = 14.' },
+            { id: 21, cat: 'MIXED', level: 'Easy', q: 'Two bells ring every 2 and 3 mins. When next together?', ans: 6, hint: 'Find LCM(2, 3).', sol: 'LCM(2, 3) = 6 minutes.' },
+            { id: 22, cat: 'MIXED', level: 'Easy', q: 'Greatest number dividing 12 and 16 exactly?', ans: 4, hint: 'Find HCF(12, 16).', sol: 'HCF(12, 16) = 4.' },
+            { id: 23, cat: 'MIXED', level: 'Easy', q: 'If HCF(4, 6) = 2, what is LCM(4, 6)?', ans: 12, hint: 'Use HCF × LCM = 4 × 6.', sol: 'LCM = (4 × 6) ÷ 2 = 12.' },
+            { id: 24, cat: 'MIXED', level: 'Medium', q: 'Ribbons of 16 cm & 24 cm cut into largest equal pieces. Length?', ans: 8, hint: 'Find HCF(16, 24).', sol: 'HCF(16, 24) = 8 cm.' },
+            { id: 25, cat: 'MIXED', level: 'Medium', q: 'Lights blink every 6s and 8s. Blink together after how many seconds?', ans: 24, hint: 'Find LCM(6, 8).', sol: 'LCM(6, 8) = 24 seconds.' },
+            { id: 26, cat: 'MIXED', level: 'Medium', q: 'Product of two numbers is 48 and HCF is 4. Find LCM.', ans: 12, hint: 'LCM = Product ÷ HCF.', sol: '48 ÷ 4 = 12.' },
+            { id: 27, cat: 'MIXED', level: 'Medium', q: 'Find the LCM of 15 and 20.', ans: 60, hint: '20, 40, 60...', sol: 'LCM(15, 20) = 60.' },
+            { id: 28, cat: 'MIXED', level: 'Challenging', q: 'Find the HCF of 36 and 54.', ans: 18, hint: '54 = 36×1 + 18.', sol: '36 = 18×2 + 0. HCF = 18.' },
+            { id: 29, cat: 'MIXED', level: 'Challenging', q: 'Two runners take 5 and 8 mins per lap. Meet again after?', ans: 40, hint: '5 and 8 are co-prime.', sol: 'LCM(5, 8) = 40 minutes.' },
+            { id: 30, cat: 'MIXED', level: 'Challenging', q: 'Max equal boxes for 25 apples and 35 oranges?', ans: 5, hint: 'Find HCF(25, 35).', sol: 'HCF(25, 35) = 5 boxes.' }
+        ];
+
+        function filterPractice(cat) {
+            document.querySelectorAll('.pfilter-btn').forEach(b => {
+                b.className = b.dataset.pfilter === cat
+                    ? 'pfilter-btn px-4 py-2 rounded-xl font-bold text-sm bg-pink-600 text-white shadow'
+                    : 'pfilter-btn px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200';
+            });
+            renderPracticeZone(cat);
+        }
+
+        function renderPracticeZone(filter = 'ALL') {
+            const list = filter === 'ALL' ? practiceProblems : practiceProblems.filter(p => p.cat === filter);
+            document.getElementById('practice-grid').innerHTML = list.map(p => `
+                <div class="bg-slate-50 rounded-2xl p-4 border-2 border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">${p.cat} #${p.id}</span>
+                        <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">${p.level}</span>
+                    </div>
+                    <div class="font-bold text-slate-800">${p.q}</div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input id="p-in-${p.id}" type="number" class="w-24 px-2.5 py-1.5 rounded-lg border-2 border-slate-300 font-bold text-center" placeholder="Ans">
+                        <button onclick="checkPractice(${p.id})" class="bg-pink-600 hover:bg-pink-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Check</button>
+                        <button onclick="document.getElementById('p-hint-${p.id}').classList.toggle('hidden')" class="bg-amber-200 text-amber-900 px-3 py-1.5 rounded-lg text-xs font-bold">Hint</button>
+                        <button onclick="showPracticeSol(${p.id})" class="bg-slate-200 text-slate-800 px-3 py-1.5 rounded-lg text-xs font-bold">Solution</button>
+                    </div>
+                    <div id="p-fb-${p.id}" class="hidden text-xs font-bold p-2 rounded-lg"></div>
+                    <div id="p-hint-${p.id}" class="hidden text-xs font-semibold text-amber-900 bg-amber-50 p-2 rounded-lg border border-amber-200">Hint: ${p.hint}</div>
+                    <div id="p-sol-${p.id}" class="hidden text-xs font-semibold text-emerald-900 bg-emerald-50 p-2 rounded-lg border border-emerald-200">Solution: ${p.sol}</div>
+                </div>`).join('');
+        }
+
+        function checkPractice(id) {
+            const p = practiceProblems.find(x => x.id === id);
+            const val = parseInt(document.getElementById(`p-in-${id}`).value, 10);
+            const fb = document.getElementById(`p-fb-${id}`);
+            if (isNaN(val)) {
+                fb.className = 'text-xs font-bold p-2 rounded-lg bg-amber-100 text-amber-900';
+                fb.textContent = 'Please type an answer first!';
+                return;
+            }
+            attemptedPracticeIds.add(id);
+            if (val === p.ans) {
+                fb.className = 'text-xs font-bold p-2 rounded-lg bg-emerald-100 text-emerald-900';
+                fb.textContent = '✅ Correct! Well done!';
+                if (!solvedPracticeIds.has(id)) {
+                    solvedPracticeIds.add(id);
+                    document.getElementById('practice-solved-count').textContent = solvedPracticeIds.size;
+                    addStars(2, 'Practice Star!', `Problem #${id} solved!`);
+                }
+            } else {
+                fb.className = 'text-xs font-bold p-2 rounded-lg bg-rose-100 text-rose-900';
+                fb.textContent = '❌ Not quite! Try again or check the hint.';
+            }
+        }
+
+        function showPracticeSol(id) {
+            if (!attemptedPracticeIds.has(id)) {
+                showToast('Try First!', 'Attempt the question before revealing the solution.', 'fa-hand text-amber-400');
+                return;
+            }
+            document.getElementById(`p-sol-${id}`).classList.remove('hidden');
+        }
+
+        function checkLadderChallenge() {
+            const q1 = Number(document.getElementById('lad-q1').value);
+            const r1 = Number(document.getElementById('lad-r1').value);
+            const q2 = Number(document.getElementById('lad-q2').value);
+            const fb = document.getElementById('ladder-feedback');
+            fb.classList.remove('hidden');
+            if (q1 === 1 && r1 === 8 && q2 === 7) {
+                fb.className = 'mt-3 p-3 rounded-xl text-sm font-bold bg-emerald-100 text-emerald-900';
+                fb.textContent = '🎉 Perfect! 64 ÷ 56 = 1 rem 8, then 56 ÷ 8 = 7 rem 0. HCF = 8!';
+                addStars(5, 'Euclid Master!', 'You completed the Division Ladder!');
+            } else {
+                fb.className = 'mt-3 p-3 rounded-xl text-sm font-bold bg-rose-100 text-rose-900';
+                fb.textContent = 'Check your numbers: 64 ÷ 56 = ? remainder ?, and 56 ÷ remainder = ?';
+            }
+        }
+
+        /* ==========================================================================
+           10. QUIZ CHALLENGE (10 RANDOMIZED QUESTIONS)
+           ========================================================================== */
+        function initQuiz() {
+            const pairs = [[4,6],[6,8],[6,9],[8,12],[9,12],[10,15],[12,15],[12,18],[14,21],[15,20],[16,24],[18,24],[20,25],[24,36],[56,64]];
+            const qs = [];
+            for (let i = 0; i < 10; i++) {
+                const [a, b] = pairs[Math.floor(Math.random() * pairs.length)];
+                const isLCM = Math.random() > 0.5;
+                const ans = isLCM ? computeLCM(a, b) : computeHCF(a, b);
+                const opts = new Set([ans]);
+                while (opts.size < 4) {
+                    const fake = Math.max(1, ans + Math.floor(Math.random() * 11) - 5);
+                    if (fake !== ans) opts.add(fake);
+                }
+                qs.push({
+                    q: `What is the ${isLCM ? 'LCM' : 'HCF'} of ${a} and ${b}?`,
+                    ans,
+                    options: Array.from(opts).sort((x, y) => x - y)
+                });
+            }
+            quizState = { questions: qs, index: 0, score: 0, answered: false };
+            document.getElementById('quiz-result-area').classList.add('hidden');
+            document.getElementById('quiz-active-area').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const { questions, index, score } = quizState;
+            const cur = questions[index];
+            quizState.answered = false;
+            document.getElementById('quiz-progress-text').textContent = `Question ${index + 1} of 10`;
+            document.getElementById('quiz-score-live').textContent = `Score: ${score}`;
+            document.getElementById('quiz-progress-bar').style.width = `${(index + 1) * 10}%`;
+            document.getElementById('quiz-question-text').textContent = cur.q;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+            document.getElementById('quiz-options-grid').innerHTML = cur.options.map(opt =>
+                `<button onclick="answerQuiz(${opt}, this)" class="quiz-opt btn-3d bg-white hover:bg-amber-100 border-slate-300 text-slate-900 py-3 rounded-2xl font-heading text-xl font-bold">${opt}</button>`
+            ).join('');
+        }
+
+        function answerQuiz(choice, btn) {
+            if (quizState.answered) return;
+            quizState.answered = true;
+            const cur = quizState.questions[quizState.index];
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden');
+            if (choice === cur.ans) {
+                quizState.score++;
+                btn.className = 'quiz-opt btn-3d bg-emerald-500 border-emerald-700 text-white py-3 rounded-2xl font-heading text-xl font-bold';
+                fb.className = 'p-4 rounded-2xl font-bold text-sm bg-emerald-100 text-emerald-900';
+                fb.textContent = '🎉 Correct! Awesome work!';
+            } else {
+                btn.className = 'quiz-opt btn-3d bg-rose-500 border-rose-700 text-white py-3 rounded-2xl font-heading text-xl font-bold';
+                fb.className = 'p-4 rounded-2xl font-bold text-sm bg-rose-100 text-rose-900';
+                fb.textContent = `Oops! The correct answer is ${cur.ans}.`;
+            }
+            document.getElementById('quiz-score-live').textContent = `Score: ${quizState.score}`;
+            document.getElementById('quiz-next-btn').classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            if (quizState.index < 9) {
+                quizState.index++;
+                renderQuizQuestion();
+            } else {
+                const pct = quizState.score * 10;
+                let msg = "Don't Give Up! Learn Again!";
+                if (pct >= 90) msg = 'Mathematics Champion!';
+                else if (pct >= 70) msg = 'Excellent Work!';
+                else if (pct >= 50) msg = 'Good Try! Keep Practising!';
+                document.getElementById('quiz-active-area').classList.add('hidden');
+                document.getElementById('quiz-result-area').classList.remove('hidden');
+                document.getElementById('quiz-result-title').textContent = msg;
+                document.getElementById('quiz-result-score').textContent = `${quizState.score} / 10`;
+                document.getElementById('quiz-result-pct').textContent = `${pct}%`;
+                document.getElementById('quiz-result-msg').textContent = 'Great effort! Click Restart to try a new set of numbers.';
+                addStars(quizState.score * 2, 'Quiz Finished!', `You scored ${pct}%`);
+            }
+        }
+
+        /* ==========================================================================
+           10B. FINAL ASSESSMENT (12 QUESTIONS)
+           ========================================================================== */
+        const assessA = [
+            { id: 'a1', q: '1. The smallest even prime number is:', ans: '2' },
+            { id: 'a2', q: '2. Is 1 a prime number? (yes/no)', ans: 'no' },
+            { id: 'a3', q: '3. HCF of two co-prime numbers is always:', ans: '1' },
+            { id: 'a4', q: '4. In Euclid\'s Continued Division, when remainder is 0, the HCF is the last ____:', ans: 'divisor' },
+            { id: 'a5', q: '5. HCF × LCM equals the ____ of the two numbers:', ans: 'product' }
+        ];
+        const assessB = [
+            { id: 'b1', q: '6. Find LCM of 8 and 12:', ans: '24' },
+            { id: 'b2', q: '7. Find HCF of 12 and 18:', ans: '6' },
+            { id: 'b3', q: '8. Find HCF of 56 and 64:', ans: '8' },
+            { id: 'b4', q: '9. Find LCM of 10 and 15:', ans: '30' },
+            { id: 'b5', q: '10. Find HCF of 20 and 30:', ans: '10' }
+        ];
+        const assessC = [
+            { id: 'c1', q: '11. Two bells ring every 4 and 6 mins. Next together after (mins)?', ans: '12' },
+            { id: 'c2', q: '12. Max equal length pieces from 12 cm & 18 cm ribbons (cm)?', ans: '6' }
+        ];
+
+        function renderAssessment() {
+            const mk = (arr) => arr.map(item => `
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                    <div class="text-sm font-bold text-slate-800 mb-2">${item.q}</div>
+                    <input id="as-${item.id}" type="text" class="w-full sm:w-48 px-3 py-1.5 rounded-lg border-2 border-slate-300 font-bold text-sm" placeholder="Your answer">
+                </div>`).join('');
+            document.getElementById('assess-part-a').innerHTML = mk(assessA);
+            document.getElementById('assess-part-b').innerHTML = mk(assessB);
+            document.getElementById('assess-part-c').innerHTML = mk(assessC);
+        }
+
+        function gradeAssessment() {
+            const all = [...assessA, ...assessB, ...assessC];
+            let score = 0;
+            all.forEach(item => {
+                const v = document.getElementById(`as-${item.id}`).value.trim().toLowerCase();
+                if (v === item.ans) score++;
+            });
+            const pct = Math.round((score / all.length) * 100);
+            const rep = document.getElementById('assessment-report');
+            rep.classList.remove('hidden');
+            rep.innerHTML = `<div class="text-center space-y-2">
+                <div class="text-xs font-bold uppercase text-teal-700">Final Report Card</div>
+                <h3 class="text-3xl font-bold text-slate-900">${score} / ${all.length} (${pct}%)</h3>
+                <p class="font-bold text-teal-800">${pct >= 80 ? 'Outstanding Class VI Maths Star! 🌟' : 'Good effort! Review the lessons and try again!'}</p>
+            </div>`;
+        }
+
+        function resetAssessment() {
+            [...assessA, ...assessB, ...assessC].forEach(item => {
+                document.getElementById(`as-${item.id}`).value = '';
+            });
+            document.getElementById('assessment-report').classList.add('hidden');
+        }
+
+        /* ==========================================================================
+           10C. PRINTABLE WORKSHEET GENERATOR
+           ========================================================================== */
+        function generateWorksheet() {
+            const pairs = [[6,9],[8,12],[10,15],[12,18],[14,21],[16,24],[18,24],[20,30],[24,36],[56,64]];
+            let qHtml = '', kHtml = '';
+            for (let i = 0; i < 8; i++) {
+                const [a, b] = pairs[(i + Math.floor(Math.random() * pairs.length)) % pairs.length];
+                const isLCM = i % 2 === 0;
+                const ans = isLCM ? computeLCM(a, b) : computeHCF(a, b);
+                qHtml += `<div class="border border-slate-400 rounded-xl p-4 print-break-inside-avoid">
+                    <div class="font-bold text-slate-900 mb-2">Q${i + 1}. Find the ${isLCM ? 'LCM' : 'HCF'} of ${a} and ${b} (${isLCM ? 'Division Method' : "Euclid's Continued Division"}).</div>
+                    <div class="h-24 border-t border-dashed border-slate-300 mt-2"></div>
+                </div>`;
+                kHtml += `<div class="bg-white p-2 rounded border border-emerald-200">Q${i + 1}: <span class="text-emerald-700">${ans}</span></div>`;
+            }
+            document.getElementById('worksheet-questions').innerHTML = qHtml;
+            document.getElementById('worksheet-key-grid').innerHTML = kHtml;
+        }
+
+        function toggleWorksheetAnswerKey() {
+            const el = document.getElementById('worksheet-answer-key');
+            const btn = document.getElementById('ws-key-btn');
+            const isHidden = el.classList.toggle('hidden');
+            btn.innerHTML = isHidden ? '<i class="fa-solid fa-key mr-1"></i> Show Answer Key' : '<i class="fa-solid fa-eye-slash mr-1"></i> Hide Answer Key';
+        }
+
+        /* ==========================================================================
+           10D. ONE-CLICK DOWNLOAD AS STANDALONE WEBSITE (index.html)
+           ========================================================================== */
+        function downloadStandaloneHTML() {
+            const fullHTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Website Downloaded!', 'Saved as index.html — ready to share or upload!', 'fa-download text-indigo-300');
+        }
+
+        /* ==========================================================================
+           11. INITIALIZATION ON PAGE LOAD
+           ========================================================================== */
+        function initApp() {
+            try {
+                loadInteractiveLCM();
+                loadInteractiveHCF();
+                runDedicatedCalculator();
+                renderChocoPlates();
+                renderPracticeZone();
+                initQuiz();
+                renderAssessment();
+                generateWorksheet();
+            } catch (err) {
+                console.error('Initialization error:', err);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>

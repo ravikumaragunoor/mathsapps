@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INTEGER ADVENTURE – Learn Maths on a Number Line</title>
+    <!-- Tailwind CSS for responsive layout and modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka for friendly child-oriented headings, Inter for clear readability -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for crisp educational icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom Fonts and Child-Friendly Aesthetic Styling */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f9ff;
+            background-image: radial-gradient(#bae6fd 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .fun-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* 3D Tactile Buttons */
+        .btn-3d {
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 rgba(0,0,0,0.2);
+        }
+        .btn-3d:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Custom Scrollbar for Interactive Number Line */
+        .number-line-scroll::-webkit-scrollbar {
+            height: 10px;
+        }
+        .number-line-scroll::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 9999px;
+        }
+        .number-line-scroll::-webkit-scrollbar-thumb {
+            background: #38bdf8;
+            border-radius: 9999px;
+        }
+        .number-line-scroll::-webkit-scrollbar-thumb:hover {
+            background: #0284c7;
+        }
+
+        /* Animations */
+        @keyframes bounce-gentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-bounce-gentle {
+            animation: bounce-gentle 2s infinite ease-in-out;
+        }
+
+        @keyframes pop-in {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop-in 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Tab Active Indicator */
+        .nav-pill.active {
+            background-color: #facc15;
+            color: #0f172a;
+            box-shadow: 0 4px 0 #ca8a04;
+        }
+
+        /* Print styles for Teacher Mode Worksheet */
+        @media print {
+            body * { visibility: hidden; }
+            #printable-worksheet, #printable-worksheet * { visibility: visible; }
+            #printable-worksheet {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ================= TOP HEADER & NAVIGATION ================= -->
+    <header class="bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
+            <!-- App Branding -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-yellow-400 text-slate-900 rounded-2xl flex items-center justify-center text-2xl font-bold shadow-md border-2 border-white animate-bounce-gentle shrink-0">
+                    <i class="fa-solid fa-compass"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-wide leading-tight drop-shadow">
+                        INTEGER ADVENTURE
+                    </h1>
+                    <p class="text-xs sm:text-sm text-sky-100 font-medium">
+                        Explore Positive & Negative Numbers Through Animation • Class VI
+                    </p>
+                    <p class="text-[11px] sm:text-xs text-yellow-200 font-semibold tracking-wide mt-0.5 flex items-center gap-1.5">
+                        <img src="WhatsApp Image 2026-12-17 at 9.25.03 PM_2.jpg" alt="Ravi Kumar Agunoor" onerror="this.onerror=null;this.src='https://placehold.co/64x64/facc15/0f172a?text=RK';" class="w-6 h-6 rounded-full object-cover border-2 border-yellow-300 shadow-sm shrink-0 bg-white">
+                        <span>Prepared by RAVI KUMAR AGUNOOR, TGT MATHEMATICS</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Live Score Pill & Sound Toggle -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl px-3.5 py-1.5 flex items-center gap-3 text-xs sm:text-sm font-bold">
+                    <span class="text-yellow-300"><i class="fa-solid fa-star mr-1"></i><span id="header-points">0</span> pts</span>
+                    <span class="text-white/40">|</span>
+                    <span class="text-emerald-200"><i class="fa-solid fa-bullseye mr-1"></i><span id="header-accuracy">0</span>%</span>
+                </div>
+                <button onclick="toggleSound()" title="Toggle Sound Effects" class="w-10 h-10 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center transition">
+                    <i id="sound-icon" class="fa-solid fa-volume-high text-white"></i>
+                </button>
+                <button onclick="toggleVoiceOver()" title="Toggle Voice-Over Narration" class="px-3 h-10 rounded-2xl bg-emerald-500/80 hover:bg-emerald-500 border border-white/25 flex items-center gap-1.5 text-xs font-bold transition">
+                    <i id="voice-icon" class="fa-solid fa-microphone"></i>
+                    <span id="voice-label" class="hidden sm:inline">Voice ON</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Primary Navigation Bar -->
+        <nav class="bg-indigo-900/40 border-t border-white/15 px-3 py-2 overflow-x-auto">
+            <div class="max-w-7xl mx-auto flex items-center justify-start sm:justify-center gap-2 min-w-max">
+                <button onclick="switchSection('learn')" id="nav-learn" class="nav-pill active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 transition flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> Learn Modules
+                </button>
+                <button onclick="switchSection('lab')" id="nav-lab" class="nav-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 transition flex items-center gap-2">
+                    <i class="fa-solid fa-frog"></i> Interactive Number Line
+                </button>
+                <button onclick="switchSection('practice')" id="nav-practice" class="nav-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 transition flex items-center gap-2">
+                    <i class="fa-solid fa-pencil"></i> Practice Zone
+                </button>
+                <button onclick="switchSection('games')" id="nav-games" class="nav-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 transition flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad"></i> Challenge Games
+                </button>
+                <button onclick="switchSection('progress')" id="nav-progress" class="nav-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 transition flex items-center gap-2">
+                    <i class="fa-solid fa-trophy"></i> My Progress
+                </button>
+                <button onclick="switchSection('teacher')" id="nav-teacher" class="nav-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-500/80 hover:bg-rose-500 transition flex items-center gap-2">
+                    <i class="fa-solid fa-chalkboard-user"></i> Teacher Mode
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ================= MAIN CONTENT CONTAINER ================= -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+        <!-- ==========================================================
+             SECTION 1: LEARNING MODULES (Modules 1 to 4)
+             ========================================================== -->
+        <section id="section-learn" class="space-y-6 animate-pop">
+            <!-- Module Selector Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <button onclick="selectModule(1)" id="mod-btn-1" class="p-4 rounded-2xl border-2 border-blue-500 bg-blue-50 text-left transition shadow-sm">
+                    <span class="text-xs font-bold uppercase text-blue-600">Module 1</span>
+                    <div class="font-bold text-slate-800 text-base mt-0.5">🌟 Intro to Integers</div>
+                    <div class="text-xs text-slate-500">Positive, Negative & Zero</div>
+                </button>
+                <button onclick="selectModule(2)" id="mod-btn-2" class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-300 text-left transition shadow-sm">
+                    <span class="text-xs font-bold uppercase text-emerald-600">Module 2</span>
+                    <div class="font-bold text-slate-800 text-base mt-0.5">📏 The Number Line</div>
+                    <div class="text-xs text-slate-500">Explore -10 to +10</div>
+                </button>
+                <button onclick="selectModule(3)" id="mod-btn-3" class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-300 text-left transition shadow-sm">
+                    <span class="text-xs font-bold uppercase text-purple-600">Module 3</span>
+                    <div class="font-bold text-slate-800 text-base mt-0.5">➕ Adding Integers</div>
+                    <div class="text-xs text-slate-500">4 Animated Addition Rules</div>
+                </button>
+                <button onclick="selectModule(4)" id="mod-btn-4" class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-300 text-left transition shadow-sm">
+                    <span class="text-xs font-bold uppercase text-rose-600">Module 4</span>
+                    <div class="font-bold text-slate-800 text-base mt-0.5">➖ Subtracting Integers</div>
+                    <div class="text-xs text-slate-500">Opposite-Direction Jumps</div>
+                </button>
+            </div>
+
+            <!-- MODULE 1: Introduction to Integers -->
+            <div id="module-1" class="bg-white rounded-3xl p-6 shadow-lg border-2 border-sky-200 space-y-6">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">🌟 Module 1: What are Integers?</h2>
+                    <p class="text-slate-600 mt-1">Integers are the collection of all <strong>Positive Numbers</strong>, <strong>Negative Numbers</strong>, and <strong>Zero</strong>!</p>
+                </div>
+
+                <!-- 3 Pillars of Integers -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5">
+                        <div class="text-3xl mb-2">❄️</div>
+                        <h3 class="text-xl font-bold text-rose-700">Negative Integers (-)</h3>
+                        <p class="text-sm text-slate-700 mt-1">Numbers <strong>less than zero</strong>. They always have a minus (<strong>-</strong>) sign in front.</p>
+                        <div class="mt-3 font-bold text-rose-800 bg-white p-2.5 rounded-xl border border-rose-200 text-center">
+                            ..., -4, -3, -2, -1
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5">
+                        <div class="text-3xl mb-2">⚖️</div>
+                        <h3 class="text-xl font-bold text-amber-800">Zero (0)</h3>
+                        <p class="text-sm text-slate-700 mt-1">The starting point in the middle! <strong>Zero is neither positive nor negative.</strong></p>
+                        <div class="mt-3 font-bold text-amber-900 bg-white p-2.5 rounded-xl border border-amber-300 text-center">
+                            0 (Neutral Center)
+                        </div>
+                    </div>
+
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5">
+                        <div class="text-3xl mb-2">🚀</div>
+                        <h3 class="text-xl font-bold text-emerald-700">Positive Integers (+)</h3>
+                        <p class="text-sm text-slate-700 mt-1">Numbers <strong>greater than zero</strong>. Written with a plus (<strong>+</strong>) sign or no sign.</p>
+                        <div class="mt-3 font-bold text-emerald-800 bg-white p-2.5 rounded-xl border border-emerald-200 text-center">
+                            +1, +2, +3, +4, ...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Real-Life Examples -->
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5">
+                    <h3 class="text-lg font-bold text-slate-800 mb-3">🌍 Click a Real-Life Situation to See Its Integer:</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-4">
+                        <button onclick="showRealLifeExample('Profit of ₹50', '+50', 'positive', 'Earning money increases your balance, so profit is POSITIVE (+50).')" class="btn-3d bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold p-3 rounded-xl text-xs sm:text-sm">
+                            💰 Profit ₹50
+                        </button>
+                        <button onclick="showRealLifeExample('Loss of ₹30', '-30', 'negative', 'Losing money decreases your balance, so loss is NEGATIVE (-30).')" class="btn-3d bg-rose-100 hover:bg-rose-200 text-rose-900 font-bold p-3 rounded-xl text-xs sm:text-sm">
+                            📉 Loss ₹30
+                        </button>
+                        <button onclick="showRealLifeExample('Gaining 10 Marks', '+10', 'positive', 'Extra marks go UP above zero, so gaining marks is POSITIVE (+10).')" class="btn-3d bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold p-3 rounded-xl text-xs sm:text-sm">
+                            📝 +10 Marks
+                        </button>
+                        <button onclick="showRealLifeExample('5°C Below Zero', '-5°C', 'negative', 'Temperatures colder than freezing (0°C) are NEGATIVE (-5).')" class="btn-3d bg-rose-100 hover:bg-rose-200 text-rose-900 font-bold p-3 rounded-xl text-xs sm:text-sm">
+                            🥶 5°C Below 0
+                        </button>
+                        <button onclick="showRealLifeExample('Climbing 4 Floors Up', '+4', 'positive', 'Moving upwards above ground floor is POSITIVE (+4).')" class="btn-3d bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold p-3 rounded-xl text-xs sm:text-sm">
+                            🛗 4 Floors Up
+                        </button>
+                        <button onclick="showRealLifeExample('Ground Floor (Sea Level)', '0', 'zero', 'Ground floor or sea level is the reference point ZERO (0).')" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold p-3 rounded-xl text-xs sm:text-sm">
+                            🏢 Ground Level
+                        </button>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <p id="real-life-desc" class="text-sm sm:text-base text-slate-700">Click any button above to explore how integers appear in everyday life!</p>
+                        <span id="real-life-badge" class="text-2xl font-bold px-5 py-2 rounded-2xl bg-amber-400 text-slate-900 shadow-sm shrink-0">0</span>
+                    </div>
+                </div>
+
+                <!-- Mini Horizontal Number Line Preview -->
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 text-center overflow-x-auto">
+                    <div class="text-xs font-bold uppercase text-sky-700 mb-2">Horizontal Number Line Overview</div>
+                    <div class="inline-flex items-center gap-1.5 sm:gap-2 font-bold text-xs sm:text-sm">
+                        <span class="text-rose-600"><i class="fa-solid fa-arrow-left"></i> Smaller</span>
+                        <span class="px-2 py-1 rounded-lg bg-rose-500 text-white">-5</span>
+                        <span class="px-2 py-1 rounded-lg bg-rose-500 text-white">-4</span>
+                        <span class="px-2 py-1 rounded-lg bg-rose-500 text-white">-3</span>
+                        <span class="px-2 py-1 rounded-lg bg-rose-500 text-white">-2</span>
+                        <span class="px-2 py-1 rounded-lg bg-rose-500 text-white">-1</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-900 ring-2 ring-amber-600">0</span>
+                        <span class="px-2 py-1 rounded-lg bg-emerald-500 text-white">+1</span>
+                        <span class="px-2 py-1 rounded-lg bg-emerald-500 text-white">+2</span>
+                        <span class="px-2 py-1 rounded-lg bg-emerald-500 text-white">+3</span>
+                        <span class="px-2 py-1 rounded-lg bg-emerald-500 text-white">+4</span>
+                        <span class="px-2 py-1 rounded-lg bg-emerald-500 text-white">+5</span>
+                        <span class="text-emerald-600">Bigger <i class="fa-solid fa-arrow-right"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODULE 2: Understanding the Number Line (-10 to +10) -->
+            <div id="module-2" class="hidden bg-white rounded-3xl p-6 shadow-lg border-2 border-emerald-200 space-y-6">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">📏 Module 2: Understanding the Number Line (-10 to +10)</h2>
+                    <p class="text-slate-600 mt-1">Click any number circle below to discover its exact position and value!</p>
+                </div>
+
+                <!-- Direction Banner -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm font-bold">
+                    <div class="bg-rose-50 border border-rose-200 text-rose-800 p-3 rounded-2xl flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-arrow-left text-lg"></i> LEFT SIDE = Negative Direction (Numbers get smaller)
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-3 rounded-2xl flex items-center justify-center gap-2">
+                        RIGHT SIDE = Positive Direction (Numbers get bigger) <i class="fa-solid fa-arrow-right text-lg"></i>
+                    </div>
+                </div>
+
+                <!-- Interactive -10 to +10 Number Line -->
+                <div class="overflow-x-auto pb-3 number-line-scroll">
+                    <div class="min-w-[780px] bg-slate-50 border-2 border-slate-200 rounded-3xl p-6 relative">
+                        <div class="h-1.5 bg-slate-400 rounded-full w-full absolute left-0 top-1/2 -translate-y-1/2 z-0"></div>
+                        <div id="mod2-numberline-nodes" class="relative z-10 flex items-center justify-between">
+                            <!-- Populated by JS (-10 to +10) -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explanation Box for Clicked Number -->
+                <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-5 flex items-center gap-4">
+                    <div id="mod2-selected-badge" class="w-16 h-16 rounded-2xl bg-amber-400 text-slate-900 font-bold text-2xl flex items-center justify-center shadow shrink-0">
+                        0
+                    </div>
+                    <div>
+                        <h4 id="mod2-selected-title" class="text-lg font-bold text-slate-800">You selected: Zero (0)</h4>
+                        <p id="mod2-selected-text" class="text-sm text-slate-700 mt-0.5">Zero is the center of the number line. It is neither positive nor negative.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODULE 3: Addition of Integers -->
+            <div id="module-3" class="hidden bg-white rounded-3xl p-6 shadow-lg border-2 border-purple-200 space-y-6">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">➕ Module 3: Addition of Integers</h2>
+                    <p class="text-slate-600 mt-1">
+                        <strong>Golden Rule of Addition:</strong> Start at the first integer (or 0), then move in the <strong>direction of the second integer</strong> (<span class="text-emerald-600 font-bold">+ means RIGHT</span>, <span class="text-rose-600 font-bold">- means LEFT</span>).
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Rule 1 -->
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <span class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1 rounded-full">1. Positive + Positive</span>
+                            <h3 class="text-2xl font-bold text-slate-800 mt-2">(+3) + (+4) = +7</h3>
+                            <ul class="text-sm text-slate-700 mt-2 space-y-1 list-disc list-inside">
+                                <li>Start at 0 and move <strong>3 steps right</strong> to +3.</li>
+                                <li>Move another <strong>4 steps right</strong>.</li>
+                                <li>You stop at <strong>+7</strong>!</li>
+                            </ul>
+                        </div>
+                        <button onclick="launchPresetInLab(3, '+', 4)" class="btn-3d mt-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i> Watch (+3) + (+4) Animation
+                        </button>
+                    </div>
+
+                    <!-- Rule 2 -->
+                    <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <span class="bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-full">2. Negative + Negative</span>
+                            <h3 class="text-2xl font-bold text-slate-800 mt-2">(-3) + (-4) = -7</h3>
+                            <ul class="text-sm text-slate-700 mt-2 space-y-1 list-disc list-inside">
+                                <li>Start at 0 and move <strong>3 steps left</strong> to -3.</li>
+                                <li>Move another <strong>4 steps left</strong>.</li>
+                                <li>You stop at <strong>-7</strong>!</li>
+                            </ul>
+                        </div>
+                        <button onclick="launchPresetInLab(-3, '+', -4)" class="btn-3d mt-4 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i> Watch (-3) + (-4) Animation
+                        </button>
+                    </div>
+
+                    <!-- Rule 3 -->
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <span class="bg-sky-600 text-white text-xs font-bold px-2.5 py-1 rounded-full">3. Positive + Negative</span>
+                            <h3 class="text-2xl font-bold text-slate-800 mt-2">(+5) + (-3) = +2</h3>
+                            <ul class="text-sm text-slate-700 mt-2 space-y-1 list-disc list-inside">
+                                <li>Start at <strong>+5</strong> (5 steps right of 0).</li>
+                                <li>Since we add -3, move <strong>3 steps left</strong>.</li>
+                                <li>You stop at <strong>+2</strong>!</li>
+                            </ul>
+                        </div>
+                        <button onclick="launchPresetInLab(5, '+', -3)" class="btn-3d mt-4 bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i> Watch (+5) + (-3) Animation
+                        </button>
+                    </div>
+
+                    <!-- Rule 4 -->
+                    <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <span class="bg-purple-600 text-white text-xs font-bold px-2.5 py-1 rounded-full">4. Negative + Positive</span>
+                            <h3 class="text-2xl font-bold text-slate-800 mt-2">(-5) + (+3) = -2</h3>
+                            <ul class="text-sm text-slate-700 mt-2 space-y-1 list-disc list-inside">
+                                <li>Start at <strong>-5</strong> (5 steps left of 0).</li>
+                                <li>Since we add +3, move <strong>3 steps right</strong>.</li>
+                                <li>You stop at <strong>-2</strong>!</li>
+                            </ul>
+                        </div>
+                        <button onclick="launchPresetInLab(-5, '+', 3)" class="btn-3d mt-4 bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i> Watch (-5) + (+3) Animation
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODULE 4: Subtraction of Integers -->
+            <div id="module-4" class="hidden bg-white rounded-3xl p-6 shadow-lg border-2 border-rose-200 space-y-6">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">➖ Module 4: Subtraction of Integers</h2>
+                    <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 mt-2 text-sm sm:text-base text-slate-800">
+                        <strong>🔑 Super Secret Rule for Subtraction:</strong>
+                        Always start at the <strong>first integer</strong>, then move in the <strong>OPPOSITE direction</strong> of the second integer!
+                        <div class="mt-1 text-xs sm:text-sm text-slate-600">
+                            • Subtracting a <strong>Positive (+)</strong> → Move <strong>LEFT (-)</strong> &nbsp;|&nbsp;
+                            • Subtracting a <strong>Negative (-)</strong> → Move <strong>RIGHT (+)</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- All 6 Subtraction Examples -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xl font-bold text-slate-800">(+5) - (+3) = +2</div>
+                            <p class="text-xs text-slate-600 mt-1">Start at <strong>+5</strong>. Opposite of +3 is <strong>3 steps LEFT</strong> → lands on <strong>+2</strong>.</p>
+                        </div>
+                        <button onclick="launchPresetInLab(5, '-', 3)" class="btn-3d mt-3 bg-blue-600 text-white text-xs font-bold py-2 px-3 rounded-xl">
+                            <i class="fa-solid fa-play mr-1"></i> Animate
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xl font-bold text-slate-800">(+3) - (+5) = -2</div>
+                            <p class="text-xs text-slate-600 mt-1">Start at <strong>+3</strong>. Opposite of +5 is <strong>5 steps LEFT</strong> → lands on <strong>-2</strong>.</p>
+                        </div>
+                        <button onclick="launchPresetInLab(3, '-', 5)" class="btn-3d mt-3 bg-blue-600 text-white text-xs font-bold py-2 px-3 rounded-xl">
+                            <i class="fa-solid fa-play mr-1"></i> Animate
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xl font-bold text-slate-800">(-3) - (-5) = +2</div>
+                            <p class="text-xs text-slate-600 mt-1">Start at <strong>-3</strong>. Opposite of -5 is <strong>5 steps RIGHT</strong> → lands on <strong>+2</strong>.</p>
+                        </div>
+                        <button onclick="launchPresetInLab(-3, '-', -5)" class="btn-3d mt-3 bg-blue-600 text-white text-xs font-bold py-2 px-3 rounded-xl">
+                            <i class="fa-solid fa-play mr-1"></i> Animate
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xl font-bold text-slate-800">(-5) - (-3) = -2</div>
+                            <p class="text-xs text-slate-600 mt-1">Start at <strong>-5</strong>. Opposite of -3 is <strong>3 steps RIGHT</strong> → lands on <strong>-2</strong>.</p>
+                        </div>
+                        <button onclick="launchPresetInLab(-5, '-', -3)" class="btn-3d mt-3 bg-blue-600 text-white text-xs font-bold py-2 px-3 rounded-xl">
+                            <i class="fa-solid fa-play mr-1"></i> Animate
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xl font-bold text-slate-800">(+4) - (-3) = +7</div>
+                            <p class="text-xs text-slate-600 mt-1">Start at <strong>+4</strong>. Opposite of -3 is <strong>3 steps RIGHT</strong> → lands on <strong>+7</strong>.</p>
+                        </div>
+                        <button onclick="launchPresetInLab(4, '-', -3)" class="btn-3d mt-3 bg-blue-600 text-white text-xs font-bold py-2 px-3 rounded-xl">
+                            <i class="fa-solid fa-play mr-1"></i> Animate
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xl font-bold text-slate-800">(-4) - (+3) = -7</div>
+                            <p class="text-xs text-slate-600 mt-1">Start at <strong>-4</strong>. Opposite of +3 is <strong>3 steps LEFT</strong> → lands on <strong>-7</strong>.</p>
+                        </div>
+                        <button onclick="launchPresetInLab(-4, '-', 3)" class="btn-3d mt-3 bg-blue-600 text-white text-xs font-bold py-2 px-3 rounded-xl">
+                            <i class="fa-solid fa-play mr-1"></i> Animate
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+             SECTION 2: INTERACTIVE NUMBER LINE (-20 to +20)
+             ========================================================== -->
+        <section id="section-lab" class="hidden space-y-5 animate-pop">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-sky-300">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-4 border-b border-slate-200">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                            <span class="bg-sky-100 text-sky-600 p-2 rounded-xl"><i class="fa-solid fa-frog"></i></span>
+                            Interactive Number Line (-20 to +20)
+                        </h2>
+                        <p class="text-sm text-slate-600">Choose two integers and an operation, then press <strong>START</strong> to watch Hopper the Frog jump!</p>
+                    </div>
+                    <!-- Color Legend -->
+                    <div class="flex flex-wrap items-center gap-3 text-xs font-bold">
+                        <span class="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg border border-emerald-200">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span> Right (+ Move)
+                        </span>
+                        <span class="flex items-center gap-1.5 bg-rose-50 text-rose-700 px-2.5 py-1 rounded-lg border border-rose-200">
+                            <span class="w-3 h-3 rounded-full bg-rose-500"></span> Left (- Move)
+                        </span>
+                        <span class="flex items-center gap-1.5 bg-amber-50 text-amber-800 px-2.5 py-1 rounded-lg border border-amber-300">
+                            <span class="w-3 h-3 rounded-full bg-amber-400"></span> Zero (0)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Control Inputs & Playback Buttons -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 my-5 items-end bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <!-- First Integer -->
+                    <div class="lg:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">1st Integer (Start)</label>
+                        <select id="lab-num1" onchange="resetLabAnimation()" class="w-full bg-white border-2 border-slate-300 rounded-xl px-3 py-2.5 font-bold text-lg text-slate-800 focus:border-blue-500 outline-none"></select>
+                    </div>
+
+                    <!-- Operation -->
+                    <div class="lg:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Operation</label>
+                        <select id="lab-op" onchange="resetLabAnimation()" class="w-full bg-white border-2 border-slate-300 rounded-xl px-3 py-2.5 font-bold text-lg text-blue-700 focus:border-blue-500 outline-none">
+                            <option value="+">+ (Addition)</option>
+                            <option value="-">- (Subtraction)</option>
+                        </select>
+                    </div>
+
+                    <!-- Second Integer -->
+                    <div class="lg:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">2nd Integer</label>
+                        <select id="lab-num2" onchange="resetLabAnimation()" class="w-full bg-white border-2 border-slate-300 rounded-xl px-3 py-2.5 font-bold text-lg text-slate-800 focus:border-blue-500 outline-none"></select>
+                    </div>
+
+                    <!-- Speed Selector -->
+                    <div class="lg:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Jump Speed</label>
+                        <select id="lab-speed" class="w-full bg-white border-2 border-slate-300 rounded-xl px-3 py-2.5 font-bold text-sm text-slate-700 focus:border-blue-500 outline-none">
+                            <option value="950">🐢 Slow</option>
+                            <option value="550" selected>🐇 Normal</option>
+                            <option value="250">⚡ Fast</option>
+                        </select>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="lg:col-span-4 flex flex-wrap gap-2">
+                        <button onclick="startLabAnimation()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-rocket"></i> START
+                        </button>
+                        <button onclick="playLab()" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-bold px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-play"></i> PLAY
+                        </button>
+                        <button onclick="pauseLab()" class="btn-3d bg-amber-500 hover:bg-amber-600 text-white font-bold px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-pause"></i> PAUSE
+                        </button>
+                        <button onclick="nextStepLab()" class="btn-3d bg-indigo-500 hover:bg-indigo-600 text-white font-bold px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-forward-step"></i> NEXT STEP
+                        </button>
+                        <button onclick="resetLabAnimation()" class="btn-3d bg-slate-600 hover:bg-slate-700 text-white font-bold px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left"></i> RESET
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Readout Dashboard -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+                    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 text-center">
+                        <span class="text-[11px] font-bold uppercase text-blue-600 block">Expression & Answer</span>
+                        <span id="lab-expr-display" class="text-lg sm:text-xl font-bold text-slate-800 fun-font">(+3) + (+4) = ?</span>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+                        <span class="text-[11px] font-bold uppercase text-slate-500 block">Starting Position</span>
+                        <span id="lab-start-pos" class="text-lg sm:text-xl font-bold text-blue-700">+3</span>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+                        <span class="text-[11px] font-bold uppercase text-slate-500 block">Jumps Completed</span>
+                        <span id="lab-jumps-count" class="text-lg sm:text-xl font-bold text-purple-700">0 / 4</span>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
+                        <span class="text-[11px] font-bold uppercase text-emerald-600 block">Current / Final Position</span>
+                        <span id="lab-final-pos" class="text-lg sm:text-xl font-bold text-emerald-700">+3</span>
+                    </div>
+                </div>
+
+                <!-- Scrollable SVG Number Line (-20 to +20) -->
+                <div id="lab-scroll-container" class="overflow-x-auto border-2 border-slate-300 rounded-3xl bg-gradient-to-b from-sky-50 to-white p-2 number-line-scroll">
+                    <svg id="lab-svg" width="1680" height="225" viewBox="0 0 1680 225" class="block">
+                        <!-- Direction Arrows at Ends -->
+                        <text x="25" y="30" font-size="13" font-weight="bold" fill="#be123c">← NEGATIVE (-)</text>
+                        <text x="1535" y="30" font-size="13" font-weight="bold" fill="#047857">POSITIVE (+) →</text>
+
+                        <!-- Main Horizontal Axis Line -->
+                        <line x1="25" y1="150" x2="1655" y2="150" stroke="#334155" stroke-width="4" stroke-linecap="round" />
+                        <polygon points="15,150 30,142 30,158" fill="#be123c" />
+                        <polygon points="1665,150 1650,142 1650,158" fill="#047857" />
+
+                        <!-- Layer for Jump Arcs -->
+                        <g id="lab-arcs-layer"></g>
+
+                        <!-- Layer for Ticks & Numbers (-20 to +20) -->
+                        <g id="lab-ticks-layer"></g>
+
+                        <!-- Animated Frog Character Marker -->
+                        <g id="lab-marker" transform="translate(840, 150)" style="transition: transform 0.28s ease-out;">
+                            <circle cx="0" cy="0" r="16" fill="#2563eb" stroke="#ffffff" stroke-width="3" />
+                            <text x="0" y="6" text-anchor="middle" font-size="18">🐸</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Step-by-Step Plain English Narrator -->
+                <div class="mt-4 bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">💬</span>
+                        <p id="lab-narrator" class="text-sm sm:text-base text-slate-800">
+                            Select your numbers and press <strong>START</strong> to begin!
+                        </p>
+                    </div>
+                    <button onclick="speakCurrentNarrator()" title="Read Aloud" class="btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-3 py-2 rounded-xl text-xs shrink-0 flex items-center gap-1">
+                        <i class="fa-solid fa-volume-high"></i> Read
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+             SECTION 3: PRACTICE ZONE (MCQ Quiz with Levels)
+             ========================================================== -->
+        <section id="section-practice" class="hidden space-y-6 animate-pop">
+            <div class="bg-white rounded-3xl p-6 shadow-lg border-2 border-amber-200 max-w-3xl mx-auto">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                            <span class="bg-amber-100 text-amber-600 p-2 rounded-xl"><i class="fa-solid fa-pencil"></i></span>
+                            Integer Practice Zone
+                        </h2>
+                        <p class="text-sm text-slate-600">Test your skills! Earn +10 to +20 points for every correct answer.</p>
+                    </div>
+
+                    <!-- Difficulty Selector -->
+                    <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl">
+                        <button onclick="setPracticeLevel('easy')" id="lvl-easy" class="lvl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-white shadow">Easy</button>
+                        <button onclick="setPracticeLevel('medium')" id="lvl-medium" class="lvl-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-white">Medium</button>
+                        <button onclick="setPracticeLevel('challenge')" id="lvl-challenge" class="lvl-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-white">Challenge</button>
+                    </div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="py-6 text-center">
+                    <span id="practice-badge" class="inline-block bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1 rounded-full mb-3">
+                        EASY LEVEL • QUESTION #<span id="practice-q-num">1</span>
+                    </span>
+                    <div id="practice-question" class="text-3xl sm:text-5xl font-bold text-slate-800 my-4 tracking-wide fun-font">
+                        (+4) + (-2) = ?
+                    </div>
+
+                    <!-- 4 Multiple Choice Buttons -->
+                    <div id="practice-options" class="grid grid-cols-2 gap-3 sm:gap-4 max-w-md mx-auto mt-6">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+
+                <!-- Feedback & Mini Number Line Explanation -->
+                <div id="practice-feedback" class="hidden rounded-2xl p-5 border-2 mt-2 animate-pop">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 id="practice-feedback-title" class="text-xl font-bold"></h4>
+                        <button onclick="generatePracticeQuestion()" class="btn-3d bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2">
+                            Next Question <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    <p id="practice-feedback-explain" class="text-sm sm:text-base text-slate-700 mb-3"></p>
+                    <!-- Mini Visual Number Line Helper inside Feedback -->
+                    <div class="bg-white rounded-xl p-3 border border-slate-200 overflow-x-auto">
+                        <svg id="practice-mini-svg" width="600" height="85" viewBox="0 0 600 85" class="mx-auto block"></svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+             SECTION 4: CHALLENGE GAMES (3 Interactive Games)
+             ========================================================== -->
+        <section id="section-games" class="hidden space-y-6 animate-pop">
+            <!-- Game Selection Tabs -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="selectGame(1)" id="game-tab-1" class="game-tab p-4 rounded-3xl border-2 border-purple-500 bg-purple-50 text-left flex items-center gap-3 shadow-sm">
+                    <div class="w-12 h-12 rounded-2xl bg-purple-600 text-white text-2xl flex items-center justify-center shrink-0">🏃</div>
+                    <div>
+                        <div class="font-bold text-slate-800">1. Number Line Runner</div>
+                        <div class="text-xs text-slate-500">Hop to the target integer!</div>
+                    </div>
+                </button>
+                <button onclick="selectGame(2)" id="game-tab-2" class="game-tab p-4 rounded-3xl border-2 border-slate-200 bg-white hover:border-amber-400 text-left flex items-center gap-3 shadow-sm">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white text-2xl flex items-center justify-center shrink-0">🧩</div>
+                    <div>
+                        <div class="font-bold text-slate-800">2. Find the Missing Number</div>
+                        <div class="text-xs text-slate-500">Complete the integer puzzle!</div>
+                    </div>
+                </button>
+                <button onclick="selectGame(3)" id="game-tab-3" class="game-tab p-4 rounded-3xl border-2 border-slate-200 bg-white hover:border-emerald-400 text-left flex items-center gap-3 shadow-sm">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white text-2xl flex items-center justify-center shrink-0">🏴‍☠️</div>
+                    <div>
+                        <div class="font-bold text-slate-800">3. Integer Treasure Hunt</div>
+                        <div class="text-xs text-slate-500">Unlock chests across the island!</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- GAME 1: Number Line Runner -->
+            <div id="game-panel-1" class="game-panel bg-white rounded-3xl p-6 shadow-lg border-2 border-purple-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-purple-800">🏃 Number Line Runner</h3>
+                        <p class="text-sm text-slate-600">Use the Left/Right buttons (or Arrow Keys) to move the runner to the answer!</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-xl text-sm">
+                            ⭐ Stars: <span id="g1-stars">0</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Target Mission Box -->
+                <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4 text-center mb-5">
+                    <div class="text-xs font-bold text-purple-600 uppercase">Current Mission</div>
+                    <div id="g1-mission" class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">
+                        Start at <span class="text-blue-600">-2</span> and move to <span class="text-purple-700">(-2) + (+5)</span>
+                    </div>
+                </div>
+
+                <!-- Track -10 to +10 -->
+                <div class="overflow-x-auto pb-3 mb-4 number-line-scroll">
+                    <div id="g1-track" class="min-w-[760px] flex justify-between items-center bg-slate-100 p-3 rounded-2xl border border-slate-300">
+                        <!-- Tiles -10 to +10 generated by JS -->
+                    </div>
+                </div>
+
+                <!-- Runner Controls -->
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                    <button onclick="moveRunner(-1)" class="btn-3d bg-rose-500 hover:bg-rose-600 text-white font-bold px-6 py-3 rounded-2xl flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> Step Left (-1)
+                    </button>
+                    <button onclick="checkRunnerAnswer()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-8 py-3 rounded-2xl text-lg flex items-center gap-2">
+                        <i class="fa-solid fa-check-circle"></i> LAND HERE!
+                    </button>
+                    <button onclick="moveRunner(1)" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-bold px-6 py-3 rounded-2xl flex items-center gap-2">
+                        Step Right (+1) <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+                <div id="g1-feedback" class="text-center font-bold mt-4 text-base min-h-[24px]"></div>
+            </div>
+
+            <!-- GAME 2: Find the Missing Number -->
+            <div id="game-panel-2" class="game-panel hidden bg-white rounded-3xl p-6 shadow-lg border-2 border-amber-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-amber-700">🧩 Find the Missing Number</h3>
+                        <p class="text-sm text-slate-600">What integer goes inside the mystery box to make the equation true?</p>
+                    </div>
+                    <span class="bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-xl text-sm">
+                        ⭐ Solved: <span id="g2-stars">0</span>
+                    </span>
+                </div>
+
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-3xl p-6 text-center max-w-xl mx-auto my-4">
+                    <div id="g2-equation" class="text-3xl sm:text-4xl font-bold text-slate-800 fun-font tracking-wide mb-6">
+                        (+4) + [ ? ] = +1
+                    </div>
+                    <div id="g2-options" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <!-- Options populated by JS -->
+                    </div>
+                    <div id="g2-feedback" class="mt-4 font-bold text-base min-h-[24px]"></div>
+                </div>
+            </div>
+
+            <!-- GAME 3: Integer Treasure Hunt -->
+            <div id="game-panel-3" class="game-panel hidden bg-white rounded-3xl p-6 shadow-lg border-2 border-emerald-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-emerald-700">🏴‍☠️ Integer Treasure Hunt</h3>
+                        <p class="text-sm text-slate-600">Solve 5 integer clues to unlock all 5 Pirate Treasure Chests!</p>
+                    </div>
+                    <button onclick="resetTreasureHunt()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-2 rounded-xl">
+                        Restart Hunt
+                    </button>
+                </div>
+
+                <!-- 5 Treasure Chests Progress Bar -->
+                <div id="g3-chests" class="grid grid-cols-5 gap-2 sm:gap-4 mb-6">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Active Clue Card -->
+                <div id="g3-clue-box" class="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-6 text-center max-w-xl mx-auto">
+                    <div class="text-xs font-bold uppercase text-emerald-700 mb-1">Treasure Clue #<span id="g3-step-num">1</span></div>
+                    <p id="g3-clue-text" class="text-lg sm:text-xl font-bold text-slate-800 mb-4"></p>
+                    <div id="g3-options" class="grid grid-cols-2 gap-3 max-w-md mx-auto"></div>
+                    <div id="g3-feedback" class="mt-4 font-bold text-base min-h-[24px]"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+             SECTION 5: STUDENT PROGRESS & BADGES
+             ========================================================== -->
+        <section id="section-progress" class="hidden space-y-6 animate-pop">
+            <div class="bg-white rounded-3xl p-6 shadow-lg border-2 border-yellow-200">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                            <span class="bg-yellow-100 text-yellow-600 p-2 rounded-xl"><i class="fa-solid fa-trophy"></i></span>
+                            My Learning Progress & Achievements
+                        </h2>
+                        <p class="text-sm text-slate-600">Your progress is automatically saved on this device!</p>
+                    </div>
+                    <button onclick="confirmResetProgress()" class="btn-3d bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-4 py-2 rounded-xl text-xs">
+                        <i class="fa-solid fa-trash-can"></i> Reset Progress
+                    </button>
+                </div>
+
+                <!-- Reset Confirmation Inline Banner (No alert/confirm used!) -->
+                <div id="reset-confirm-banner" class="hidden bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
+                    <span class="font-bold text-rose-800 text-sm">Are you sure you want to clear all points and badges?</span>
+                    <div class="flex gap-2">
+                        <button onclick="executeResetProgress()" class="bg-rose-600 text-white text-xs font-bold px-4 py-2 rounded-xl">Yes, Reset</button>
+                        <button onclick="cancelResetProgress()" class="bg-white text-slate-700 border border-slate-300 text-xs font-bold px-4 py-2 rounded-xl">Cancel</button>
+                    </div>
+                </div>
+
+                <!-- 4 Key Metric Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 text-center">
+                        <div class="text-3xl mb-1">📝</div>
+                        <div id="stat-attempted" class="text-3xl font-bold text-sky-800">0</div>
+                        <div class="text-xs font-bold text-sky-600 uppercase mt-1">Questions Attempted</div>
+                    </div>
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 text-center">
+                        <div class="text-3xl mb-1">✅</div>
+                        <div id="stat-correct" class="text-3xl font-bold text-emerald-800">0</div>
+                        <div class="text-xs font-bold text-emerald-600 uppercase mt-1">Correct Answers</div>
+                    </div>
+                    <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4 text-center">
+                        <div class="text-3xl mb-1">🎯</div>
+                        <div id="stat-accuracy" class="text-3xl font-bold text-purple-800">0%</div>
+                        <div class="text-xs font-bold text-purple-600 uppercase mt-1">Accuracy</div>
+                    </div>
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 text-center">
+                        <div class="text-3xl mb-1">⭐</div>
+                        <div id="stat-points" class="text-3xl font-bold text-amber-800">0</div>
+                        <div class="text-xs font-bold text-amber-600 uppercase mt-1">Total Points</div>
+                    </div>
+                </div>
+
+                <!-- Achievement Badges Grid -->
+                <h3 class="text-xl font-bold text-slate-800 mb-3">🏅 Achievement Badges</h3>
+                <div id="badges-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Populated dynamically by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+             SECTION 6: TEACHER MODE
+             ========================================================== -->
+        <section id="section-teacher" class="hidden space-y-6 animate-pop">
+            <div class="bg-white rounded-3xl p-6 shadow-lg border-2 border-rose-200">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 mb-6">
+                    <div>
+                        <span class="bg-rose-100 text-rose-700 text-xs font-bold px-3 py-1 rounded-full uppercase">Educator Companion</span>
+                        <h2 class="text-2xl font-bold text-slate-800 mt-1">👩‍🏫 Teacher Mode – Class VI Integers</h2>
+                        <p class="text-sm text-slate-600">Pedagogical guide, lesson plans, student analytics, and printable worksheet generator.</p>
+                        <p class="text-xs font-bold text-indigo-700 mt-1 flex items-center gap-2">
+                            <img src="WhatsApp Image 2026-12-17 at 9.25.03 PM_2.jpg" alt="Ravi Kumar Agunoor" onerror="this.onerror=null;this.src='https://placehold.co/64x64/facc15/0f172a?text=RK';" class="w-8 h-8 rounded-full object-cover border-2 border-indigo-400 shadow-sm shrink-0 bg-white">
+                            <span>Prepared by RAVI KUMAR AGUNOOR, TGT MATHEMATICS</span>
+                        </p>
+                    </div>
+                    <button onclick="window.print()" class="btn-3d bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-print"></i> Print Worksheet
+                    </button>
+                </div>
+
+                <!-- Teaching Objectives & Lesson Plan -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-sky-50 border border-sky-200 rounded-2xl p-5">
+                        <h3 class="font-bold text-lg text-sky-900 mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-bullseye text-sky-600"></i> Learning Objectives (NCERT / CBSE Class VI)
+                        </h3>
+                        <ul class="list-disc list-inside space-y-1.5 text-sm text-slate-700">
+                            <li>Understand the need for negative numbers in real-world contexts (temperature, elevation, finance).</li>
+                            <li>Represent positive integers, negative integers, and zero accurately on a horizontal number line.</li>
+                            <li>Visualize <strong>addition</strong> as moving in the direction of the second integer's sign.</li>
+                            <li>Visualize <strong>subtraction</strong> as moving in the <em>opposite</em> direction of the second integer's sign.</li>
+                            <li>Build conceptual fluency before introducing abstract sign-change rules.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5">
+                        <h3 class="font-bold text-lg text-amber-900 mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-chalkboard text-amber-600"></i> Classroom Teaching Instructions
+                        </h3>
+                        <ol class="list-decimal list-inside space-y-1.5 text-sm text-slate-700">
+                            <li><strong>Warm-up (5 mins):</strong> Use Module 1's Real-Life buttons to discuss temperatures below 0°C.</li>
+                            <li><strong>Number Line Walk (10 mins):</strong> Project Module 2. Ask students which is bigger: -8 or -2?</li>
+                            <li><strong>Guided Discovery (15 mins):</strong> Use the Interactive Number Line (-20 to +20) at <em>Slow</em> speed to demonstrate (+4) - (-3) = +7.</li>
+                            <li><strong>Independent Practice (15 mins):</strong> Assign students Easy → Medium levels in the Practice Zone.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Student Performance Summary for Teacher -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 mb-8">
+                    <h3 class="font-bold text-lg text-slate-800 mb-3">📊 Current Student Performance Summary</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <span class="text-slate-500 block text-xs">Total Attempted</span>
+                            <strong id="teacher-attempted" class="text-lg text-slate-800">0</strong>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <span class="text-slate-500 block text-xs">Correct Answers</span>
+                            <strong id="teacher-correct" class="text-lg text-emerald-600">0</strong>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <span class="text-slate-500 block text-xs">Accuracy Rate</span>
+                            <strong id="teacher-accuracy" class="text-lg text-blue-600">0%</strong>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <span class="text-slate-500 block text-xs">Mastery Status</span>
+                            <strong id="teacher-mastery" class="text-lg text-purple-600">Beginner</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Practice Worksheet Generator + Answer Key -->
+                <div id="printable-worksheet" class="bg-white border-2 border-slate-300 rounded-2xl p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800">📄 Classroom Practice Worksheet & Answer Key</h3>
+                            <p class="text-xs text-slate-500">Prepared by RAVI KUMAR AGUNOOR, TGT MATHEMATICS • Class VI Integers</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="generateTeacherWorksheet()" class="btn-3d bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+                                <i class="fa-solid fa-rotate"></i> New Worksheet
+                            </button>
+                            <button onclick="toggleTeacherAnswers()" id="toggle-ans-btn" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+                                <i class="fa-solid fa-eye"></i> Show Answer Key
+                            </button>
+                        </div>
+                    </div>
+                    <div id="teacher-worksheet-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm font-medium">
+                        <!-- 10 generated questions populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-600 mt-auto space-y-1">
+        <div class="font-bold text-indigo-700 text-sm flex items-center justify-center gap-2">
+            <img src="WhatsApp Image 2026-12-17 at 9.25.03 PM_2.jpg" alt="Ravi Kumar Agunoor" onerror="this.onerror=null;this.src='https://placehold.co/64x64/facc15/0f172a?text=RK';" class="w-7 h-7 rounded-full object-cover border-2 border-indigo-300 shadow-sm shrink-0 bg-white">
+            <span>Prepared by RAVI KUMAR AGUNOOR, TGT MATHEMATICS</span>
+        </div>
+        <div><strong>INTEGER ADVENTURE</strong> • Designed for Class VI Mathematics (Ages 10–12) • Works 100% Offline in Your Browser</div>
+    </footer>
+
+    <!-- ================= JAVASCRIPT APPLICATION LOGIC ================= -->
+    <script>
+        /* -----------------------------------------------------------
+           1. AUDIO ENGINE (Web Audio API - Zero External Sound Files)
+           ----------------------------------------------------------- */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.15) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                // Ignore audio block errors if user hasn't interacted yet
+            }
+        }
+
+        function playJumpSound(isPositive) {
+            playTone(isPositive ? 520 : 340, 'triangle', 0.12);
+        }
+
+        function playSuccessSound() {
+            playTone(523.25, 'sine', 0.12); // C5
+            setTimeout(() => playTone(659.25, 'sine', 0.12), 100); // E5
+            setTimeout(() => playTone(783.99, 'sine', 0.25), 200); // G5
+        }
+
+        function playErrorSound() {
+            playTone(220, 'sawtooth', 0.2);
+            setTimeout(() => playTone(180, 'sawtooth', 0.25), 150);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            icon.className = soundEnabled ? 'fa-solid fa-volume-high text-white' : 'fa-solid fa-volume-xmark text-rose-200';
+        }
+
+        /* -----------------------------------------------------------
+           1B. VOICE-OVER ENGINE (Web Speech API - Offline Capable)
+           ----------------------------------------------------------- */
+        let voiceEnabled = true;
+
+        function speakText(text, interrupt = true) {
+            if (!voiceEnabled || !('speechSynthesis' in window)) return;
+            try {
+                if (interrupt) window.speechSynthesis.cancel();
+                const cleanText = String(text)
+                    .replace(/<[^>]*>/g, '')
+                    .replace(/\+/g, ' plus ')
+                    .replace(/−|-/g, ' minus ')
+                    .replace(/₹/g, ' rupees ')
+                    .replace(/°C/g, ' degrees Celsius ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                if (!cleanText) return;
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = 'en-IN';
+                utterance.rate = 0.95;
+                utterance.pitch = 1.05;
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                console.warn('Voice-over unavailable:', e);
+            }
+        }
+
+        function stopVoice() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function toggleVoiceOver() {
+            voiceEnabled = !voiceEnabled;
+            const icon = document.getElementById('voice-icon');
+            const label = document.getElementById('voice-label');
+            const btn = icon.parentElement;
+            if (voiceEnabled) {
+                icon.className = 'fa-solid fa-microphone';
+                label.textContent = 'Voice ON';
+                btn.classList.remove('bg-slate-600/80', 'hover:bg-slate-600');
+                btn.classList.add('bg-emerald-500/80', 'hover:bg-emerald-500');
+                speakText('Voice over turned on.');
+            } else {
+                stopVoice();
+                icon.className = 'fa-solid fa-microphone-slash';
+                label.textContent = 'Voice OFF';
+                btn.classList.remove('bg-emerald-500/80', 'hover:bg-emerald-500');
+                btn.classList.add('bg-slate-600/80', 'hover:bg-slate-600');
+            }
+        }
+
+        function speakCurrentNarrator() {
+            const el = document.getElementById('lab-narrator');
+            if (el) speakText(el.innerText || el.textContent);
+        }
+
+        /* -----------------------------------------------------------
+           2. PROGRESS & LOCAL STORAGE STATE
+           ----------------------------------------------------------- */
+        const STORAGE_KEY = 'integer_adventure_progress_v1';
+
+        let progressState = {
+            attempted: 0,
+            correct: 0,
+            points: 0,
+            runnerWins: 0,
+            missingWins: 0,
+            treasureWins: 0,
+            labRuns: 0
+        };
+
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    progressState = { ...progressState, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.warn('LocalStorage unavailable:', e);
+            }
+            updateProgressUI();
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(progressState));
+            } catch (e) {
+                console.warn('LocalStorage save failed:', e);
+            }
+            updateProgressUI();
+        }
+
+        function recordAnswer(isCorrect, bonusPoints = 10) {
+            progressState.attempted += 1;
+            if (isCorrect) {
+                progressState.correct += 1;
+                progressState.points += bonusPoints;
+                playSuccessSound();
+            } else {
+                playErrorSound();
+            }
+            saveProgress();
+        }
+
+        function updateProgressUI() {
+            const acc = progressState.attempted > 0
+                ? Math.round((progressState.correct / progressState.attempted) * 100)
+                : 0;
+
+            // Header badges
+            document.getElementById('header-points').textContent = progressState.points;
+            document.getElementById('header-accuracy').textContent = acc;
+
+            // Progress Page Stats
+            document.getElementById('stat-attempted').textContent = progressState.attempted;
+            document.getElementById('stat-correct').textContent = progressState.correct;
+            document.getElementById('stat-accuracy').textContent = acc + '%';
+            document.getElementById('stat-points').textContent = progressState.points;
+
+            // Teacher Mode Summary
+            document.getElementById('teacher-attempted').textContent = progressState.attempted;
+            document.getElementById('teacher-correct').textContent = progressState.correct;
+            document.getElementById('teacher-accuracy').textContent = acc + '%';
+            let mastery = 'Beginner 🌱';
+            if (progressState.points >= 150 && acc >= 80) mastery = 'Integer Master 🏆';
+            else if (progressState.points >= 60) mastery = 'Explorer 🚀';
+            document.getElementById('teacher-mastery').textContent = mastery;
+
+            renderBadges();
+        }
+
+        function renderBadges() {
+            const badges = [
+                {
+                    icon: '🐸',
+                    title: 'Number Line Explorer',
+                    desc: 'Run the interactive number line animation at least once.',
+                    unlocked: progressState.labRuns >= 1
+                },
+                {
+                    icon: '🌟',
+                    title: 'First 50 Points',
+                    desc: 'Earn 50 points in Practice or Games.',
+                    unlocked: progressState.points >= 50
+                },
+                {
+                    icon: '🏃',
+                    title: 'Runner Champion',
+                    desc: 'Win 3 rounds in Number Line Runner.',
+                    unlocked: progressState.runnerWins >= 3
+                },
+                {
+                    icon: '🏴‍☠️',
+                    title: 'Treasure Hunter',
+                    desc: 'Complete a full 5-chest Integer Treasure Hunt.',
+                    unlocked: progressState.treasureWins >= 1
+                }
+            ];
+
+            const grid = document.getElementById('badges-grid');
+            grid.innerHTML = badges.map(b => `
+                <div class="p-4 rounded-2xl border-2 ${b.unlocked ? 'bg-amber-50 border-amber-400 shadow-sm' : 'bg-slate-100 border-slate-200 opacity-60'} flex items-center gap-3">
+                    <div class="text-4xl">${b.unlocked ? b.icon : '🔒'}</div>
+                    <div>
+                        <div class="font-bold text-slate-800 text-sm">${b.title}</div>
+                        <div class="text-xs text-slate-600">${b.desc}</div>
+                        <span class="inline-block mt-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${b.unlocked ? 'bg-emerald-500 text-white' : 'bg-slate-300 text-slate-600'}">
+                            ${b.unlocked ? 'UNLOCKED!' : 'Locked'}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function confirmResetProgress() {
+            document.getElementById('reset-confirm-banner').classList.remove('hidden');
+        }
+        function cancelResetProgress() {
+            document.getElementById('reset-confirm-banner').classList.add('hidden');
+        }
+        function executeResetProgress() {
+            progressState = { attempted: 0, correct: 0, points: 0, runnerWins: 0, missingWins: 0, treasureWins: 0, labRuns: 0 };
+            saveProgress();
+            cancelResetProgress();
+        }
+
+        /* -----------------------------------------------------------
+           3. NAVIGATION & MODULE SWITCHING
+           ----------------------------------------------------------- */
+        function switchSection(sectionId) {
+            playTone(440, 'sine', 0.08);
+            ['learn', 'lab', 'practice', 'games', 'progress', 'teacher'].forEach(id => {
+                document.getElementById('section-' + id).classList.add('hidden');
+                const navBtn = document.getElementById('nav-' + id);
+                if (navBtn) navBtn.classList.remove('active');
+            });
+
+            document.getElementById('section-' + sectionId).classList.remove('hidden');
+            const activeNav = document.getElementById('nav-' + sectionId);
+            if (activeNav) activeNav.classList.add('active');
+
+            if (sectionId === 'lab') {
+                centerLabScroll();
+            }
+        }
+
+        function selectModule(modNum) {
+            playTone(480, 'sine', 0.08);
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById('module-' + i).classList.add('hidden');
+                const btn = document.getElementById('mod-btn-' + i);
+                btn.classList.remove('border-blue-500', 'bg-blue-50');
+                btn.classList.add('border-slate-200', 'bg-white');
+            }
+            document.getElementById('module-' + modNum).classList.remove('hidden');
+            const activeBtn = document.getElementById('mod-btn-' + modNum);
+            activeBtn.classList.remove('border-slate-200', 'bg-white');
+            activeBtn.classList.add('border-blue-500', 'bg-blue-50');
+        }
+
+        function showRealLifeExample(title, intVal, type, explanation) {
+            playTone(type === 'positive' ? 580 : type === 'negative' ? 350 : 460, 'sine', 0.12);
+            const badge = document.getElementById('real-life-badge');
+            const desc = document.getElementById('real-life-desc');
+            desc.innerHTML = `<strong>${title}:</strong> ${explanation}`;
+            badge.textContent = intVal;
+
+            badge.className = 'text-2xl font-bold px-5 py-2 rounded-2xl shadow-sm shrink-0 ';
+            if (type === 'positive') badge.className += 'bg-emerald-500 text-white';
+            else if (type === 'negative') badge.className += 'bg-rose-500 text-white';
+            else badge.className += 'bg-amber-400 text-slate-900';
+            speakText(`${title}. ${explanation}`);
+        }
+
+        /* -----------------------------------------------------------
+           4. MODULE 2: INTERACTIVE -10 TO +10 NUMBER LINE
+           ----------------------------------------------------------- */
+        function initModule2NumberLine() {
+            const container = document.getElementById('mod2-numberline-nodes');
+            container.innerHTML = '';
+            for (let n = -10; n <= 10; n++) {
+                const btn = document.createElement('button');
+                const label = n > 0 ? `+${n}` : `${n}`;
+                let colorClass = 'bg-white border-slate-400 text-slate-800 hover:scale-110';
+                if (n === 0) colorClass = 'bg-amber-400 border-amber-600 text-slate-900 scale-110 ring-4 ring-amber-200';
+                else if (n > 0) colorClass = 'bg-emerald-500 border-emerald-700 text-white hover:scale-110';
+                else colorClass = 'bg-rose-500 border-rose-700 text-white hover:scale-110';
+
+                btn.className = `w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 font-bold text-xs sm:text-sm flex items-center justify-center shadow transition cursor-pointer ${colorClass}`;
+                btn.textContent = label;
+                btn.onclick = () => explainModule2Number(n);
+                container.appendChild(btn);
+            }
+        }
+
+        function explainModule2Number(n) {
+            playJumpSound(n >= 0);
+            const badge = document.getElementById('mod2-selected-badge');
+            const title = document.getElementById('mod2-selected-title');
+            const text = document.getElementById('mod2-selected-text');
+
+            const label = n > 0 ? `+${n}` : `${n}`;
+            badge.textContent = label;
+
+            if (n === 0) {
+                badge.className = 'w-16 h-16 rounded-2xl bg-amber-400 text-slate-900 font-bold text-2xl flex items-center justify-center shadow shrink-0';
+                title.textContent = 'You selected: Zero (0)';
+                text.textContent = 'Zero is the center of the number line. It is neither positive nor negative.';
+            } else if (n > 0) {
+                badge.className = 'w-16 h-16 rounded-2xl bg-emerald-500 text-white font-bold text-2xl flex items-center justify-center shadow shrink-0';
+                title.textContent = `You selected: Positive ${n} (${label})`;
+                text.textContent = `${label} is ${n} step${n > 1 ? 's' : ''} to the RIGHT of zero. Because it is on the right side, it is GREATER than zero (and greater than every negative number!).`;
+            } else {
+                const absN = Math.abs(n);
+                badge.className = 'w-16 h-16 rounded-2xl bg-rose-500 text-white font-bold text-2xl flex items-center justify-center shadow shrink-0';
+                title.textContent = `You selected: Negative ${absN} (${label})`;
+                text.textContent = `${label} is ${absN} step${absN > 1 ? 's' : ''} to the LEFT of zero. The further left you go, the SMALLER the number becomes!`;
+            }
+            speakText(`${title.textContent}. ${text.textContent}`);
+        }
+
+        /* -----------------------------------------------------------
+           5. INTERACTIVE NUMBER LINE LAB (-20 to +20)
+           ----------------------------------------------------------- */
+        let labState = {
+            num1: 3,
+            op: '+',
+            num2: 4,
+            currentPos: 3,
+            targetPos: 7,
+            totalSteps: 4,
+            stepDirection: 1,
+            stepsTaken: 0,
+            isPlaying: false,
+            timer: null
+        };
+
+        function formatInt(n) {
+            return n > 0 ? `+${n}` : `${n}`;
+        }
+
+        function initLabControls() {
+            const s1 = document.getElementById('lab-num1');
+            const s2 = document.getElementById('lab-num2');
+            for (let i = -10; i <= 10; i++) {
+                const opt1 = document.createElement('option');
+                opt1.value = i;
+                opt1.textContent = formatInt(i);
+                if (i === 3) opt1.selected = true;
+                s1.appendChild(opt1);
+
+                const opt2 = document.createElement('option');
+                opt2.value = i;
+                opt2.textContent = formatInt(i);
+                if (i === 4) opt2.selected = true;
+                s2.appendChild(opt2);
+            }
+            drawLabTicks();
+            resetLabAnimation();
+        }
+
+        function getXForNumber(n) {
+            return 840 + (n * 40);
+        }
+
+        function drawLabTicks() {
+            const layer = document.getElementById('lab-ticks-layer');
+            layer.innerHTML = '';
+            for (let n = -20; n <= 20; n++) {
+                const x = getXForNumber(n);
+                const isZero = n === 0;
+                const isMajor = n % 5 === 0;
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', x);
+                line.setAttribute('x2', x);
+                line.setAttribute('y1', isZero ? 132 : 140);
+                line.setAttribute('y2', isZero ? 168 : 160);
+                line.setAttribute('stroke', isZero ? '#d97706' : '#334155');
+                line.setAttribute('stroke-width', isZero ? '4' : isMajor ? '3' : '2');
+                layer.appendChild(line);
+
+                if (isZero) {
+                    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                    rect.setAttribute('x', x - 16);
+                    rect.setAttribute('y', 173);
+                    rect.setAttribute('width', 32);
+                    rect.setAttribute('height', 24);
+                    rect.setAttribute('rx', 8);
+                    rect.setAttribute('fill', '#facc15');
+                    rect.setAttribute('stroke', '#b45309');
+                    rect.setAttribute('stroke-width', '2');
+                    layer.appendChild(rect);
+                }
+
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', x);
+                text.setAttribute('y', 190);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-family', 'Fredoka, sans-serif');
+                text.setAttribute('font-weight', 'bold');
+                text.setAttribute('font-size', isZero ? '15' : '13');
+                text.setAttribute('fill', isZero ? '#78350f' : n > 0 ? '#047857' : '#be123c');
+                text.textContent = formatInt(n);
+                layer.appendChild(text);
+            }
+        }
+
+        function centerLabScroll(targetNum = 0) {
+            const container = document.getElementById('lab-scroll-container');
+            if (!container) return;
+            const x = getXForNumber(targetNum);
+            container.scrollTo({
+                left: Math.max(0, x - container.clientWidth / 2),
+                behavior: 'smooth'
+            });
+        }
+
+        function launchPresetInLab(n1, op, n2) {
+            switchSection('lab');
+            document.getElementById('lab-num1').value = n1;
+            document.getElementById('lab-op').value = op;
+            document.getElementById('lab-num2').value = n2;
+            resetLabAnimation();
+            setTimeout(() => startLabAnimation(), 350);
+        }
+
+        function resetLabAnimation() {
+            pauseLab();
+            const n1 = parseInt(document.getElementById('lab-num1').value, 10);
+            const op = document.getElementById('lab-op').value;
+            const n2 = parseInt(document.getElementById('lab-num2').value, 10);
+
+            const effectiveChange = op === '+' ? n2 : -n2;
+            const targetPos = n1 + effectiveChange;
+
+            labState = {
+                num1: n1,
+                op: op,
+                num2: n2,
+                currentPos: n1,
+                targetPos: targetPos,
+                totalSteps: Math.abs(effectiveChange),
+                stepDirection: effectiveChange >= 0 ? 1 : -1,
+                stepsTaken: 0,
+                isPlaying: false,
+                timer: null
+            };
+
+            document.getElementById('lab-arcs-layer').innerHTML = '';
+
+            const marker = document.getElementById('lab-marker');
+            marker.setAttribute('transform', `translate(${getXForNumber(n1)}, 150)`);
+
+            document.getElementById('lab-expr-display').textContent = `(${formatInt(n1)}) ${op} (${formatInt(n2)}) = ?`;
+            document.getElementById('lab-start-pos').textContent = formatInt(n1);
+            document.getElementById('lab-jumps-count').textContent = `0 / ${labState.totalSteps}`;
+            document.getElementById('lab-final-pos').textContent = formatInt(n1);
+
+            const dirWord = labState.totalSteps === 0
+                ? '0 steps (stay in place!)'
+                : `${labState.totalSteps} step${labState.totalSteps > 1 ? 's' : ''} to the ${labState.stepDirection > 0 ? 'RIGHT (+)' : 'LEFT (-)'}`;
+
+            document.getElementById('lab-narrator').innerHTML =
+                `Ready! Start at <strong>${formatInt(n1)}</strong>. Because we are ${op === '+' ? 'adding' : 'subtracting'} <strong>${formatInt(n2)}</strong>, we will jump <strong>${dirWord}</strong>.`;
+
+            centerLabScroll(n1);
+        }
+
+        function startLabAnimation() {
+            resetLabAnimation();
+            progressState.labRuns += 1;
+            saveProgress();
+            playLab();
+        }
+
+        function playLab() {
+            if (labState.isPlaying) return;
+            if (labState.stepsTaken >= labState.totalSteps) {
+                finishLabAnimation();
+                return;
+            }
+            labState.isPlaying = true;
+            const speed = parseInt(document.getElementById('lab-speed').value, 10);
+            labState.timer = setInterval(() => {
+                if (labState.stepsTaken < labState.totalSteps) {
+                    performSingleLabStep();
+                } else {
+                    pauseLab();
+                    finishLabAnimation();
+                }
+            }, speed);
+        }
+
+        function pauseLab() {
+            labState.isPlaying = false;
+            if (labState.timer) {
+                clearInterval(labState.timer);
+                labState.timer = null;
+            }
+        }
+
+        function nextStepLab() {
+            pauseLab();
+            if (labState.stepsTaken < labState.totalSteps) {
+                performSingleLabStep();
+                if (labState.stepsTaken >= labState.totalSteps) {
+                    finishLabAnimation();
+                }
+            } else {
+                finishLabAnimation();
+            }
+        }
+
+        function performSingleLabStep() {
+            const prevPos = labState.currentPos;
+            const nextPos = prevPos + labState.stepDirection;
+            labState.currentPos = nextPos;
+            labState.stepsTaken += 1;
+
+            const isRight = labState.stepDirection > 0;
+            playJumpSound(isRight);
+
+            const x1 = getXForNumber(prevPos);
+            const x2 = getXForNumber(nextPos);
+            const midX = (x1 + x2) / 2;
+            const arcColor = isRight ? '#10b981' : '#f43f5e';
+
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', `M ${x1} 135 Q ${midX} 75 ${x2} 135`);
+            path.setAttribute('fill', 'none');
+            path.setAttribute('stroke', arcColor);
+            path.setAttribute('stroke-width', '3.5');
+            path.setAttribute('stroke-linecap', 'round');
+            document.getElementById('lab-arcs-layer').appendChild(path);
+
+            const stepLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            stepLabel.setAttribute('x', midX);
+            stepLabel.setAttribute('y', 95);
+            stepLabel.setAttribute('text-anchor', 'middle');
+            stepLabel.setAttribute('font-size', '11');
+            stepLabel.setAttribute('font-weight', 'bold');
+            stepLabel.setAttribute('fill', arcColor);
+            stepLabel.textContent = labState.stepsTaken;
+            document.getElementById('lab-arcs-layer').appendChild(stepLabel);
+
+            document.getElementById('lab-marker').setAttribute('transform', `translate(${x2}, 150)`);
+
+            document.getElementById('lab-jumps-count').textContent = `${labState.stepsTaken} / ${labState.totalSteps}`;
+            document.getElementById('lab-final-pos').textContent = formatInt(nextPos);
+            document.getElementById('lab-narrator').innerHTML =
+                `Step <strong>${labState.stepsTaken}</strong> of ${labState.totalSteps}: Jumped 1 step <strong>${isRight ? 'RIGHT' : 'LEFT'}</strong> from ${formatInt(prevPos)} to <strong>${formatInt(nextPos)}</strong>.`;
+
+            speakText(`Step ${labState.stepsTaken}: ${isRight ? 'Right' : 'Left'} to ${nextPos}`);
+            centerLabScroll(nextPos);
+        }
+
+        function finishLabAnimation() {
+            playSuccessSound();
+            const ansFormatted = formatInt(labState.targetPos);
+            document.getElementById('lab-expr-display').textContent =
+                `(${formatInt(labState.num1)}) ${labState.op} (${formatInt(labState.num2)}) = ${ansFormatted}`;
+            document.getElementById('lab-narrator').innerHTML =
+                `🎉 <strong>Finished!</strong> Starting at <strong>${formatInt(labState.num1)}</strong> and moving ${labState.totalSteps} step${labState.totalSteps !== 1 ? 's' : ''} ${labState.stepDirection > 0 ? 'RIGHT' : 'LEFT'} lands on <strong>${ansFormatted}</strong>!`;
+            speakText(`Finished! The answer is ${ansFormatted}.`);
+        }
+
+        /* -----------------------------------------------------------
+           6. PRACTICE ZONE (Random MCQ Questions + Mini SVG Explain)
+           ----------------------------------------------------------- */
+        let practiceState = {
+            level: 'easy',
+            qCount: 0,
+            num1: 0,
+            op: '+',
+            num2: 0,
+            answer: 0,
+            answered: false
+        };
+
+        function setPracticeLevel(lvl) {
+            practiceState.level = lvl;
+            ['easy', 'medium', 'challenge'].forEach(l => {
+                const btn = document.getElementById('lvl-' + l);
+                if (l === lvl) {
+                    btn.className = 'lvl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-white shadow';
+                } else {
+                    btn.className = 'lvl-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-white';
+                }
+            });
+            generatePracticeQuestion();
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function generatePracticeQuestion() {
+            practiceState.qCount += 1;
+            practiceState.answered = false;
+            document.getElementById('practice-feedback').classList.add('hidden');
+            document.getElementById('practice-q-num').textContent = practiceState.qCount;
+            document.getElementById('practice-badge').innerHTML =
+                `${practiceState.level.toUpperCase()} LEVEL • QUESTION #${practiceState.qCount}`;
+
+            let n1, n2, op;
+            if (practiceState.level === 'easy') {
+                n1 = randInt(-5, 5);
+                n2 = randInt(1, 5);
+                op = Math.random() < 0.6 ? '+' : '-';
+            } else if (practiceState.level === 'medium') {
+                n1 = randInt(-8, 8);
+                n2 = randInt(-8, 8);
+                if (n2 === 0) n2 = -3;
+                op = Math.random() < 0.5 ? '+' : '-';
+            } else {
+                n1 = randInt(-12, 12);
+                n2 = randInt(-12, 12);
+                if (n2 === 0) n2 = -6;
+                op = Math.random() < 0.4 ? '+' : '-';
+            }
+
+            const ans = op === '+' ? n1 + n2 : n1 - n2;
+            practiceState.num1 = n1;
+            practiceState.op = op;
+            practiceState.num2 = n2;
+            practiceState.answer = ans;
+
+            document.getElementById('practice-question').textContent =
+                `(${formatInt(n1)}) ${op} (${formatInt(n2)}) = ?`;
+
+            const optionsSet = new Set([ans]);
+            const candidates = [n1 + n2, n1 - n2, -ans, ans + 1, ans - 1, ans + 2, ans - 2];
+            for (const c of candidates) {
+                if (optionsSet.size < 4 && c !== ans) optionsSet.add(c);
+            }
+            while (optionsSet.size < 4) {
+                optionsSet.add(ans + randInt(-5, 5));
+            }
+
+            const optionsArr = Array.from(optionsSet).sort(() => Math.random() - 0.5);
+            const optContainer = document.getElementById('practice-options');
+            optContainer.innerHTML = optionsArr.map(val => `
+                <button onclick="submitPracticeAnswer(${val}, this)" class="practice-opt-btn btn-3d bg-sky-50 hover:bg-sky-100 border-2 border-sky-300 text-slate-800 font-bold text-2xl py-4 rounded-2xl transition">
+                    ${formatInt(val)}
+                </button>
+            `).join('');
+        }
+
+        function submitPracticeAnswer(selectedVal, btnEl) {
+            if (practiceState.answered) return;
+            practiceState.answered = true;
+
+            const isCorrect = selectedVal === practiceState.answer;
+            recordAnswer(isCorrect, practiceState.level === 'challenge' ? 20 : practiceState.level === 'medium' ? 15 : 10);
+
+            document.querySelectorAll('.practice-opt-btn').forEach(b => {
+                b.disabled = true;
+                const val = parseInt(b.textContent.trim(), 10);
+                if (val === practiceState.answer) {
+                    b.className = 'practice-opt-btn bg-emerald-500 border-2 border-emerald-700 text-white font-bold text-2xl py-4 rounded-2xl shadow';
+                } else if (b === btnEl && !isCorrect) {
+                    b.className = 'practice-opt-btn bg-rose-500 border-2 border-rose-700 text-white font-bold text-2xl py-4 rounded-2xl shadow';
+                }
+            });
+
+            const fbBox = document.getElementById('practice-feedback');
+            const fbTitle = document.getElementById('practice-feedback-title');
+            const fbExplain = document.getElementById('practice-feedback-explain');
+            fbBox.classList.remove('hidden');
+
+            if (isCorrect) {
+                fbBox.className = 'rounded-2xl p-5 border-2 mt-4 animate-pop bg-emerald-50 border-emerald-300';
+                fbTitle.innerHTML = '<span class="text-emerald-700">🎉 CORRECT! Awesome job!</span>';
+            } else {
+                fbBox.className = 'rounded-2xl p-5 border-2 mt-4 animate-pop bg-rose-50 border-rose-300';
+                fbTitle.innerHTML = `<span class="text-rose-700">💡 TRY AGAIN NEXT TIME! Answer: ${formatInt(practiceState.answer)}</span>`;
+            }
+
+            const change = practiceState.op === '+' ? practiceState.num2 : -practiceState.num2;
+            const steps = Math.abs(change);
+            const dir = change >= 0 ? 'RIGHT' : 'LEFT';
+            fbExplain.innerHTML = `Start at <strong>${formatInt(practiceState.num1)}</strong> on the number line. Since we ${practiceState.op === '+' ? 'add' : 'subtract'} <strong>${formatInt(practiceState.num2)}</strong>, move <strong>${steps} step${steps !== 1 ? 's' : ''} ${dir}</strong> to reach <strong>${formatInt(practiceState.answer)}</strong>.`;
+
+            speakText((isCorrect ? 'Correct! Awesome job. ' : `Try again next time. The answer is ${formatInt(practiceState.answer)}. `) + fbExplain.innerText);
+            drawPracticeMiniLine(practiceState.num1, practiceState.answer);
+        }
+
+        function drawPracticeMiniLine(start, end) {
+            const svg = document.getElementById('practice-mini-svg');
+            svg.innerHTML = '';
+            const minVal = Math.min(start, end, -5) - 2;
+            const maxVal = Math.max(start, end, 5) + 2;
+            const span = maxVal - minVal;
+            const getX = (n) => 30 + ((n - minVal) / span) * 540;
+
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', 20);
+            line.setAttribute('x2', 580);
+            line.setAttribute('y1', 50);
+            line.setAttribute('y2', 50);
+            line.setAttribute('stroke', '#64748b');
+            line.setAttribute('stroke-width', '3');
+            svg.appendChild(line);
+
+            for (let n = minVal; n <= maxVal; n++) {
+                const x = getX(n);
+                const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                tick.setAttribute('x1', x);
+                tick.setAttribute('x2', x);
+                tick.setAttribute('y1', 44);
+                tick.setAttribute('y2', 56);
+                tick.setAttribute('stroke', n === 0 ? '#d97706' : '#475569');
+                tick.setAttribute('stroke-width', n === 0 ? '3' : '1.5');
+                svg.appendChild(tick);
+
+                if (n === 0 || n === start || n === end || span <= 16) {
+                    const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    txt.setAttribute('x', x);
+                    txt.setAttribute('y', 72);
+                    txt.setAttribute('text-anchor', 'middle');
+                    txt.setAttribute('font-size', '11');
+                    txt.setAttribute('font-weight', (n === start || n === end || n === 0) ? 'bold' : 'normal');
+                    txt.setAttribute('fill', n === end ? '#059669' : n === start ? '#2563eb' : '#334155');
+                    txt.textContent = formatInt(n);
+                    svg.appendChild(txt);
+                }
+            }
+
+            const x1 = getX(start);
+            const x2 = getX(end);
+            const midX = (x1 + x2) / 2;
+            const isRight = end >= start;
+            const arc = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            arc.setAttribute('d', `M ${x1} 42 Q ${midX} 8 ${x2} 42`);
+            arc.setAttribute('fill', 'none');
+            arc.setAttribute('stroke', isRight ? '#10b981' : '#f43f5e');
+            arc.setAttribute('stroke-width', '3');
+            svg.appendChild(arc);
+
+            const c1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            c1.setAttribute('cx', x1); c1.setAttribute('cy', 50); c1.setAttribute('r', 5); c1.setAttribute('fill', '#2563eb');
+            svg.appendChild(c1);
+
+            const c2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            c2.setAttribute('cx', x2); c2.setAttribute('cy', 50); c2.setAttribute('r', 6); c2.setAttribute('fill', '#10b981');
+            svg.appendChild(c2);
+        }
+
+        /* -----------------------------------------------------------
+           7. CHALLENGE GAMES (3 Complete Interactive Games)
+           ----------------------------------------------------------- */
+        function selectGame(gameNum) {
+            playTone(460, 'sine', 0.08);
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById('game-panel-' + i).classList.add('hidden');
+                const tab = document.getElementById('game-tab-' + i);
+                tab.classList.remove('border-purple-500', 'bg-purple-50', 'border-amber-500', 'bg-amber-50', 'border-emerald-500', 'bg-emerald-50');
+                tab.classList.add('border-slate-200', 'bg-white');
+            }
+            document.getElementById('game-panel-' + gameNum).classList.remove('hidden');
+            const activeTab = document.getElementById('game-tab-' + gameNum);
+            activeTab.classList.remove('border-slate-200', 'bg-white');
+            if (gameNum === 1) activeTab.classList.add('border-purple-500', 'bg-purple-50');
+            if (gameNum === 2) activeTab.classList.add('border-amber-500', 'bg-amber-50');
+            if (gameNum === 3) activeTab.classList.add('border-emerald-500', 'bg-emerald-50');
+        }
+
+        /* --- GAME 1: Number Line Runner --- */
+        let g1State = { start: 0, pos: 0, target: 4, op: '+', n2: 4 };
+
+        function initGame1() {
+            const n1 = randInt(-5, 5);
+            const n2 = randInt(-5, 5) || 3;
+            const op = Math.random() < 0.5 ? '+' : '-';
+            const target = op === '+' ? n1 + n2 : n1 - n2;
+            if (target < -10 || target > 10) return initGame1();
+
+            g1State = { start: n1, pos: n1, target: target, op: op, n2: n2 };
+            document.getElementById('g1-stars').textContent = progressState.runnerWins;
+            document.getElementById('g1-mission').innerHTML =
+                `Start at <span class="text-blue-600">${formatInt(n1)}</span> and land on <span class="text-purple-700">(${formatInt(n1)}) ${op} (${formatInt(n2)})</span>`;
+            document.getElementById('g1-feedback').textContent = '';
+            renderGame1Track();
+        }
+
+        function renderGame1Track() {
+            const track = document.getElementById('g1-track');
+            track.innerHTML = '';
+            for (let n = -10; n <= 10; n++) {
+                const isRunner = n === g1State.pos;
+                const isZero = n === 0;
+                const tile = document.createElement('div');
+                tile.className = `w-8 h-12 rounded-xl flex flex-col items-center justify-center font-bold text-xs border-2 transition ${
+                    isRunner
+                        ? 'bg-purple-600 border-purple-900 text-white scale-110 shadow-md'
+                        : isZero
+                        ? 'bg-amber-200 border-amber-400 text-amber-900'
+                        : 'bg-white border-slate-300 text-slate-700'
+                }`;
+                tile.innerHTML = `<span>${isRunner ? '🏃' : '·'}</span><span>${formatInt(n)}</span>`;
+                track.appendChild(tile);
+            }
+        }
+
+        function moveRunner(delta) {
+            const next = g1State.pos + delta;
+            if (next < -10 || next > 10) return;
+            g1State.pos = next;
+            playJumpSound(delta > 0);
+            renderGame1Track();
+        }
+
+        function checkRunnerAnswer() {
+            const fb = document.getElementById('g1-feedback');
+            if (g1State.pos === g1State.target) {
+                progressState.runnerWins += 1;
+                recordAnswer(true, 15);
+                document.getElementById('g1-stars').textContent = progressState.runnerWins;
+                fb.innerHTML = `<span class="text-emerald-600">🎉 Bullseye! You landed on ${formatInt(g1State.target)}! Loading next mission...</span>`;
+                setTimeout(initGame1, 1400);
+            } else {
+                recordAnswer(false, 0);
+                fb.innerHTML = `<span class="text-rose-600">Oops! You are at ${formatInt(g1State.pos)}, not ${formatInt(g1State.target)}. Keep hopping!</span>`;
+            }
+        }
+
+        /* --- GAME 2: Find the Missing Number --- */
+        let g2State = { missing: 3 };
+
+        function initGame2() {
+            document.getElementById('g2-stars').textContent = progressState.missingWins;
+            const n1 = randInt(-7, 7);
+            const missing = randInt(-7, 7) || 2;
+            const op = Math.random() < 0.5 ? '+' : '-';
+            const res = op === '+' ? n1 + missing : n1 - missing;
+            g2State.missing = missing;
+
+            document.getElementById('g2-equation').innerHTML =
+                `(${formatInt(n1)}) ${op} <span class="inline-block bg-amber-300 text-amber-950 px-3 py-1 rounded-xl border-2 border-amber-500">?</span> = ${formatInt(res)}`;
+            document.getElementById('g2-feedback').textContent = '';
+
+            const opts = new Set([missing, -missing, missing + 2, missing - 2, res]);
+            while (opts.size < 4) opts.add(randInt(-9, 9));
+            const arr = Array.from(opts).slice(0, 4).sort(() => Math.random() - 0.5);
+
+            document.getElementById('g2-options').innerHTML = arr.map(v => `
+                <button onclick="checkGame2(${v})" class="btn-3d bg-white hover:bg-amber-100 border-2 border-amber-400 text-slate-800 font-bold text-xl py-3 rounded-2xl">
+                    ${formatInt(v)}
+                </button>
+            `).join('');
+        }
+
+        function checkGame2(val) {
+            const fb = document.getElementById('g2-feedback');
+            if (val === g2State.missing) {
+                progressState.missingWins += 1;
+                recordAnswer(true, 15);
+                document.getElementById('g2-stars').textContent = progressState.missingWins;
+                fb.innerHTML = `<span class="text-emerald-600">⭐ Correct! ${formatInt(val)} completes the puzzle!</span>`;
+                setTimeout(initGame2, 1300);
+            } else {
+                recordAnswer(false, 0);
+                fb.innerHTML = `<span class="text-rose-600">Not quite! Try another number in the box.</span>`;
+            }
+        }
+
+        /* --- GAME 3: Integer Treasure Hunt --- */
+        let g3State = { chestIndex: 0, answer: 0 };
+
+        function resetTreasureHunt() {
+            g3State.chestIndex = 0;
+            renderTreasureChests();
+            loadTreasureClue();
+        }
+
+        function renderTreasureChests() {
+            const container = document.getElementById('g3-chests');
+            container.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const unlocked = i < g3State.chestIndex;
+                const current = i === g3State.chestIndex;
+                const div = document.createElement('div');
+                div.className = `p-3 rounded-2xl border-2 text-center transition ${
+                    unlocked
+                        ? 'bg-amber-100 border-amber-400 text-amber-900'
+                        : current
+                        ? 'bg-emerald-100 border-emerald-500 text-emerald-900 scale-105 shadow'
+                        : 'bg-slate-100 border-slate-200 text-slate-400'
+                }`;
+                div.innerHTML = `
+                    <div class="text-2xl sm:text-3xl">${unlocked ? '💎' : current ? '🧰' : '🔒'}</div>
+                    <div class="text-xs font-bold mt-1">Chest ${i + 1}</div>
+                `;
+                container.appendChild(div);
+            }
+        }
+
+        function loadTreasureClue() {
+            const clueBox = document.getElementById('g3-clue-box');
+            if (g3State.chestIndex >= 5) {
+                progressState.treasureWins += 1;
+                progressState.points += 25;
+                saveProgress();
+                playSuccessSound();
+                clueBox.innerHTML = `
+                    <div class="text-5xl mb-2">👑💎🏆</div>
+                    <h4 class="text-2xl font-bold text-emerald-800">ALL 5 TREASURE CHESTS UNLOCKED!</h4>
+                    <p class="text-slate-700 my-2">You earned the <strong>Treasure Hunter</strong> badge and +25 bonus points!</p>
+                    <button onclick="resetTreasureHunt()" class="btn-3d bg-emerald-600 text-white font-bold px-6 py-2.5 rounded-xl mt-2">Play Again</button>
+                `;
+                return;
+            }
+
+            clueBox.innerHTML = `
+                <div class="text-xs font-bold uppercase text-emerald-700 mb-1">Treasure Clue #${g3State.chestIndex + 1} of 5</div>
+                <p id="g3-clue-text" class="text-lg sm:text-xl font-bold text-slate-800 mb-4"></p>
+                <div id="g3-options" class="grid grid-cols-2 gap-3 max-w-md mx-auto"></div>
+                <div id="g3-feedback" class="mt-4 font-bold text-base min-h-[24px]"></div>
+            `;
+
+            const scenarios = [
+                () => {
+                    const a = randInt(2, 6), b = randInt(3, 8);
+                    return { text: `A diver starts at +${a}m on a boat and dives down ${b}m. What is their integer depth?`, ans: a - b };
+                },
+                () => {
+                    const a = randInt(-6, -2), b = randInt(3, 7);
+                    return { text: `Morning temperature is ${a}°C. By noon it rises by +${b}°C. What is the new temperature?`, ans: a + b };
+                },
+                () => {
+                    const a = randInt(-5, -1), b = randInt(-5, -2);
+                    return { text: `Solve the pirate lock code: (${a}) - (${b}) = ?`, ans: a - b };
+                },
+                () => {
+                    const a = randInt(3, 8), b = randInt(-6, -2);
+                    return { text: `You win +${a} gold coins, then lose ${Math.abs(b)} coins. What is your net change?`, ans: a + b };
+                },
+                () => {
+                    const a = randInt(-8, -3), b = randInt(2, 5);
+                    return { text: `A lift is at floor ${a} (basement) and goes up +${b} floors. Which floor is it on now?`, ans: a + b };
+                }
+            ];
+
+            const q = scenarios[g3State.chestIndex]();
+            g3State.answer = q.ans;
+            document.getElementById('g3-clue-text').textContent = q.text;
+
+            const opts = new Set([q.ans, -q.ans, q.ans + 2, q.ans - 2]);
+            while (opts.size < 4) opts.add(randInt(-10, 10));
+            const arr = Array.from(opts).slice(0, 4).sort(() => Math.random() - 0.5);
+
+            document.getElementById('g3-options').innerHTML = arr.map(v => `
+                <button onclick="checkTreasureAnswer(${v})" class="btn-3d bg-white hover:bg-emerald-100 border-2 border-emerald-400 text-slate-800 font-bold text-lg py-3 rounded-2xl">
+                    ${formatInt(v)}
+                </button>
+            `).join('');
+        }
+
+        function checkTreasureAnswer(val) {
+            const fb = document.getElementById('g3-feedback');
+            if (val === g3State.answer) {
+                recordAnswer(true, 15);
+                g3State.chestIndex += 1;
+                renderTreasureChests();
+                fb.innerHTML = `<span class="text-emerald-700">🗝️ Chest Unlocked! Moving to the next clue...</span>`;
+                setTimeout(loadTreasureClue, 1000);
+            } else {
+                recordAnswer(false, 0);
+                fb.innerHTML = `<span class="text-rose-600">Wrong key! Check the direction on the number line and try again.</span>`;
+            }
+        }
+
+        /* -----------------------------------------------------------
+           8. TEACHER MODE WORKSHEET GENERATOR
+           ----------------------------------------------------------- */
+        let showWorksheetAnswers = false;
+
+        function generateTeacherWorksheet() {
+            const grid = document.getElementById('teacher-worksheet-grid');
+            grid.innerHTML = '';
+            for (let i = 1; i <= 10; i++) {
+                const n1 = randInt(-12, 12);
+                const n2 = randInt(-12, 12) || 4;
+                const op = i % 2 === 0 ? '-' : '+';
+                const ans = op === '+' ? n1 + n2 : n1 - n2;
+                const item = document.createElement('div');
+                item.className = 'p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between';
+                item.innerHTML = `
+                    <span><strong>Q${i}.</strong> (${formatInt(n1)}) ${op} (${formatInt(n2)}) = ______</span>
+                    <span class="ws-ans ${showWorksheetAnswers ? '' : 'hidden'} bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-lg">
+                        Ans: ${formatInt(ans)}
+                    </span>
+                `;
+                grid.appendChild(item);
+            }
+        }
+
+        function toggleTeacherAnswers() {
+            showWorksheetAnswers = !showWorksheetAnswers;
+            document.querySelectorAll('.ws-ans').forEach(el => {
+                el.classList.toggle('hidden', !showWorksheetAnswers);
+            });
+            document.getElementById('toggle-ans-btn').innerHTML = showWorksheetAnswers
+                ? '<i class="fa-solid fa-eye-slash"></i> Hide Answer Key'
+                : '<i class="fa-solid fa-eye"></i> Show Answer Key';
+        }
+
+        /* -----------------------------------------------------------
+           9. KEYBOARD SUPPORT & INITIALIZATION ON LOAD
+           ----------------------------------------------------------- */
+        document.addEventListener('keydown', (e) => {
+            const gamesVisible = !document.getElementById('section-games').classList.contains('hidden');
+            const g1Visible = !document.getElementById('game-panel-1').classList.contains('hidden');
+            if (gamesVisible && g1Visible) {
+                if (e.key === 'ArrowLeft') moveRunner(-1);
+                if (e.key === 'ArrowRight') moveRunner(1);
+                if (e.key === 'Enter') checkRunnerAnswer();
+            }
+        });
+
+        window.onload = function () {
+            loadProgress();
+            initModule2NumberLine();
+            initLabControls();
+            generatePracticeQuestion();
+            initGame1();
+            initGame2();
+            resetTreasureHunt();
+            generateTeacherWorksheet();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,2783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIVISIBILITY MASTER – Learn Maths Through Fun!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Fredoka & Nunito for child-friendly, readable typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        body: ['Nunito', 'sans-serif'],
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 3s infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                        'pop': 'pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        'wiggle': 'wiggle 0.5s ease-in-out',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(0.85)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-3deg)' },
+                            '50%': { transform: 'rotate(3deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #fef9c3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Playful 3D Tactile Buttons */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.18);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.18);
+        }
+        /* Digit Box Styling */
+        .digit-card {
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .digit-highlight {
+            transform: scale(1.15) translateY(-4px);
+            box-shadow: 0 8px 15px -3px rgba(245, 158, 11, 0.4);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        /* Drag and drop zones */
+        .drop-zone-active {
+            border-color: #3b82f6 !important;
+            background-color: #eff6ff !important;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col justify-between">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="bg-white/95 backdrop-blur-md shadow-md sticky top-0 z-40 border-b-4 border-indigo-200">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <!-- Brand / Home Trigger -->
+            <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center font-display text-2xl font-bold shadow-md group-hover:rotate-6 transition-transform">
+                    ÷
+                </div>
+                <div>
+                    <h1 class="font-display text-lg sm:text-xl font-bold text-indigo-900 leading-tight">DIVISIBILITY MASTER</h1>
+                    <p class="text-xs font-bold text-amber-600 tracking-wide">CLASS VI MATHEMATICS</p>
+                </div>
+            </button>
+
+            <!-- Navigation Links -->
+            <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button onclick="navigateTo('home')" id="nav-home" class="nav-btn px-3 py-2 rounded-xl font-display text-sm sm:text-base font-semibold bg-indigo-100 text-indigo-800 hover:bg-indigo-200 transition">
+                    🏠 Home
+                </button>
+                <button onclick="navigateTo('lesson', 2)" id="nav-lessons" class="nav-btn px-3 py-2 rounded-xl font-display text-sm sm:text-base font-semibold text-slate-700 hover:bg-slate-100 transition">
+                    📚 Learn Rules
+                </button>
+                <button onclick="navigateTo('examples')" id="nav-examples" class="nav-btn px-3 py-2 rounded-xl font-display text-sm sm:text-base font-semibold text-slate-700 hover:bg-slate-100 transition">
+                    💡 Examples
+                </button>
+                <button onclick="navigateTo('practice')" id="nav-practice" class="nav-btn px-3 py-2 rounded-xl font-display text-sm sm:text-base font-semibold text-slate-700 hover:bg-slate-100 transition">
+                    ✏️ Practice
+                </button>
+                <button onclick="navigateTo('games')" id="nav-games" class="nav-btn px-3 py-2 rounded-xl font-display text-sm sm:text-base font-semibold text-slate-700 hover:bg-slate-100 transition">
+                    🎮 Games
+                </button>
+                <button onclick="navigateTo('quiz')" id="nav-quiz" class="nav-btn px-3 py-2 rounded-xl font-display text-sm sm:text-base font-semibold text-slate-700 hover:bg-slate-100 transition">
+                    🏆 Quiz
+                </button>
+                <button onclick="navigateTo('progress')" id="nav-progress" class="nav-btn px-3 py-2 rounded-xl font-display text-sm sm:text-base font-semibold text-slate-700 hover:bg-slate-100 transition">
+                    📊 Progress
+                </button>
+            </nav>
+
+            <!-- Score & Audio Controls -->
+            <div class="flex items-center gap-2">
+                <div class="bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-xl flex items-center gap-1.5 font-display font-bold text-amber-800 text-sm sm:text-base shadow-sm">
+                    <span>⭐</span>
+                    <span id="header-score">0</span>
+                </div>
+                <button onclick="toggleVoiceover()" id="voice-toggle" title="Toggle Voiceover Narration" class="p-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 border border-indigo-300 transition text-lg">
+                    🗣️
+                </button>
+                <button onclick="toggleSound()" id="sound-toggle" title="Toggle Sound Effects" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition text-lg">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN DYNAMIC CONTENT CONTAINER -->
+    <main id="app-content" class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+        <!-- Views will be injected here dynamically -->
+    </main>
+
+    <!-- CUSTOM CONFIRMATION / MESSAGE MODAL (Replaces alert/confirm) -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-indigo-200 animate-pop text-center">
+            <div id="modal-icon" class="text-5xl mb-3">🤔</div>
+            <h3 id="modal-title" class="font-display text-2xl font-bold text-slate-800 mb-2">Are you sure?</h3>
+            <p id="modal-message" class="text-slate-600 text-base mb-6">Message text here.</p>
+            <div id="modal-buttons" class="flex justify-center gap-3">
+                <!-- Buttons injected dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER WITH EDUCATOR CREDIT -->
+    <footer class="bg-slate-900 text-white py-5 px-4 mt-10 border-t-4 border-amber-400">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+            <div>
+                <p class="font-display text-lg font-bold text-amber-300 tracking-wide">
+                    PREPARED BY RAVI KUMAR AGUNOOR, TGT MATHEMATICS
+                </p>
+                <p class="text-xs sm:text-sm text-slate-300">
+                    DIVISIBILITY MASTER • Interactive Class VI Mathematics Learning Module
+                </p>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+                <span class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700">Rules: 2, 3, 4, 5, 6, 8, 9, 10, 11</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- APPLICATION LOGIC & CURRICULUM DATA -->
+    <script>
+        // =========================================================================
+        // 1. SOUND ENGINE (Tone.js - Web Audio Synthesizer, No External Files)
+        // =========================================================================
+        let soundEnabled = true;
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+                    synth.triggerAttackRelease(["C6"], "8n", now + 0.12);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["E3", "Bb2"], "8n", now);
+                } else if (type === 'click') {
+                    synth.triggerAttackRelease(["G4"], "32n", now);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease(["C5"], "16n", now);
+                    synth.triggerAttackRelease(["E5"], "16n", now + 0.1);
+                    synth.triggerAttackRelease(["G5"], "16n", now + 0.2);
+                    synth.triggerAttackRelease(["C6"], "4n", now + 0.3);
+                }
+            } catch (e) {
+                // Audio fallback silently ignored if browser blocks autoplay
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playSound('click');
+        }
+
+        // =========================================================================
+        // 1B. VOICEOVER ENGINE (Web Speech API - No External Dependencies)
+        // =========================================================================
+        let voiceoverEnabled = true;
+
+        function speakText(text) {
+            if (!voiceoverEnabled || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const cleanText = String(text)
+                    .replace(/÷/g, ' divided by ')
+                    .replace(/×/g, ' multiplied by ')
+                    .replace(/→/g, ', so ')
+                    .replace(/[^\w\s.,!?;:'"()+-]/g, '');
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = 'en-IN';
+                utterance.rate = 0.92;
+                utterance.pitch = 1.05;
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                // Speech synthesis fallback silently ignored
+            }
+        }
+
+        function stopVoiceover() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function toggleVoiceover() {
+            voiceoverEnabled = !voiceoverEnabled;
+            const btn = document.getElementById('voice-toggle');
+            if (voiceoverEnabled) {
+                btn.textContent = '🗣️';
+                btn.classList.remove('bg-slate-100', 'text-slate-400', 'border-slate-300');
+                btn.classList.add('bg-indigo-100', 'text-indigo-800', 'border-indigo-300');
+                speakText("Voiceover is now turned on!");
+            } else {
+                stopVoiceover();
+                btn.textContent = '🙊';
+                btn.classList.remove('bg-indigo-100', 'text-indigo-800', 'border-indigo-300');
+                btn.classList.add('bg-slate-100', 'text-slate-400', 'border-slate-300');
+            }
+        }
+
+        // =========================================================================
+        // 2. CUSTOM MODAL SYSTEM (No alert() or confirm())
+        // =========================================================================
+        function showModal({ icon = '📢', title, message, buttons }) {
+            const modal = document.getElementById('custom-modal');
+            document.getElementById('modal-icon').textContent = icon;
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            
+            const btnContainer = document.getElementById('modal-buttons');
+            btnContainer.innerHTML = '';
+            
+            buttons.forEach(btn => {
+                const buttonEl = document.createElement('button');
+                buttonEl.textContent = btn.text;
+                buttonEl.className = btn.className || 'btn-3d px-5 py-2.5 rounded-xl font-display font-bold text-white bg-indigo-600 hover:bg-indigo-700';
+                buttonEl.onclick = () => {
+                    closeModal();
+                    if (btn.onClick) btn.onClick();
+                };
+                btnContainer.appendChild(buttonEl);
+            });
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // =========================================================================
+        // 3. STATE MANAGEMENT & LOCAL STORAGE
+        // =========================================================================
+        const DIVISORS = [2, 3, 4, 5, 6, 8, 9, 10, 11];
+
+        const defaultState = {
+            completedLessons: [],
+            correctAnswers: 0,
+            incorrectAnswers: 0,
+            totalScore: 0,
+            quizHistory: [], // { score, total, percentage, date }
+            gamesPlayed: 0,
+            highScores: {
+                hunter: 0,
+                sorter: 0,
+                clock: 0,
+                missing: 0,
+                champion: 0
+            }
+        };
+
+        let appState = loadProgress();
+        let currentView = 'home';
+        let activeDivisor = 2;
+        let activeGameTimer = null;
+
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem('divisibility_master_vi_state');
+                if (saved) {
+                    return { ...defaultState, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.warn('Could not load local progress');
+            }
+            return JSON.parse(JSON.stringify(defaultState));
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem('divisibility_master_vi_state', JSON.stringify(appState));
+            } catch (e) {
+                console.warn('Could not save local progress');
+            }
+            updateHeaderScore();
+        }
+
+        function updateHeaderScore() {
+            const el = document.getElementById('header-score');
+            if (el) el.textContent = appState.totalScore;
+        }
+
+        function recordAnswer(isCorrect, points = 10) {
+            if (isCorrect) {
+                appState.correctAnswers++;
+                appState.totalScore += points;
+                playSound('correct');
+            } else {
+                appState.incorrectAnswers++;
+                playSound('wrong');
+            }
+            saveProgress();
+        }
+
+        function confirmResetProgress() {
+            showModal({
+                icon: '⚠️',
+                title: 'Reset All Progress?',
+                message: 'This will erase your stars, completed lessons, badges, and quiz scores. Are you sure you want to start fresh?',
+                buttons: [
+                    {
+                        text: 'Cancel',
+                        className: 'btn-3d px-5 py-2.5 rounded-xl font-display font-bold text-slate-700 bg-slate-200 hover:bg-slate-300'
+                    },
+                    {
+                        text: 'Yes, Reset Everything',
+                        className: 'btn-3d px-5 py-2.5 rounded-xl font-display font-bold text-white bg-rose-600 hover:bg-rose-700',
+                        onClick: () => {
+                            appState = JSON.parse(JSON.stringify(defaultState));
+                            saveProgress();
+                            playSound('click');
+                            navigateTo('home');
+                        }
+                    }
+                ]
+            });
+        }
+
+        // =========================================================================
+        // 4. CORE MATHEMATICAL DIVISIBILITY ENGINE & EXPLANATION GENERATOR
+        // =========================================================================
+        function checkDivisibility(num, divisor) {
+            num = Math.abs(Math.floor(Number(num)));
+            const str = String(num);
+            const digits = str.split('').map(Number);
+
+            switch (divisor) {
+                case 2: {
+                    const lastDigit = digits[digits.length - 1];
+                    const isDiv = [0, 2, 4, 6, 8].includes(lastDigit);
+                    return {
+                        isDivisible: isDiv,
+                        explanation: isDiv
+                            ? `The last digit of ${num} is ${lastDigit}, which is an even digit (0, 2, 4, 6, or 8). Therefore, ${num} is divisible by 2.`
+                            : `The last digit of ${num} is ${lastDigit}, which is odd (not 0, 2, 4, 6, or 8). Therefore, ${num} is NOT divisible by 2.`,
+                        highlightType: 'last1'
+                    };
+                }
+                case 3: {
+                    const sum = digits.reduce((a, b) => a + b, 0);
+                    const isDiv = sum % 3 === 0;
+                    return {
+                        isDivisible: isDiv,
+                        explanation: isDiv
+                            ? `Sum of digits: ${digits.join(' + ')} = ${sum}. Since ${sum} is divisible by 3 (${sum} ÷ 3 = ${sum/3}), ${num} is divisible by 3.`
+                            : `Sum of digits: ${digits.join(' + ')} = ${sum}. Since ${sum} is NOT divisible by 3, ${num} is NOT divisible by 3.`,
+                        highlightType: 'allSum'
+                    };
+                }
+                case 4: {
+                    const lastTwoStr = str.slice(-2);
+                    const lastTwoNum = parseInt(lastTwoStr, 10);
+                    const isDiv = lastTwoNum % 4 === 0;
+                    return {
+                        isDivisible: isDiv,
+                        explanation: isDiv
+                            ? `The number formed by the last two digits is ${lastTwoStr}. Since ${lastTwoNum} is divisible by 4 (${lastTwoNum} ÷ 4 = ${lastTwoNum/4}), ${num} is divisible by 4.`
+                            : `The number formed by the last two digits is ${lastTwoStr}. Since ${lastTwoNum} is NOT divisible by 4, ${num} is NOT divisible by 4.`,
+                        highlightType: 'last2'
+                    };
+                }
+                case 5: {
+                    const lastDigit = digits[digits.length - 1];
+                    const isDiv = lastDigit === 0 || lastDigit === 5;
+                    return {
+                        isDivisible: isDiv,
+                        explanation: isDiv
+                            ? `The last digit of ${num} is ${lastDigit}. Numbers ending in 0 or 5 are always divisible by 5.`
+                            : `The last digit of ${num} is ${lastDigit} (neither 0 nor 5). Therefore, ${num} is NOT divisible by 5.`,
+                        highlightType: 'last1'
+                    };
+                }
+                case 6: {
+                    const lastDigit = digits[digits.length - 1];
+                    const by2 = lastDigit % 2 === 0;
+                    const sum = digits.reduce((a, b) => a + b, 0);
+                    const by3 = sum % 3 === 0;
+                    const isDiv = by2 && by3;
+                    let reason = '';
+                    if (isDiv) {
+                        reason = `${num} ends in ${lastDigit} (divisible by 2) AND its digit sum is ${digits.join('+')} = ${sum} (divisible by 3). Since it passes BOTH tests, ${num} is divisible by 6!`;
+                    } else if (!by2 && !by3) {
+                        reason = `${num} is neither divisible by 2 (ends in ${lastDigit}) nor by 3 (digit sum = ${sum}). So it is NOT divisible by 6.`;
+                    } else if (!by2) {
+                        reason = `Digit sum is ${sum} (divisible by 3), BUT ${num} ends in ${lastDigit} (not divisible by 2). A number must pass BOTH tests to be divisible by 6.`;
+                    } else {
+                        reason = `${num} ends in ${lastDigit} (divisible by 2), BUT digit sum is ${digits.join('+')} = ${sum} (not divisible by 3). A number must pass BOTH tests to be divisible by 6.`;
+                    }
+                    return {
+                        isDivisible: isDiv,
+                        explanation: reason,
+                        highlightType: 'both2and3'
+                    };
+                }
+                case 8: {
+                    const lastThreeStr = str.slice(-3);
+                    const lastThreeNum = parseInt(lastThreeStr, 10);
+                    const isDiv = lastThreeNum % 8 === 0;
+                    return {
+                        isDivisible: isDiv,
+                        explanation: isDiv
+                            ? `The number formed by the last three digits is ${lastThreeStr} (= ${lastThreeNum}). Since ${lastThreeNum} ÷ 8 = ${lastThreeNum/8}, ${num} is divisible by 8.`
+                            : `The number formed by the last three digits is ${lastThreeStr} (= ${lastThreeNum}). Since ${lastThreeNum} is NOT divisible by 8, ${num} is NOT divisible by 8.`,
+                        highlightType: 'last3'
+                    };
+                }
+                case 9: {
+                    const sum = digits.reduce((a, b) => a + b, 0);
+                    const isDiv = sum % 9 === 0;
+                    return {
+                        isDivisible: isDiv,
+                        explanation: isDiv
+                            ? `Sum of digits: ${digits.join(' + ')} = ${sum}. Since ${sum} is divisible by 9 (${sum} ÷ 9 = ${sum/9}), ${num} is divisible by 9.`
+                            : `Sum of digits: ${digits.join(' + ')} = ${sum}. Since ${sum} is NOT divisible by 9, ${num} is NOT divisible by 9.`,
+                        highlightType: 'allSum'
+                    };
+                }
+                case 10: {
+                    const lastDigit = digits[digits.length - 1];
+                    const isDiv = lastDigit === 0;
+                    return {
+                        isDivisible: isDiv,
+                        explanation: isDiv
+                            ? `The last digit of ${num} is 0. Any whole number ending with 0 is divisible by 10.`
+                            : `The last digit of ${num} is ${lastDigit} (not 0). Therefore, ${num} is NOT divisible by 10.`,
+                        highlightType: 'last1'
+                    };
+                }
+                case 11: {
+                    let oddPosDigits = []; // 1st, 3rd, 5th from left (index 0, 2, 4)
+                    let evenPosDigits = []; // 2nd, 4th, 6th from left (index 1, 3, 5)
+                    digits.forEach((d, idx) => {
+                        if (idx % 2 === 0) oddPosDigits.push(d);
+                        else evenPosDigits.push(d);
+                    });
+                    const sum1 = oddPosDigits.reduce((a, b) => a + b, 0);
+                    const sum2 = evenPosDigits.reduce((a, b) => a + b, 0);
+                    const diff = Math.abs(sum1 - sum2);
+                    const isDiv = diff % 11 === 0;
+                    return {
+                        isDivisible: isDiv,
+                        explanation: isDiv
+                            ? `Sum of alternating digits: (${oddPosDigits.join('+') || 0}) = ${sum1} and (${evenPosDigits.join('+') || 0}) = ${sum2}. Difference = |${sum1} - ${sum2}| = ${diff}. Since ${diff} is ${diff === 0 ? '0' : 'a multiple of 11'}, ${num} is divisible by 11!`
+                            : `Sum of alternating digits: (${oddPosDigits.join('+') || 0}) = ${sum1} and (${evenPosDigits.join('+') || 0}) = ${sum2}. Difference = |${sum1} - ${sum2}| = ${diff}. Since ${diff} is neither 0 nor a multiple of 11, ${num} is NOT divisible by 11.`,
+                        highlightType: 'alternate'
+                    };
+                }
+                default:
+                    return { isDivisible: num % divisor === 0, explanation: '' };
+            }
+        }
+
+        // Self-test verification of all 9 mathematical rules on initialization
+        (function verifyMathEngine() {
+            const tests = [
+                [124, 2, true], [357, 2, false], [1246, 2, true],
+                [123, 3, true], [245, 3, false], [1458, 3, true],
+                [316, 4, true], [542, 4, false], [1224, 4, true],
+                [125, 5, true], [340, 5, true], [347, 5, false],
+                [126, 6, true], [124, 6, false], [135, 6, false],
+                [1024, 8, true], [2136, 8, true], [1234, 8, false],
+                [729, 9, true], [235, 9, false], [5832, 9, true],
+                [250, 10, true], [1340, 10, true], [1345, 10, false],
+                [121, 11, true], [1331, 11, true], [1234, 11, false], [10824, 11, true]
+            ];
+            tests.forEach(([n, d, expected]) => {
+                if (checkDivisibility(n, d).isDivisible !== expected) {
+                    console.error(`Math verification failed for ${n} % ${d}`);
+                }
+            });
+        })();
+
+        // =========================================================================
+        // 5. CURRICULUM DATA FOR ALL NINE DIVISIBILITY LESSONS
+        // =========================================================================
+        const LESSONS_DATA = {
+            2: {
+                divisor: 2,
+                title: "Divisibility by 2",
+                badge: "Even Explorer",
+                color: "from-sky-500 to-blue-600",
+                bgLight: "bg-sky-50",
+                borderCol: "border-sky-300",
+                textCol: "text-sky-800",
+                realLife: "Imagine sharing 12 chocolates equally between 2 best friends. Each friend gets 6 chocolates with zero left over! Even numbers always pair up neatly.",
+                rule: "A number is divisible by 2 if its last digit (ones place) is 0, 2, 4, 6, or 8.",
+                recap: "Look ONLY at the very last digit! If it is even (0, 2, 4, 6, 8), the whole number is divisible by 2—no matter how big it is!",
+                demoNumbers: [124, 357, 1246],
+                examples: [
+                    { num: 124, result: true, note: "Ends in 4 (even digit) → Divisible by 2." },
+                    { num: 357, result: false, note: "Ends in 7 (odd digit) → Not divisible by 2." },
+                    { num: 1246, result: true, note: "Ends in 6 (even digit) → Divisible by 2." },
+                    { num: 890, result: true, note: "Ends in 0 (even digit) → Divisible by 2." },
+                    { num: 4519, result: false, note: "Ends in 9 (odd digit) → Not divisible by 2." }
+                ],
+                questions: [
+                    { q: "Is 468 divisible by 2?", num: 468, ans: true },
+                    { q: "Is 735 divisible by 2?", num: 735, ans: false },
+                    { q: "Is 2,910 divisible by 2?", num: 2910, ans: true },
+                    { q: "Is 8,881 divisible by 2?", num: 8881, ans: false },
+                    { q: "Is 9,432 divisible by 2?", num: 9432, ans: true }
+                ]
+            },
+            3: {
+                divisor: 3,
+                title: "Divisibility by 3",
+                badge: "Digit Adder",
+                color: "from-emerald-500 to-teal-600",
+                bgLight: "bg-emerald-50",
+                borderCol: "border-emerald-300",
+                textCol: "text-emerald-800",
+                realLife: "Suppose 123 students need to form teams of 3 for a science quiz. Instead of dividing 123 by 3, simply add 1 + 2 + 3 = 6. Since 6 is in the 3-times table, every student gets a team!",
+                rule: "Add all the digits of the number. If their sum is divisible by 3, the original number is divisible by 3.",
+                recap: "Add all digits together! If the sum comes in the table of 3 (3, 6, 9, 12, 15, 18...), the original number is divisible by 3.",
+                demoNumbers: [123, 245, 1458],
+                examples: [
+                    { num: 123, result: true, note: "1 + 2 + 3 = 6 → 6 is divisible by 3." },
+                    { num: 245, result: false, note: "2 + 4 + 5 = 11 → 11 is not divisible by 3." },
+                    { num: 1458, result: true, note: "1 + 4 + 5 + 8 = 18 → 18 is divisible by 3." },
+                    { num: 612, result: true, note: "6 + 1 + 2 = 9 → 9 is divisible by 3." },
+                    { num: 704, result: false, note: "7 + 0 + 4 = 11 → 11 is not divisible by 3." }
+                ],
+                questions: [
+                    { q: "Is 342 divisible by 3?", num: 342, ans: true },
+                    { q: "Is 514 divisible by 3?", num: 514, ans: false },
+                    { q: "Is 1,116 divisible by 3?", num: 1116, ans: true },
+                    { q: "Is 2,341 divisible by 3?", num: 2341, ans: false },
+                    { q: "Is 9,027 divisible by 3?", num: 9027, ans: true }
+                ]
+            },
+            4: {
+                divisor: 4,
+                title: "Divisibility by 4",
+                badge: "Twin-Digit Detective",
+                color: "from-amber-500 to-orange-600",
+                bgLight: "bg-amber-50",
+                borderCol: "border-amber-300",
+                textCol: "text-amber-800",
+                realLife: "Every ₹100 note can be split into 25 coins of ₹4! Because 100 is always divisible by 4, we only need to check the last two digits (tens and ones) of any number.",
+                rule: "Check the last two digits. If the number formed by the last two digits is divisible by 4, the original number is divisible by 4.",
+                recap: "Cover everything except the last TWO digits! If that 2-digit number is divisible by 4 (or is 00), the whole number is divisible by 4.",
+                demoNumbers: [316, 542, 1224],
+                examples: [
+                    { num: 316, result: true, note: "Last two digits = 16 → 16 ÷ 4 = 4 (Divisible)." },
+                    { num: 542, result: false, note: "Last two digits = 42 → 42 is not divisible by 4." },
+                    { num: 1224, result: true, note: "Last two digits = 24 → 24 ÷ 4 = 6 (Divisible)." },
+                    { num: 900, result: true, note: "Last two digits = 00 → 0 ÷ 4 = 0 (Divisible)." },
+                    { num: 3518, result: false, note: "Last two digits = 18 → 18 is not divisible by 4." }
+                ],
+                questions: [
+                    { q: "Is 728 divisible by 4?", num: 728, ans: true },
+                    { q: "Is 614 divisible by 4?", num: 614, ans: false },
+                    { q: "Is 2,532 divisible by 4?", num: 2532, ans: true },
+                    { q: "Is 4,110 divisible by 4?", num: 4110, ans: false },
+                    { q: "Is 8,300 divisible by 4?", num: 8300, ans: true }
+                ]
+            },
+            5: {
+                divisor: 5,
+                title: "Divisibility by 5",
+                badge: "High-Five Master",
+                color: "from-purple-500 to-indigo-600",
+                bgLight: "bg-purple-50",
+                borderCol: "border-purple-300",
+                textCol: "text-purple-800",
+                realLife: "Look at the minute hand on a clock: 5, 10, 15, 20, 25, 30... Every single multiple of 5 ends in either 5 or 0!",
+                rule: "A number is divisible by 5 if its last digit is 0 or 5.",
+                recap: "Check the last digit! If it is 0 or 5, it is divisible by 5. Any other ending digit means it is NOT divisible by 5.",
+                demoNumbers: [125, 340, 347],
+                examples: [
+                    { num: 125, result: true, note: "Ends in 5 → Divisible by 5." },
+                    { num: 340, result: true, note: "Ends in 0 → Divisible by 5." },
+                    { num: 347, result: false, note: "Ends in 7 → Not divisible by 5." },
+                    { num: 4095, result: true, note: "Ends in 5 → Divisible by 5." },
+                    { num: 2552, result: false, note: "Ends in 2 → Not divisible by 5." }
+                ],
+                questions: [
+                    { q: "Is 685 divisible by 5?", num: 685, ans: true },
+                    { q: "Is 912 divisible by 5?", num: 912, ans: false },
+                    { q: "Is 4,700 divisible by 5?", num: 4700, ans: true },
+                    { q: "Is 5,554 divisible by 5?", num: 5554, ans: false },
+                    { q: "Is 1,005 divisible by 5?", num: 1005, ans: true }
+                ]
+            },
+            6: {
+                divisor: 6,
+                title: "Divisibility by 6",
+                badge: "Double-Rule Champion",
+                color: "from-pink-500 to-rose-600",
+                bgLight: "bg-pink-50",
+                borderCol: "border-pink-300",
+                textCol: "text-pink-800",
+                realLife: "Eggs often come in boxes of 6. To pack eggs into boxes of 6 without breaking any, the total eggs must be EVEN (divisible by 2) AND a multiple of 3!",
+                rule: "A number is divisible by 6 if it is divisible by BOTH 2 and 3.",
+                recap: "Check TWO things: (1) Is it even? (2) Is the digit sum divisible by 3? If BOTH are YES, it is divisible by 6!",
+                demoNumbers: [126, 124, 135],
+                examples: [
+                    { num: 126, result: true, note: "Even (ends in 6) AND 1+2+6 = 9 (divisible by 3) → Divisible by 6." },
+                    { num: 124, result: false, note: "Divisible by 2, but 1+2+4 = 7 (not divisible by 3) → Not divisible by 6." },
+                    { num: 135, result: false, note: "1+3+5 = 9 (divisible by 3), but odd (not divisible by 2) → Not divisible by 6." },
+                    { num: 432, result: true, note: "Even AND 4+3+2 = 9 (divisible by 3) → Divisible by 6." },
+                    { num: 518, result: false, note: "Even, but 5+1+8 = 14 (not divisible by 3) → Not divisible by 6." }
+                ],
+                questions: [
+                    { q: "Is 216 divisible by 6?", num: 216, ans: true },
+                    { q: "Is 322 divisible by 6?", num: 322, ans: false },
+                    { q: "Is 453 divisible by 6?", num: 453, ans: false },
+                    { q: "Is 1,248 divisible by 6?", num: 1248, ans: true },
+                    { q: "Is 3,012 divisible by 6?", num: 3012, ans: true }
+                ]
+            },
+            8: {
+                divisor: 8,
+                title: "Divisibility by 8",
+                badge: "Triple-Digit Pro",
+                color: "from-cyan-500 to-blue-700",
+                bgLight: "bg-cyan-50",
+                borderCol: "border-cyan-300",
+                textCol: "text-cyan-800",
+                realLife: "Because 1,000 = 8 × 125, every thousand is already divisible by 8! So for big numbers, we only inspect the last three digits (hundreds, tens, and ones).",
+                rule: "Check the last three digits. If the number formed by the last three digits is divisible by 8, the original number is divisible by 8.",
+                recap: "Look at the last THREE digits! Divide that 3-digit number by 8. If there is no remainder (or if it is 000), the whole number is divisible by 8.",
+                demoNumbers: [1024, 2136, 1234],
+                examples: [
+                    { num: 1024, result: true, note: "Last three digits = 024 (24) → 24 ÷ 8 = 3 (Divisible by 8)." },
+                    { num: 2136, result: true, note: "Last three digits = 136 → 136 ÷ 8 = 17 (Divisible by 8)." },
+                    { num: 1234, result: false, note: "Last three digits = 234 → 234 ÷ 8 leaves remainder 2 (Not divisible)." },
+                    { num: 5000, result: true, note: "Last three digits = 000 → Divisible by 8." },
+                    { num: 7416, result: true, note: "Last three digits = 416 → 416 ÷ 8 = 52 (Divisible by 8)." }
+                ],
+                questions: [
+                    { q: "Is 3,032 divisible by 8?", num: 3032, ans: true },
+                    { q: "Is 4,124 divisible by 8?", num: 4124, ans: false },
+                    { q: "Is 6,240 divisible by 8?", num: 6240, ans: true },
+                    { q: "Is 9,106 divisible by 8?", num: 9106, ans: false },
+                    { q: "Is 12,000 divisible by 8?", num: 12000, ans: true }
+                ]
+            },
+            9: {
+                divisor: 9,
+                title: "Divisibility by 9",
+                badge: "Super Sum Wizard",
+                color: "from-orange-500 to-red-600",
+                bgLight: "bg-orange-50",
+                borderCol: "border-orange-300",
+                textCol: "text-orange-800",
+                realLife: "Look at the 9-times table: 18 (1+8=9), 27 (2+7=9), 36 (3+6=9), 45 (4+5=9)! The digits of every multiple of 9 magically add up to 9 or a multiple of 9.",
+                rule: "Add all the digits. If their sum is divisible by 9, the original number is divisible by 9.",
+                recap: "Just like the rule for 3, add ALL the digits! If the total sum is divisible by 9 (9, 18, 27, 36...), the original number is divisible by 9.",
+                demoNumbers: [729, 235, 5832],
+                examples: [
+                    { num: 729, result: true, note: "7 + 2 + 9 = 18 → 18 ÷ 9 = 2 (Divisible by 9)." },
+                    { num: 235, result: false, note: "2 + 3 + 5 = 10 → 10 is not divisible by 9." },
+                    { num: 5832, result: true, note: "5 + 8 + 3 + 2 = 18 → 18 ÷ 9 = 2 (Divisible by 9)." },
+                    { num: 918, result: true, note: "9 + 1 + 8 = 18 → 18 is divisible by 9." },
+                    { num: 615, result: false, note: "6 + 1 + 5 = 12 → 12 is divisible by 3, NOT by 9!" }
+                ],
+                questions: [
+                    { q: "Is 459 divisible by 9?", num: 459, ans: true },
+                    { q: "Is 336 divisible by 9?", num: 336, ans: false },
+                    { q: "Is 2,781 divisible by 9?", num: 2781, ans: true },
+                    { q: "Is 5,041 divisible by 9?", num: 5041, ans: false },
+                    { q: "Is 8,829 divisible by 9?", num: 8829, ans: true }
+                ]
+            },
+            10: {
+                divisor: 10,
+                title: "Divisibility by 10",
+                badge: "Zero Hero",
+                color: "from-lime-500 to-green-600",
+                bgLight: "bg-lime-50",
+                borderCol: "border-lime-300",
+                textCol: "text-lime-800",
+                realLife: "Counting ₹10 notes gives ₹10, ₹20, ₹30, ₹40... Every single amount always ends with a zero! This is the fastest divisibility rule in Mathematics.",
+                rule: "A number is divisible by 10 if its last digit is 0.",
+                recap: "Look at the last digit: is it 0? If YES, it is divisible by 10. If NO, it is not divisible by 10!",
+                demoNumbers: [250, 1340, 1345],
+                examples: [
+                    { num: 250, result: true, note: "Ends in 0 → Divisible by 10." },
+                    { num: 1340, result: true, note: "Ends in 0 → Divisible by 10." },
+                    { num: 1345, result: false, note: "Ends in 5 (not 0) → Not divisible by 10." },
+                    { num: 9000, result: true, note: "Ends in 0 → Divisible by 10." },
+                    { num: 1008, result: false, note: "Ends in 8 (not 0) → Not divisible by 10." }
+                ],
+                questions: [
+                    { q: "Is 780 divisible by 10?", num: 780, ans: true },
+                    { q: "Is 405 divisible by 10?", num: 405, ans: false },
+                    { q: "Is 6,120 divisible by 10?", num: 6120, ans: true },
+                    { q: "Is 3,002 divisible by 10?", num: 3002, ans: false },
+                    { q: "Is 15,990 divisible by 10?", num: 15990, ans: true }
+                ]
+            },
+            11: {
+                divisor: 11,
+                title: "Divisibility by 11",
+                badge: "Zig-Zag Genius",
+                color: "from-violet-600 to-fuchsia-600",
+                bgLight: "bg-violet-50",
+                borderCol: "border-violet-300",
+                textCol: "text-violet-800",
+                realLife: "Numbers like 11, 22, 33, 121, and 1331 have a cool zig-zag pattern! When you hop over every other digit and add them up, the two groups balance out.",
+                rule: "Find the difference between the sum of digits in alternate positions (1st, 3rd, 5th... and 2nd, 4th, 6th...). If the difference is 0 or a multiple of 11 (11, 22...), the number is divisible by 11.",
+                recap: "Hop over digits in two teams: Odd places vs Even places. Add each team, then subtract the smaller sum from the larger sum. If you get 0 or 11 (or 22), it is divisible by 11!",
+                demoNumbers: [121, 1331, 1234],
+                examples: [
+                    { num: 121, result: true, note: "(1 + 1) - 2 = 2 - 2 = 0 → Divisible by 11." },
+                    { num: 1331, result: true, note: "(1 + 3) - (3 + 1) = 4 - 4 = 0 → Divisible by 11." },
+                    { num: 1234, result: false, note: "(1 + 3) - (2 + 4) = 4 - 6 = -2 (diff is 2) → Not divisible by 11." },
+                    { num: 918082, result: true, note: "(9+8+8) - (1+0+2) = 25 - 3 = 22 (multiple of 11) → Divisible by 11." },
+                    { num: 2541, result: true, note: "(2 + 4) - (5 + 1) = 6 - 6 = 0 → Divisible by 11." }
+                ],
+                questions: [
+                    { q: "Is 143 divisible by 11?", num: 143, ans: true },
+                    { q: "Is 256 divisible by 11?", num: 256, ans: false },
+                    { q: "Is 1,463 divisible by 11?", num: 1463, ans: true },
+                    { q: "Is 3,729 divisible by 11?", num: 3729, ans: true },
+                    { q: "Is 4,512 divisible by 11?", num: 4512, ans: false }
+                ]
+            }
+        };
+
+        // =========================================================================
+        // 6. SVG CARTOON TEACHER ILLUSTRATION
+        // =========================================================================
+        function getTeacherSVG(speechText = "Welcome to Class VI Maths! Pick a number rule or game to start exploring!") {
+            return `
+            <div class="flex flex-col sm:flex-row items-center gap-4 bg-white/90 backdrop-blur p-4 sm:p-5 rounded-3xl border-4 border-indigo-200 shadow-lg">
+                <!-- Friendly Animated Maths Teacher SVG -->
+                <div class="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 animate-float">
+                    <svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-md">
+                        <!-- Background Circle -->
+                        <circle cx="70" cy="70" r="65" fill="#e0e7ff" stroke="#6366f1" stroke-width="4"/>
+                        <!-- Body / Coat -->
+                        <path d="M30 130 C30 98, 110 98, 110 130" fill="#4f46e5"/>
+                        <path d="M58 100 L70 125 L82 100 Z" fill="#ffffff"/>
+                        <path d="M67 104 L73 104 L71 120 L69 120 Z" fill="#f59e0b"/>
+                        <!-- Head -->
+                        <circle cx="70" cy="64" r="28" fill="#fed7aa"/>
+                        <!-- Hair -->
+                        <path d="M42 58 C42 32, 98 32, 98 58 C95 44, 45 44, 42 58 Z" fill="#1e293b"/>
+                        <!-- Glasses -->
+                        <circle cx="59" cy="62" r="9" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+                        <circle cx="81" cy="62" r="9" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+                        <line x1="68" y1="62" x2="72" y2="62" stroke="#1e293b" stroke-width="2.5"/>
+                        <!-- Eyes -->
+                        <circle cx="59" cy="62" r="3" fill="#1e293b"/>
+                        <circle cx="81" cy="62" r="3" fill="#1e293b"/>
+                        <!-- Friendly Smile -->
+                        <path d="M58 76 Q70 86 82 76" fill="none" stroke="#9a3412" stroke-width="3" stroke-linecap="round"/>
+                        <!-- Graduation / Maths Pointer -->
+                        <rect x="102" y="45" width="6" height="55" rx="3" fill="#d97706" transform="rotate(15 102 45)"/>
+                        <circle cx="107" cy="40" r="6" fill="#facc15"/>
+                    </svg>
+                </div>
+                <!-- Speech Bubble -->
+                <div class="relative bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 flex-grow text-center sm:text-left">
+                    <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2 mb-1">
+                        <span class="inline-block bg-indigo-600 text-white text-xs font-display font-bold px-2.5 py-0.5 rounded-full">
+                            👨‍🏫 Maths Mentor Says:
+                        </span>
+                        <button onclick="speakText(${JSON.stringify(speechText).replace(/"/g, '&quot;')})" class="px-2.5 py-1 rounded-full bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-display font-bold transition shadow-sm">
+                            🔊 Listen
+                        </button>
+                    </div>
+                    <p class="text-slate-800 font-semibold text-base sm:text-lg leading-snug">${speechText}</p>
+                </div>
+            </div>`;
+        }
+
+        // =========================================================================
+        // 7. NAVIGATION CONTROLLER
+        // =========================================================================
+        function navigateTo(view, param = null) {
+            if (activeGameTimer) {
+                clearInterval(activeGameTimer);
+                activeGameTimer = null;
+            }
+            stopVoiceover();
+            playSound('click');
+            currentView = view;
+            if (param !== null) activeDivisor = param;
+
+            // Update active button styling in header
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-700');
+            });
+
+            const navMap = {
+                home: 'nav-home',
+                lesson: 'nav-lessons',
+                examples: 'nav-examples',
+                practice: 'nav-practice',
+                games: 'nav-games',
+                quiz: 'nav-quiz',
+                progress: 'nav-progress'
+            };
+            const activeBtn = document.getElementById(navMap[view]);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-700', 'bg-indigo-100', 'text-indigo-800');
+                activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            const container = document.getElementById('app-content');
+            switch (view) {
+                case 'home':
+                    renderHome(container);
+                    break;
+                case 'lesson':
+                    renderLesson(container, activeDivisor);
+                    break;
+                case 'examples':
+                    renderWorkedExamples(container);
+                    break;
+                case 'practice':
+                    renderPracticeZone(container);
+                    break;
+                case 'games':
+                    renderGamesHub(container);
+                    break;
+                case 'quiz':
+                    renderQuizIntro(container);
+                    break;
+                case 'progress':
+                    renderProgressDashboard(container);
+                    break;
+            }
+        }
+
+        // =========================================================================
+        // 8. HOME PAGE VIEW
+        // =========================================================================
+        function renderHome(container) {
+            const tileColors = [
+                'from-sky-400 to-blue-600',
+                'from-emerald-400 to-teal-600',
+                'from-amber-400 to-orange-600',
+                'from-purple-400 to-indigo-600',
+                'from-pink-400 to-rose-600',
+                'from-cyan-400 to-blue-700',
+                'from-orange-400 to-red-600',
+                'from-lime-400 to-green-600',
+                'from-violet-500 to-fuchsia-600'
+            ];
+
+            const completedCount = appState.completedLessons.length;
+
+            container.innerHTML = `
+            <div class="space-y-8 animate-pop">
+                <!-- Hero Banner -->
+                <div class="relative overflow-hidden bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 rounded-3xl p-6 sm:p-10 text-white shadow-xl border-4 border-white">
+                    <!-- Floating Decorative Maths Symbols -->
+                    <div class="absolute top-3 right-6 text-5xl sm:text-7xl opacity-20 font-display font-bold animate-bounce-slow">÷</div>
+                    <div class="absolute bottom-3 right-24 text-4xl sm:text-6xl opacity-20 font-display font-bold">+ × =</div>
+                    
+                    <div class="relative z-10 max-w-3xl">
+                        <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-1.5 rounded-full text-sm font-bold mb-3 border border-white/30">
+                            <span>🎓 Class VI Mathematics</span>
+                            <span>•</span>
+                            <span>${completedCount}/9 Rules Mastered</span>
+                        </div>
+                        <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight mb-3 drop-shadow">
+                            DIVISIBILITY MASTER
+                        </h1>
+                        <p class="font-display text-xl sm:text-2xl text-amber-200 font-semibold mb-4">
+                            Learn Maths Through Fun!
+                        </p>
+                        <p class="text-white/95 text-base sm:text-lg mb-6 leading-relaxed">
+                            Discover clever mathematical shortcuts to test whether any big number can be divided evenly by <strong>2, 3, 4, 5, 6, 8, 9, 10, or 11</strong>—without doing long division!
+                        </p>
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="navigateTo('lesson', 2)" class="btn-3d bg-amber-400 hover:bg-amber-300 text-slate-900 font-display font-bold text-lg px-6 py-3.5 rounded-2xl flex items-center gap-2">
+                                <span>🚀 Start Learning Rules</span>
+                            </button>
+                            <button onclick="navigateTo('games')" class="btn-3d bg-white hover:bg-indigo-50 text-indigo-800 font-display font-bold text-lg px-6 py-3.5 rounded-2xl flex items-center gap-2">
+                                <span>🎮 Play Maths Games</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Teacher Welcome Character -->
+                ${getTeacherSVG("Hello Class VI Champions! Did you know you can check if 5,832 is divisible by 9 in just 3 seconds? Click any number card below to learn the secret trick!")}
+
+                <!-- Nine Divisibility Rule Buttons -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-2 border-slate-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                        <div>
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">
+                                🔢 Choose a Divisibility Test (2 to 11)
+                            </h2>
+                            <p class="text-slate-600">Tap any number to open its interactive lesson, animation & mini-test.</p>
+                        </div>
+                        <span class="text-sm font-bold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200 self-start">
+                            9 Interactive Lessons
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-3 sm:gap-4">
+                        ${DIVISORS.map((d, idx) => {
+                            const isDone = appState.completedLessons.includes(d);
+                            return `
+                            <button onclick="navigateTo('lesson', ${d})" class="btn-3d relative bg-gradient-to-br ${tileColors[idx]} text-white rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center group hover:brightness-105">
+                                ${isDone ? '<span class="absolute -top-2 -right-2 bg-emerald-500 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center border-2 border-white shadow">✓</span>' : ''}
+                                <span class="text-xs uppercase tracking-wider font-bold opacity-90 mb-0.5">Rule</span>
+                                <span class="font-display text-3xl sm:text-4xl font-extrabold group-hover:scale-110 transition-transform">${d}</span>
+                            </button>`;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <!-- Quick Access Dashboard Modules -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <button onclick="navigateTo('lesson', 2)" class="btn-3d bg-sky-50 hover:bg-sky-100 border-2 border-sky-300 rounded-3xl p-6 text-left flex items-start gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-sky-500 text-white text-3xl flex items-center justify-center flex-shrink-0 shadow">📚</div>
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-sky-900">Learn Rules</h3>
+                            <p class="text-slate-600 text-sm mt-1">Step-by-step animated explanations for all 9 divisibility rules.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="navigateTo('examples')" class="btn-3d bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 rounded-3xl p-6 text-left flex items-start gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-500 text-white text-3xl flex items-center justify-center flex-shrink-0 shadow">💡</div>
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-amber-900">Worked Examples</h3>
+                            <p class="text-slate-600 text-sm mt-1">Interactive Number Lab: type ANY number and test all 9 rules live!</p>
+                        </div>
+                    </button>
+
+                    <button onclick="navigateTo('practice')" class="btn-3d bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 rounded-3xl p-6 text-left flex items-start gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-500 text-white text-3xl flex items-center justify-center flex-shrink-0 shadow">✏️</div>
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-emerald-900">Practice Zone</h3>
+                            <p class="text-slate-600 text-sm mt-1">7 activity types across Easy, Medium, and Difficult levels.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="navigateTo('games')" class="btn-3d bg-purple-50 hover:bg-purple-100 border-2 border-purple-300 rounded-3xl p-6 text-left flex items-start gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-purple-600 text-white text-3xl flex items-center justify-center flex-shrink-0 shadow">🎮</div>
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-purple-900">Mathematics Games</h3>
+                            <p class="text-slate-600 text-sm mt-1">Play 5 exciting arcade games including Beat the Clock & Hunter!</p>
+                        </div>
+                    </button>
+
+                    <button onclick="navigateTo('quiz')" class="btn-3d bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 rounded-3xl p-6 text-left flex items-start gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-rose-500 text-white text-3xl flex items-center justify-center flex-shrink-0 shadow">🏆</div>
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-rose-900">Challenge Quiz</h3>
+                            <p class="text-slate-600 text-sm mt-1">20-question final assessment with certificate rating & review.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="navigateTo('progress')" class="btn-3d bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-300 rounded-3xl p-6 text-left flex items-start gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white text-3xl flex items-center justify-center flex-shrink-0 shadow">📊</div>
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-indigo-900">My Progress</h3>
+                            <p class="text-slate-600 text-sm mt-1">Track badges earned, lessons completed, and overall accuracy.</p>
+                        </div>
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        // =========================================================================
+        // 9. INTERACTIVE LESSON MODULE (ALL 9 RULES + ANIMATION + 5 EXAMPLES + 5 Qs)
+        // =========================================================================
+        let lessonQuizState = {
+            divisor: 2,
+            answers: {}, // index -> { chosen, isCorrect }
+            demoIndex: 0
+        };
+
+        function renderLesson(container, divisor) {
+            activeDivisor = divisor;
+            const lesson = LESSONS_DATA[divisor];
+            if (lessonQuizState.divisor !== divisor) {
+                lessonQuizState = { divisor, answers: {}, demoIndex: 0 };
+            }
+
+            const currentIdx = DIVISORS.indexOf(divisor);
+            const prevDiv = currentIdx > 0 ? DIVISORS[currentIdx - 1] : null;
+            const nextDiv = currentIdx < DIVISORS.length - 1 ? DIVISORS[currentIdx + 1] : null;
+
+            container.innerHTML = `
+            <div class="space-y-6 animate-pop">
+                <!-- Lesson Selector Pill Bar -->
+                <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-2 overflow-x-auto">
+                    <span class="font-display font-bold text-slate-600 text-sm whitespace-nowrap px-2">Jump to Rule:</span>
+                    ${DIVISORS.map(d => `
+                        <button onclick="navigateTo('lesson', ${d})" class="px-3.5 py-1.5 rounded-xl font-display font-bold text-sm transition whitespace-nowrap ${d === divisor ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                            ÷ ${d} ${appState.completedLessons.includes(d) ? '✓' : ''}
+                        </button>
+                    `).join('')}
+                </div>
+
+                <!-- Lesson Header Card -->
+                <div class="bg-gradient-to-r ${lesson.color} rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-block bg-white/20 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2">
+                                Test ${currentIdx + 1} of 9 • Badge: ${lesson.badge}
+                            </span>
+                            <h2 class="font-display text-3xl sm:text-4xl font-extrabold">${lesson.title}</h2>
+                        </div>
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center font-display text-4xl sm:text-5xl font-extrabold border-2 border-white/40">
+                            ${divisor}
+                        </div>
+                    </div>
+                    <div class="mt-5 bg-white/15 backdrop-blur-sm rounded-2xl p-4 sm:p-5 border border-white/25">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <p class="text-xs uppercase font-bold text-amber-200">📜 Golden Rule</p>
+                            <button onclick="speakText(${JSON.stringify(lesson.title + '. ' + lesson.rule).replace(/"/g, '&quot;')})" class="px-3 py-1 rounded-full bg-white/25 hover:bg-white/35 text-white text-xs font-display font-bold transition flex items-center gap-1 border border-white/30">
+                                <span>🔊</span> <span>Listen to Rule</span>
+                            </button>
+                        </div>
+                        <p class="font-display text-xl sm:text-2xl font-semibold leading-snug">${lesson.rule}</p>
+                    </div>
+                </div>
+
+                <!-- Real-Life Connection -->
+                <div class="${lesson.bgLight} border-2 ${lesson.borderCol} rounded-3xl p-5 flex items-start gap-4">
+                    <div class="text-3xl sm:text-4xl">🌟</div>
+                    <div class="flex-grow">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-display text-lg font-bold ${lesson.textCol}">Real-Life Maths Connection</h3>
+                            <button onclick="speakText(${JSON.stringify(lesson.realLife).replace(/"/g, '&quot;')})" class="px-3 py-1 rounded-full bg-white hover:bg-slate-50 ${lesson.textCol} border ${lesson.borderCol} text-xs font-display font-bold transition">
+                                🔊 Listen
+                            </button>
+                        </div>
+                        <p class="text-slate-700 text-base mt-1">${lesson.realLife}</p>
+                    </div>
+                </div>
+
+                <!-- INTERACTIVE STEP-BY-STEP VISUAL ANIMATION -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-2 border-indigo-200">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="font-display text-2xl font-bold text-slate-800">🎬 Step-by-Step Visual Demonstration</h3>
+                            <p class="text-slate-600 text-sm">Click the example buttons or type your own number to watch the rule work!</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${lesson.demoNumbers.map((n, i) => `
+                                <button onclick="runRuleAnimation(${n}, ${divisor})" class="btn-3d px-4 py-2 rounded-xl font-display font-bold text-sm bg-indigo-100 hover:bg-indigo-200 text-indigo-800">
+                                    Demo ${i + 1}: ${n.toLocaleString()}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Custom Number Tester Inside Lesson -->
+                    <div class="flex flex-wrap items-center gap-2 mb-6 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                        <label for="custom-demo-input" class="font-bold text-sm text-slate-700">Try your own number:</label>
+                        <input id="custom-demo-input" type="number" min="1" max="9999999" value="${lesson.demoNumbers[0]}" class="px-3 py-2 rounded-xl border-2 border-indigo-300 font-display font-bold text-lg w-36 focus:outline-none focus:border-indigo-600">
+                        <button onclick="testCustomDemoNumber(${divisor})" class="btn-3d px-4 py-2 rounded-xl bg-indigo-600 text-white font-display font-bold text-sm">
+                            ▶ Animate Rule
+                        </button>
+                    </div>
+
+                    <!-- Animation Stage -->
+                    <div id="animation-stage" class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 text-center min-h-[220px] flex flex-col items-center justify-center">
+                        <!-- Rendered by runRuleAnimation -->
+                    </div>
+                </div>
+
+                <!-- AT LEAST FIVE SOLVED EXAMPLES -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-2 border-slate-200">
+                    <h3 class="font-display text-2xl font-bold text-slate-800 mb-4">📝 5 Worked Examples</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${lesson.examples.map((ex, idx) => `
+                            <div class="p-4 rounded-2xl border-2 ${ex.result ? 'bg-emerald-50/70 border-emerald-300' : 'bg-rose-50/70 border-rose-300'} flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full ${ex.result ? 'bg-emerald-600' : 'bg-rose-600'} text-white font-display font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    ${idx + 1}
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="font-display text-xl font-extrabold text-slate-900">${ex.num.toLocaleString()}</span>
+                                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${ex.result ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900'}">
+                                            ${ex.result ? '✓ Divisible by ' + divisor : '✗ Not Divisible'}
+                                        </span>
+                                    </div>
+                                    <p class="text-slate-700 text-sm mt-1 font-medium">${ex.note}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- FIVE INTERACTIVE PRACTICE QUESTIONS FOR THIS RULE -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-amber-300">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                        <div>
+                            <h3 class="font-display text-2xl font-bold text-slate-800">🎯 Check Your Understanding (5 Questions)</h3>
+                            <p class="text-slate-600 text-sm">Answer all 5 questions to unlock the <strong>${lesson.badge}</strong> badge!</p>
+                        </div>
+                        <button onclick="resetLessonQuestions(${divisor})" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-bold text-sm">
+                            🔄 Try Again
+                        </button>
+                    </div>
+
+                    <div id="lesson-questions-list" class="space-y-4">
+                        ${renderLessonQuestionsHTML(divisor)}
+                    </div>
+                </div>
+
+                <!-- LESSON RECAP CARD -->
+                <div class="bg-gradient-to-r from-amber-100 to-yellow-100 border-2 border-amber-400 rounded-3xl p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <h3 class="font-display text-xl font-bold text-amber-900">🧠 Quick Lesson Recap</h3>
+                        <button onclick="speakText(${JSON.stringify('Quick recap. ' + lesson.recap).replace(/"/g, '&quot;')})" class="px-3 py-1 rounded-full bg-white hover:bg-amber-50 text-amber-900 border border-amber-400 text-xs font-display font-bold transition">
+                            🔊 Listen to Recap
+                        </button>
+                    </div>
+                    <p class="text-amber-950 font-semibold text-base">${lesson.recap}</p>
+                </div>
+
+                <!-- BOTTOM LESSON NAVIGATION -->
+                <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                    ${prevDiv ? `
+                        <button onclick="navigateTo('lesson', ${prevDiv})" class="btn-3d px-6 py-3.5 rounded-2xl bg-white border-2 border-slate-300 text-slate-800 font-display font-bold text-base">
+                            ⬅ Previous: Rule of ${prevDiv}
+                        </button>
+                    ` : `
+                        <button onclick="navigateTo('home')" class="btn-3d px-6 py-3.5 rounded-2xl bg-white border-2 border-slate-300 text-slate-800 font-display font-bold text-base">
+                            🏠 Back to Home
+                        </button>
+                    `}
+
+                    ${nextDiv ? `
+                        <button onclick="navigateTo('lesson', ${nextDiv})" class="btn-3d px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-lg">
+                            Next Lesson: Rule of ${nextDiv} ➡
+                        </button>
+                    ` : `
+                        <button onclick="navigateTo('practice')" class="btn-3d px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-lg">
+                            All 9 Rules Done! Go to Practice Zone ➡
+                        </button>
+                    `}
+                </div>
+            </div>`;
+
+            // Automatically run first animation
+            runRuleAnimation(lesson.demoNumbers[0], divisor, false);
+        }
+
+        function testCustomDemoNumber(divisor) {
+            const val = parseInt(document.getElementById('custom-demo-input').value, 10);
+            if (!val || val < 1) {
+                showModal({
+                    icon: '🔢',
+                    title: 'Enter a Positive Number',
+                    message: 'Please type a whole number greater than 0 (for example: 432 or 1575).',
+                    buttons: [{ text: 'Got it!' }]
+                });
+                return;
+            }
+            runRuleAnimation(val, divisor, true);
+        }
+
+        function runRuleAnimation(num, divisor, withSound = true) {
+            if (withSound) playSound('click');
+            const stage = document.getElementById('animation-stage');
+            if (!stage) return;
+
+            const str = String(num);
+            const digits = str.split('');
+            const check = checkDivisibility(num, divisor);
+
+            // Build digit cards with rule-specific highlighting
+            const digitBoxes = digits.map((d, idx) => {
+                let style = 'bg-slate-800 border-slate-600 text-white';
+                let label = '';
+
+                if (divisor === 2 || divisor === 5 || divisor === 10) {
+                    if (idx === digits.length - 1) {
+                        style = 'bg-amber-400 border-amber-200 text-slate-950 digit-highlight';
+                        label = 'Last Digit';
+                    }
+                } else if (divisor === 4) {
+                    if (idx >= digits.length - 2) {
+                        style = 'bg-amber-400 border-amber-200 text-slate-950 digit-highlight';
+                        label = idx === digits.length - 1 ? 'Ones' : 'Tens';
+                    }
+                } else if (divisor === 8) {
+                    if (idx >= digits.length - 3) {
+                        style = 'bg-cyan-400 border-cyan-200 text-slate-950 digit-highlight';
+                        label = 'Last 3';
+                    }
+                } else if (divisor === 3 || divisor === 9) {
+                    style = 'bg-emerald-400 border-emerald-200 text-slate-950 digit-highlight';
+                    label = `Digit ${idx + 1}`;
+                } else if (divisor === 6) {
+                    if (idx === digits.length - 1) {
+                        style = 'bg-pink-400 border-pink-200 text-slate-950 digit-highlight';
+                        label = 'Even Check';
+                    } else {
+                        style = 'bg-indigo-500 border-indigo-300 text-white';
+                    }
+                } else if (divisor === 11) {
+                    if (idx % 2 === 0) {
+                        style = 'bg-amber-400 border-amber-200 text-slate-950 digit-highlight';
+                        label = 'Team A';
+                    } else {
+                        style = 'bg-fuchsia-400 border-fuchsia-200 text-slate-950 digit-highlight';
+                        label = 'Team B';
+                    }
+                }
+
+                return `
+                <div class="flex flex-col items-center">
+                    <div class="digit-card w-12 h-14 sm:w-16 sm:h-20 rounded-2xl border-2 ${style} flex items-center justify-center font-display text-2xl sm:text-4xl font-extrabold">
+                        ${d}
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-300 mt-1.5 h-4">${label}</span>
+                </div>`;
+            }).join('');
+
+            // Special visual aids for rules 3, 6, 9, 11
+            let extraVisual = '';
+            if (divisor === 3 || divisor === 9) {
+                const sum = digits.map(Number).reduce((a, b) => a + b, 0);
+                extraVisual = `
+                <div class="mt-4 bg-slate-800 px-4 py-2.5 rounded-xl border border-emerald-500/40 font-display text-lg sm:text-xl text-emerald-300">
+                    Digit Sum: ${digits.join(' + ')} = <span class="text-amber-300 font-extrabold text-2xl">${sum}</span>
+                </div>`;
+            } else if (divisor === 6) {
+                const lastDigit = Number(digits[digits.length - 1]);
+                const by2 = lastDigit % 2 === 0;
+                const sum = digits.map(Number).reduce((a, b) => a + b, 0);
+                const by3 = sum % 3 === 0;
+                extraVisual = `
+                <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg text-left">
+                    <div class="p-3 rounded-xl border ${by2 ? 'bg-emerald-950/80 border-emerald-500 text-emerald-200' : 'bg-rose-950/80 border-rose-500 text-rose-200'}">
+                        <span class="font-bold">${by2 ? '✅' : '❌'} Rule of 2:</span> Ends in ${lastDigit} (${by2 ? 'Even' : 'Odd'})
+                    </div>
+                    <div class="p-3 rounded-xl border ${by3 ? 'bg-emerald-950/80 border-emerald-500 text-emerald-200' : 'bg-rose-950/80 border-rose-500 text-rose-200'}">
+                        <span class="font-bold">${by3 ? '✅' : '❌'} Rule of 3:</span> Sum = ${sum} (${by3 ? 'Divisible' : 'Not div.'})
+                    </div>
+                </div>`;
+            } else if (divisor === 11) {
+                const teamA = digits.filter((_, i) => i % 2 === 0).map(Number);
+                const teamB = digits.filter((_, i) => i % 2 === 1).map(Number);
+                const sumA = teamA.reduce((a, b) => a + b, 0);
+                const sumB = teamB.reduce((a, b) => a + b, 0);
+                extraVisual = `
+                <div class="mt-4 flex flex-wrap justify-center gap-3 text-sm sm:text-base font-display">
+                    <span class="px-3 py-1.5 rounded-xl bg-amber-400/20 border border-amber-400 text-amber-200">
+                        Team A (Yellow): ${teamA.join('+')} = <strong>${sumA}</strong>
+                    </span>
+                    <span class="px-3 py-1.5 rounded-xl bg-fuchsia-400/20 border border-fuchsia-400 text-fuchsia-200">
+                        Team B (Pink): ${teamB.join('+') || 0} = <strong>${sumB}</strong>
+                    </span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/30 text-white">
+                        Difference: |${sumA} - ${sumB}| = <strong>${Math.abs(sumA - sumB)}</strong>
+                    </span>
+                </div>`;
+            }
+
+            stage.innerHTML = `
+                <div class="flex flex-wrap justify-center gap-2 sm:gap-3 animate-pop">
+                    ${digitBoxes}
+                </div>
+                ${extraVisual}
+                <div class="mt-5 p-4 rounded-2xl max-w-2xl w-full ${check.isDivisible ? 'bg-emerald-500/20 border-2 border-emerald-400 text-emerald-100' : 'bg-rose-500/20 border-2 border-rose-400 text-rose-100'}">
+                    <p class="font-display text-xl sm:text-2xl font-bold mb-1">
+                        ${check.isDivisible ? `🎉 YES! ${num.toLocaleString()} is divisible by ${divisor}` : `❌ NO! ${num.toLocaleString()} is NOT divisible by ${divisor}`}
+                    </p>
+                    <p class="text-sm sm:text-base text-white/95">${check.explanation}</p>
+                    <button onclick="speakText(${JSON.stringify(check.explanation).replace(/"/g, '&quot;')})" class="mt-3 px-4 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-display font-bold transition border border-white/30">
+                        🔊 Read Explanation Aloud
+                    </button>
+                </div>
+            `;
+            if (withSound) {
+                speakText(check.explanation);
+            }
+        }
+
+        // =========================================================================
+        // 9B. UTILITY & LESSON MINI-QUIZ HELPERS
+        // =========================================================================
+        function randomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function renderLessonQuestionsHTML(divisor) {
+            const lesson = LESSONS_DATA[divisor];
+            return lesson.questions.map((item, idx) => {
+                const state = lessonQuizState.answers[idx];
+                const answered = state !== undefined;
+                const isCorrect = answered && state.isCorrect;
+                const check = checkDivisibility(item.num, divisor);
+
+                return `
+                <div class="p-4 sm:p-5 rounded-2xl border-2 ${answered ? (isCorrect ? 'bg-emerald-50 border-emerald-400' : 'bg-rose-50 border-rose-400') : 'bg-slate-50 border-slate-200'}">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <p class="font-display text-lg sm:text-xl font-bold text-slate-800">
+                            ${idx + 1}. ${item.q}
+                        </p>
+                        <div class="flex gap-2">
+                            <button onclick="answerLessonQuestion(${divisor}, ${idx}, true)" ${answered ? 'disabled' : ''} class="btn-3d px-4 py-2 rounded-xl font-display font-bold text-sm ${answered && state.chosen === true ? (isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white') : 'bg-emerald-100 hover:bg-emerald-200 text-emerald-900'}">
+                                YES
+                            </button>
+                            <button onclick="answerLessonQuestion(${divisor}, ${idx}, false)" ${answered ? 'disabled' : ''} class="btn-3d px-4 py-2 rounded-xl font-display font-bold text-sm ${answered && state.chosen === false ? (isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white') : 'bg-rose-100 hover:bg-rose-200 text-rose-900'}">
+                                NO
+                            </button>
+                        </div>
+                    </div>
+                    ${answered ? `
+                        <div class="mt-3 p-3 rounded-xl bg-white border ${isCorrect ? 'border-emerald-200 text-emerald-900' : 'border-rose-200 text-rose-900'} text-sm font-medium">
+                            <strong>${isCorrect ? '✅ Correct!' : '❌ Not quite!'}</strong> ${check.explanation}
+                        </div>
+                    ` : ''}
+                </div>`;
+            }).join('');
+        }
+
+        function answerLessonQuestion(divisor, qIdx, chosenBool) {
+            const lesson = LESSONS_DATA[divisor];
+            const item = lesson.questions[qIdx];
+            const isCorrect = chosenBool === item.ans;
+            lessonQuizState.answers[qIdx] = { chosen: chosenBool, isCorrect };
+            recordAnswer(isCorrect, 10);
+
+            const listEl = document.getElementById('lesson-questions-list');
+            if (listEl) listEl.innerHTML = renderLessonQuestionsHTML(divisor);
+
+            // Check if all 5 questions for this lesson are answered
+            const answeredCount = Object.keys(lessonQuizState.answers).length;
+            if (answeredCount === lesson.questions.length && !appState.completedLessons.includes(divisor)) {
+                appState.completedLessons.push(divisor);
+                saveProgress();
+                playSound('win');
+                showModal({
+                    icon: '🏅',
+                    title: 'Lesson Complete!',
+                    message: `Awesome job! You completed Divisibility by ${divisor} and unlocked the "${lesson.badge}" badge!`,
+                    buttons: [{ text: 'Yay! Continue' }]
+                });
+            }
+        }
+
+        function resetLessonQuestions(divisor) {
+            playSound('click');
+            lessonQuizState.answers = {};
+            const listEl = document.getElementById('lesson-questions-list');
+            if (listEl) listEl.innerHTML = renderLessonQuestionsHTML(divisor);
+        }
+
+        // =========================================================================
+        // 10. WORKED EXAMPLES & SMART NUMBER LAB
+        // =========================================================================
+        function renderWorkedExamples(container) {
+            container.innerHTML = `
+            <div class="space-y-6 animate-pop">
+                <div class="bg-gradient-to-r from-amber-500 to-orange-600 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+                    <h2 class="font-display text-3xl sm:text-4xl font-extrabold mb-2">💡 Smart Number Lab</h2>
+                    <p class="text-white/95 text-base sm:text-lg">Type ANY number below to test all 9 divisibility rules (2, 3, 4, 5, 6, 8, 9, 10, 11) instantly with step-by-step explanations!</p>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-amber-300 flex flex-wrap items-center justify-center gap-3">
+                    <label for="lab-number-input" class="font-display font-bold text-lg text-slate-800">Enter a number:</label>
+                    <input id="lab-number-input" type="number" min="1" max="99999999" value="2772" class="px-4 py-2.5 rounded-2xl border-2 border-amber-400 font-display text-2xl font-extrabold text-center w-44 focus:outline-none focus:border-indigo-600">
+                    <button onclick="testLabNumber()" class="btn-3d px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-lg">
+                        🔍 Test All 9 Rules
+                    </button>
+                </div>
+
+                <div id="lab-results-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Populated by testLabNumber -->
+                </div>
+            </div>`;
+            testLabNumber(false);
+        }
+
+        function testLabNumber(withSound = true) {
+            const inputEl = document.getElementById('lab-number-input');
+            if (!inputEl) return;
+            const num = parseInt(inputEl.value, 10);
+            if (!num || num < 1) {
+                showModal({
+                    icon: '🔢',
+                    title: 'Invalid Number',
+                    message: 'Please enter a positive whole number (e.g., 1260 or 2772).',
+                    buttons: [{ text: 'OK' }]
+                });
+                return;
+            }
+            if (withSound) playSound('click');
+
+            const grid = document.getElementById('lab-results-grid');
+            grid.innerHTML = DIVISORS.map(d => {
+                const res = checkDivisibility(num, d);
+                return `
+                <div class="p-5 rounded-3xl border-2 ${res.isDivisible ? 'bg-emerald-50 border-emerald-400' : 'bg-rose-50 border-rose-300'} shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-display text-2xl font-extrabold text-slate-900">÷ ${d}</span>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${res.isDivisible ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                            ${res.isDivisible ? '✓ Divisible' : '✗ Not Divisible'}
+                        </span>
+                    </div>
+                    <p class="text-sm text-slate-700 leading-relaxed">${res.explanation}</p>
+                </div>`;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 11. PRACTICE ZONE (7 MODES × 3 DIFFICULTY LEVELS)
+        // =========================================================================
+        let practiceConfig = {
+            mode: 'mcq',
+            level: 'easy',
+            currentProblem: null,
+            selectedMulti: [],
+            dragSorted: { yes: [], no: [] }
+        };
+
+        function getPracticeRange() {
+            if (practiceConfig.level === 'easy') return [12, 150];
+            if (practiceConfig.level === 'medium') return [150, 999];
+            return [1000, 9999];
+        }
+
+        function renderPracticeZone(container) {
+            const modes = [
+                { id: 'mcq', label: 'Choose Answer' },
+                { id: 'tf', label: 'True / False' },
+                { id: 'fill', label: 'Fill in Blanks' },
+                { id: 'incorrect', label: 'Spot False' },
+                { id: 'missing', label: 'Missing Digit' },
+                { id: 'multi', label: 'Select All' },
+                { id: 'drag', label: 'Sort / Drag' }
+            ];
+
+            container.innerHTML = `
+            <div class="space-y-6 animate-pop">
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+                    <h2 class="font-display text-3xl sm:text-4xl font-extrabold mb-2">✏️ Mathematics Practice Zone</h2>
+                    <p class="text-white/95 text-base">Pick an activity type and difficulty level to sharpen your skills!</p>
+                </div>
+
+                <!-- Controls -->
+                <div class="bg-white rounded-3xl p-4 sm:p-5 shadow border border-slate-200 space-y-3">
+                    <div class="flex flex-wrap gap-2">
+                        ${modes.map(m => `
+                            <button onclick="setPracticeMode('${m.id}')" class="px-3.5 py-2 rounded-xl font-display font-bold text-sm transition ${practiceConfig.mode === m.id ? 'bg-emerald-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                                ${m.label}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                        <span class="text-xs font-bold uppercase text-slate-500 mr-1">Difficulty:</span>
+                        ${['easy', 'medium', 'difficult'].map(lvl => `
+                            <button onclick="setPracticeLevel('${lvl}')" class="px-3 py-1 rounded-full font-display font-bold text-xs uppercase transition ${practiceConfig.level === lvl ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                                ${lvl}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Active Practice Stage -->
+                <div id="practice-stage" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-2 border-indigo-200">
+                    <!-- Rendered dynamically -->
+                </div>
+                <div id="practice-feedback"></div>
+            </div>`;
+            generatePracticeProblem();
+        }
+
+        function setPracticeMode(mode) {
+            playSound('click');
+            practiceConfig.mode = mode;
+            renderPracticeZone(document.getElementById('app-content'));
+        }
+
+        function setPracticeLevel(level) {
+            playSound('click');
+            practiceConfig.level = level;
+            renderPracticeZone(document.getElementById('app-content'));
+        }
+
+        function generatePracticeProblem() {
+            const stage = document.getElementById('practice-stage');
+            const fb = document.getElementById('practice-feedback');
+            if (!stage) return;
+            if (fb) fb.innerHTML = '';
+
+            const [minR, maxR] = getPracticeRange();
+            const divisor = DIVISORS[randomInt(0, DIVISORS.length - 1)];
+
+            if (practiceConfig.mode === 'mcq') {
+                let correctNum = randomInt(minR, maxR);
+                while (!checkDivisibility(correctNum, divisor).isDivisible) correctNum++;
+                let opts = [correctNum];
+                while (opts.length < 4) {
+                    let w = randomInt(minR, maxR);
+                    if (!checkDivisibility(w, divisor).isDivisible && !opts.includes(w)) opts.push(w);
+                }
+                opts.sort(() => Math.random() - 0.5);
+                practiceConfig.currentProblem = { divisor, correctNum };
+
+                stage.innerHTML = `
+                    <h3 class="font-display text-2xl font-bold text-slate-800 mb-5 text-center">Which number is divisible by <span class="text-emerald-600 underline">${divisor}</span>?</h3>
+                    <div class="grid grid-cols-2 gap-4 max-w-xl mx-auto">
+                        ${opts.map(n => `
+                            <button onclick="checkPracticeMCQ(${n})" class="btn-3d py-5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-300 font-display text-2xl font-extrabold text-indigo-950">
+                                ${n.toLocaleString()}
+                            </button>
+                        `).join('')}
+                    </div>`;
+            } else if (practiceConfig.mode === 'tf') {
+                const num = randomInt(minR, maxR);
+                const ans = checkDivisibility(num, divisor).isDivisible;
+                practiceConfig.currentProblem = { num, divisor, ans };
+
+                stage.innerHTML = `
+                    <h3 class="font-display text-2xl font-bold text-slate-800 mb-6 text-center">
+                        True or False: <span class="text-indigo-600">${num.toLocaleString()}</span> is divisible by <span class="text-emerald-600">${divisor}</span>.
+                    </h3>
+                    <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+                        <button onclick="checkPracticeTF(true)" class="btn-3d py-5 rounded-2xl bg-emerald-500 text-white font-display text-2xl font-bold">TRUE</button>
+                        <button onclick="checkPracticeTF(false)" class="btn-3d py-5 rounded-2xl bg-rose-500 text-white font-display text-2xl font-bold">FALSE</button>
+                    </div>`;
+            } else if (practiceConfig.mode === 'fill') {
+                const bank = [
+                    { q: "A number is divisible by 10 if its last digit is ___.", ans: "0", exp: "Every multiple of 10 ends with 0." },
+                    { q: "A number is divisible by 5 if its last digit is 0 or ___.", ans: "5", exp: "Only numbers ending in 0 or 5 are divisible by 5." },
+                    { q: "To test divisibility by 4, we check the last ___ digits.", ans: "2", exp: "Check the number formed by the last 2 digits." },
+                    { q: "To test divisibility by 8, we check the last ___ digits.", ans: "3", exp: "Check the number formed by the last 3 digits." },
+                    { q: "A number divisible by both 2 and 3 is always divisible by ___.", ans: "6", exp: "Because 2 × 3 = 6." }
+                ];
+                const item = bank[randomInt(0, bank.length - 1)];
+                practiceConfig.currentProblem = item;
+
+                stage.innerHTML = `
+                    <h3 class="font-display text-2xl font-bold text-slate-800 mb-5 text-center">${item.q}</h3>
+                    <div class="flex justify-center gap-3">
+                        <input id="fill-blank-input" type="text" placeholder="Type answer" class="px-4 py-3 rounded-2xl border-2 border-indigo-300 font-display text-xl font-bold text-center w-40">
+                        <button onclick="checkPracticeFill()" class="btn-3d px-6 py-3 rounded-2xl bg-emerald-600 text-white font-display font-bold text-lg">Check</button>
+                    </div>`;
+            } else if (practiceConfig.mode === 'incorrect') {
+                let good1 = randomInt(minR, maxR); while (!checkDivisibility(good1, divisor).isDivisible) good1++;
+                let good2 = good1 + divisor;
+                let bad = randomInt(minR, maxR); while (checkDivisibility(bad, divisor).isDivisible) bad++;
+                const statements = [
+                    { text: `${good1} is divisible by ${divisor}.`, isFalse: false, exp: checkDivisibility(good1, divisor).explanation },
+                    { text: `${good2} is divisible by ${divisor}.`, isFalse: false, exp: checkDivisibility(good2, divisor).explanation },
+                    { text: `${bad} is divisible by ${divisor}.`, isFalse: true, exp: checkDivisibility(bad, divisor).explanation }
+                ].sort(() => Math.random() - 0.5);
+                practiceConfig.currentProblem = statements;
+
+                stage.innerHTML = `
+                    <h3 class="font-display text-2xl font-bold text-slate-800 mb-5 text-center">Spot the FALSE statement:</h3>
+                    <div class="space-y-3 max-w-xl mx-auto">
+                        ${statements.map((s, idx) => `
+                            <button onclick="checkPracticeIncorrect(${idx})" class="btn-3d w-full p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50 border-2 border-slate-300 font-display text-lg font-bold text-slate-800 text-left">
+                                ${idx + 1}. ${s.text}
+                            </button>
+                        `).join('')}
+                    </div>`;
+            } else if (practiceConfig.mode === 'missing') {
+                const prefix = String(randomInt(12, 89));
+                let validDigits = [];
+                for (let dig = 0; dig <= 9; dig++) {
+                    if (checkDivisibility(parseInt(prefix + String(dig), 10), divisor).isDivisible) validDigits.push(dig);
+                }
+                practiceConfig.currentProblem = { prefix, d: divisor, validDigits };
+
+                stage.innerHTML = `
+                    <h3 class="font-display text-2xl font-bold text-slate-800 mb-4 text-center">
+                        Pick a digit for <span class="bg-slate-900 text-amber-300 px-3 py-1 rounded-xl">${prefix}_</span> to make it divisible by <span class="text-emerald-600">${divisor}</span>:
+                    </h3>
+                    <div class="grid grid-cols-5 gap-3 max-w-md mx-auto">
+                        ${[0,1,2,3,4,5,6,7,8,9].map(dig => `
+                            <button onclick="checkPracticeMissing(${dig})" class="btn-3d py-3 rounded-xl bg-indigo-50 hover:bg-indigo-200 border-2 border-indigo-300 font-display text-xl font-bold text-indigo-950">
+                                ${dig}
+                            </button>
+                        `).join('')}
+                    </div>`;
+            } else if (practiceConfig.mode === 'multi') {
+                practiceConfig.selectedMulti = [];
+                let nums = [];
+                for (let i = 0; i < 6; i++) nums.push(randomInt(minR, maxR));
+                practiceConfig.currentProblem = { divisor, nums };
+
+                stage.innerHTML = `
+                    <h3 class="font-display text-2xl font-bold text-slate-800 mb-4 text-center">Select ALL numbers divisible by <span class="text-emerald-600 underline">${divisor}</span>:</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-xl mx-auto mb-5">
+                        ${nums.map(n => `
+                            <button onclick="toggleMultiSelect(${n}, this)" class="btn-3d py-4 rounded-2xl bg-slate-50 border-2 border-slate-300 font-display text-2xl font-bold">
+                                ${n}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="text-center">
+                        <button onclick="checkPracticeMulti()" class="btn-3d px-6 py-3 rounded-2xl bg-emerald-600 text-white font-display font-bold text-lg">Check Selection</button>
+                    </div>`;
+            } else if (practiceConfig.mode === 'drag') {
+                practiceConfig.dragSorted = { yes: [], no: [] };
+                let items = [];
+                while (items.length < 4) {
+                    let n = randomInt(minR, maxR);
+                    if (!items.includes(n)) items.push(n);
+                }
+                practiceConfig.currentProblem = { divisor, items };
+
+                stage.innerHTML = `
+                    <h3 class="font-display text-2xl font-bold text-slate-800 mb-2 text-center">Sort into boxes for Rule of <span class="text-emerald-600">${divisor}</span></h3>
+                    <p class="text-xs text-slate-500 text-center mb-4">Drag cards on desktop, or tap a card then tap a box on mobile!</p>
+                    <div class="flex flex-wrap justify-center gap-3 mb-6">
+                        ${items.map(n => `
+                            <div id="dd-item-${n}" draggable="true" ondragstart="handleDragStart(event, ${n})" onclick="selectTouchCard(${n}, this)" class="dd-card cursor-grab px-5 py-3 rounded-2xl bg-amber-100 border-2 border-amber-400 font-display text-2xl font-extrabold text-amber-950 shadow">
+                                ${n}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div id="dd-box-yes" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'yes')" onclick="handleBoxTap('yes')" class="min-h-[120px] p-4 rounded-2xl bg-emerald-50 border-4 border-dashed border-emerald-400 flex flex-wrap content-start gap-2 cursor-pointer">
+                            <div class="w-full font-display font-bold text-emerald-800 text-center mb-1">✅ Divisible by ${divisor}</div>
+                        </div>
+                        <div id="dd-box-no" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'no')" onclick="handleBoxTap('no')" class="min-h-[120px] p-4 rounded-2xl bg-rose-50 border-4 border-dashed border-rose-400 flex flex-wrap content-start gap-2 cursor-pointer">
+                            <div class="w-full font-display font-bold text-rose-800 text-center mb-1">❌ Not Divisible by ${divisor}</div>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        function showPracticeFeedback(isCorrect, explanation) {
+            recordAnswer(isCorrect, 15);
+            const fb = document.getElementById('practice-feedback');
+            fb.innerHTML = `
+            <div class="mt-4 p-5 rounded-2xl border-2 animate-pop ${isCorrect ? 'bg-emerald-50 border-emerald-400 text-emerald-950' : 'bg-rose-50 border-rose-400 text-rose-950'}">
+                <p class="font-display text-xl font-bold mb-1">
+                    ${isCorrect ? '🎉 Spot On! +15 Stars' : '🤔 Not Quite! Let’s check the rule:'}
+                </p>
+                <p class="text-sm sm:text-base mb-4">${explanation}</p>
+                <button onclick="generatePracticeProblem()" class="btn-3d px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-display font-bold text-base">
+                    Next Question ➡
+                </button>
+            </div>`;
+        }
+
+        function checkPracticeMCQ(chosen) {
+            const { divisor, correctNum } = practiceConfig.currentProblem;
+            const isCorrect = chosen === correctNum;
+            const exp = isCorrect
+                ? checkDivisibility(chosen, divisor).explanation
+                : `${checkDivisibility(chosen, divisor).explanation} Meanwhile, ${correctNum} IS divisible by ${divisor}.`;
+            showPracticeFeedback(isCorrect, exp);
+        }
+
+        function checkPracticeTF(chosenBool) {
+            const { num, divisor, ans } = practiceConfig.currentProblem;
+            const isCorrect = chosenBool === ans;
+            showPracticeFeedback(isCorrect, checkDivisibility(num, divisor).explanation);
+        }
+
+        function checkPracticeFill() {
+            const val = document.getElementById('fill-blank-input').value.trim();
+            const { ans, exp } = practiceConfig.currentProblem;
+            const isCorrect = val === ans;
+            showPracticeFeedback(isCorrect, isCorrect ? exp : `The correct answer is ${ans}. ${exp}`);
+        }
+
+        function checkPracticeIncorrect(idx) {
+            const statements = practiceConfig.currentProblem;
+            const chosen = statements[idx];
+            const actualFalse = statements.find(s => s.isFalse);
+            const exp = chosen.isFalse
+                ? `Correct! "${chosen.text}" is false because: ${chosen.exp}`
+                : `Actually, "${chosen.text}" is TRUE! The false statement was "${actualFalse.text}" because: ${actualFalse.exp}`;
+            showPracticeFeedback(chosen.isFalse, exp);
+        }
+
+        function checkPracticeMissing(digit) {
+            const { prefix, d, validDigits } = practiceConfig.currentProblem;
+            const formedNum = parseInt(prefix + String(digit), 10);
+            const isCorrect = validDigits.includes(digit);
+            const exp = isCorrect
+                ? `Awesome! Forming ${formedNum}: ${checkDivisibility(formedNum, d).explanation} (All possible digits: ${validDigits.join(', ')})`
+                : `If we put ${digit}, we get ${formedNum}. ${checkDivisibility(formedNum, d).explanation} Valid digits here are: ${validDigits.join(', ')}.`;
+            showPracticeFeedback(isCorrect, exp);
+        }
+
+        function toggleMultiSelect(num, btnEl) {
+            playSound('click');
+            const idx = practiceConfig.selectedMulti.indexOf(num);
+            if (idx === -1) {
+                practiceConfig.selectedMulti.push(num);
+                btnEl.classList.remove('bg-slate-50', 'border-slate-300');
+                btnEl.classList.add('bg-indigo-600', 'text-white', 'border-indigo-700');
+            } else {
+                practiceConfig.selectedMulti.splice(idx, 1);
+                btnEl.classList.add('bg-slate-50', 'border-slate-300');
+                btnEl.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-700');
+            }
+        }
+
+        function checkPracticeMulti() {
+            const { divisor, nums } = practiceConfig.currentProblem;
+            const actualDivisible = nums.filter(n => checkDivisibility(n, divisor).isDivisible).sort();
+            const chosen = [...practiceConfig.selectedMulti].sort();
+            const isCorrect = JSON.stringify(actualDivisible) === JSON.stringify(chosen);
+            const exp = `The numbers divisible by ${divisor} are: ${actualDivisible.join(', ')}.`;
+            showPracticeFeedback(isCorrect, exp);
+        }
+
+        // Drag & Drop + Mobile Tap-to-Sort Support
+        let draggedNumber = null;
+        let selectedTouchNumber = null;
+
+        function handleDragStart(e, num) {
+            draggedNumber = num;
+            e.dataTransfer.setData('text/plain', num);
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drop-zone-active');
+        }
+
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drop-zone-active');
+        }
+
+        function handleDrop(e, bucket) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drop-zone-active');
+            const num = draggedNumber || parseInt(e.dataTransfer.getData('text/plain'), 10);
+            if (num) placeSortedNumber(num, bucket);
+        }
+
+        function selectTouchCard(num, el) {
+            playSound('click');
+            document.querySelectorAll('.dd-card').forEach(c => c.classList.remove('ring-4', 'ring-amber-400'));
+            selectedTouchNumber = num;
+            el.classList.add('ring-4', 'ring-amber-400');
+        }
+
+        function handleBoxTap(bucket) {
+            if (selectedTouchNumber !== null) {
+                placeSortedNumber(selectedTouchNumber, bucket);
+                selectedTouchNumber = null;
+            }
+        }
+
+        function placeSortedNumber(num, bucket) {
+            const card = document.getElementById(`dd-item-${num}`);
+            if (!card) return;
+            const targetBox = document.getElementById(`dd-box-${bucket}`);
+            card.classList.remove('ring-4', 'ring-amber-400', 'cursor-grab');
+            card.removeAttribute('draggable');
+            card.onclick = null;
+            targetBox.appendChild(card);
+
+            practiceConfig.dragSorted[bucket].push(num);
+            const totalPlaced = practiceConfig.dragSorted.yes.length + practiceConfig.dragSorted.no.length;
+
+            if (totalPlaced === practiceConfig.currentProblem.items.length) {
+                const d = practiceConfig.currentProblem.divisor;
+                const yesAllRight = practiceConfig.dragSorted.yes.every(n => checkDivisibility(n, d).isDivisible);
+                const noAllRight = practiceConfig.dragSorted.no.every(n => !checkDivisibility(n, d).isDivisible);
+                const isCorrect = yesAllRight && noAllRight;
+                const divList = practiceConfig.currentProblem.items.filter(n => checkDivisibility(n, d).isDivisible);
+                showPracticeFeedback(
+                    isCorrect,
+                    divList.length > 0
+                        ? `Numbers divisible by ${d}: ${divList.join(', ')}.`
+                        : `None of those numbers were divisible by ${d}!`
+                );
+            }
+        }
+
+        // =========================================================================
+        // 12. MATHEMATICS GAMES HUB (ALL 5 GAMES)
+        // =========================================================================
+        function renderGamesHub(container) {
+            const games = [
+                {
+                    id: 'hunter',
+                    title: 'GAME 1: DIVISIBILITY HUNTER',
+                    desc: 'Spot and catch all numbers divisible by the target divisor from a grid of numbers!',
+                    icon: '🎯',
+                    color: 'from-sky-500 to-indigo-600',
+                    best: appState.highScores.hunter
+                },
+                {
+                    id: 'sorter',
+                    title: 'GAME 2: NUMBER SORTING',
+                    desc: 'Drag or tap incoming numbers into the Divisible and Not Divisible baskets!',
+                    icon: '🧺',
+                    color: 'from-emerald-500 to-teal-600',
+                    best: appState.highScores.sorter
+                },
+                {
+                    id: 'clock',
+                    title: 'GAME 3: BEAT THE CLOCK',
+                    desc: '60-second rapid-fire sprint! Answer as many divisibility challenges as you can!',
+                    icon: '⏱️',
+                    color: 'from-rose-500 to-orange-600',
+                    best: appState.highScores.clock
+                },
+                {
+                    id: 'missing',
+                    title: 'GAME 4: MISSING DIGIT CHALLENGE',
+                    desc: 'Complete incomplete numbers like 24_ so they become divisible by the target rule!',
+                    icon: '🧩',
+                    color: 'from-purple-500 to-fuchsia-600',
+                    best: appState.highScores.missing
+                },
+                {
+                    id: 'champion',
+                    title: 'GAME 5: DIVISIBILITY CHAMPION',
+                    desc: 'Climb the 10-level championship ladder covering all 9 divisibility rules!',
+                    icon: '👑',
+                    color: 'from-amber-500 to-yellow-600',
+                    best: appState.highScores.champion
+                }
+            ];
+
+            container.innerHTML = `
+            <div class="space-y-6 animate-pop">
+                <div class="bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+                    <h2 class="font-display text-3xl sm:text-4xl font-extrabold mb-2">🎮 Mathematics Games Arcade</h2>
+                    <p class="text-white/95 text-base sm:text-lg">Learn through play! Choose any of the 5 interactive games below to earn stars and set new high scores.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    ${games.map(g => `
+                        <div class="bg-white rounded-3xl overflow-hidden shadow-lg border-2 border-slate-200 flex flex-col justify-between">
+                            <div>
+                                <div class="bg-gradient-to-r ${g.color} p-5 text-white flex items-center justify-between">
+                                    <span class="text-4xl">${g.icon}</span>
+                                    <span class="bg-black/25 px-3 py-1 rounded-full text-xs font-bold">Best Score: ${g.best}</span>
+                                </div>
+                                <div class="p-5">
+                                    <h3 class="font-display text-xl font-extrabold text-slate-800 mb-2">${g.title}</h3>
+                                    <p class="text-slate-600 text-sm leading-relaxed">${g.desc}</p>
+                                </div>
+                            </div>
+                            <div class="px-5 pb-5">
+                                <button onclick="launchGame('${g.id}')" class="btn-3d w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-lg">
+                                    ▶ Play Now
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>`;
+        }
+
+        function launchGame(gameId) {
+            if (activeGameTimer) {
+                clearInterval(activeGameTimer);
+                activeGameTimer = null;
+            }
+            playSound('click');
+            appState.gamesPlayed++;
+            saveProgress();
+
+            const container = document.getElementById('app-content');
+            if (gameId === 'hunter') startHunterGame(container);
+            else if (gameId === 'sorter') startSorterGame(container);
+            else if (gameId === 'clock') startClockGame(container);
+            else if (gameId === 'missing') startMissingGame(container);
+            else if (gameId === 'champion') startChampionGame(container);
+        }
+
+        // --- GAME 1: DIVISIBILITY HUNTER ---
+        let hunterState = { score: 0, round: 1, divisor: 3, targetsRemaining: 0 };
+
+        function startHunterGame(container) {
+            hunterState = { score: 0, round: 1, divisor: DIVISORS[randomInt(0, DIVISORS.length - 1)], targetsRemaining: 0 };
+            renderHunterRound(container);
+        }
+
+        function renderHunterRound(container) {
+            const d = hunterState.divisor;
+            let gridNums = [];
+            // Guarantee 3 or 4 targets
+            const targetCount = randomInt(3, 4);
+            while (gridNums.length < targetCount) {
+                let n = randomInt(25, 999);
+                while (!checkDivisibility(n, d).isDivisible) n++;
+                if (!gridNums.includes(n)) gridNums.push(n);
+            }
+            while (gridNums.length < 9) {
+                let n = randomInt(25, 999);
+                if (!checkDivisibility(n, d).isDivisible && !gridNums.includes(n)) gridNums.push(n);
+            }
+            gridNums.sort(() => Math.random() - 0.5);
+            hunterState.targetsRemaining = targetCount;
+
+            container.innerHTML = `
+            <div class="space-y-6 animate-pop max-w-3xl mx-auto">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow border border-slate-200">
+                    <button onclick="navigateTo('games')" class="px-4 py-2 rounded-xl bg-slate-100 font-display font-bold text-slate-700">⬅ Exit Game</button>
+                    <div class="font-display font-bold text-lg text-indigo-800">Round ${hunterState.round} • Score: ${hunterState.score}</div>
+                </div>
+
+                <div class="bg-gradient-to-r from-sky-600 to-indigo-700 rounded-3xl p-6 text-white text-center shadow-lg">
+                    <p class="uppercase text-xs font-bold tracking-wider text-sky-200">Game 1: Divisibility Hunter</p>
+                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold mt-1">
+                        Hunt all <span class="bg-amber-400 text-slate-900 px-3 py-0.5 rounded-xl">${targetCount}</span> numbers divisible by <span class="underline">${d}</span>!
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                    ${gridNums.map(n => `
+                        <button onclick="huntNumber(${n}, this)" class="btn-3d h-20 sm:h-24 rounded-2xl bg-white border-4 border-indigo-200 hover:border-indigo-400 font-display text-2xl sm:text-3xl font-extrabold text-slate-800">
+                            ${n}
+                        </button>
+                    `).join('')}
+                </div>
+
+                <div id="hunter-msg" class="text-center font-display font-bold text-lg text-slate-700"></div>
+            </div>`;
+        }
+
+        function huntNumber(num, btn) {
+            if (btn.disabled) return;
+            btn.disabled = true;
+            const d = hunterState.divisor;
+            const isDiv = checkDivisibility(num, d).isDivisible;
+
+            if (isDiv) {
+                btn.classList.remove('bg-white', 'border-indigo-200');
+                btn.classList.add('bg-emerald-500', 'border-emerald-600', 'text-white');
+                hunterState.score += 10;
+                hunterState.targetsRemaining--;
+                recordAnswer(true, 10);
+                if (hunterState.score > appState.highScores.hunter) {
+                    appState.highScores.hunter = hunterState.score;
+                    saveProgress();
+                }
+                document.getElementById('hunter-msg').innerHTML = `<span class="text-emerald-700">🎯 Nice catch! ${num} is divisible by ${d}. (${hunterState.targetsRemaining} left)</span>`;
+
+                if (hunterState.targetsRemaining === 0) {
+                    playSound('win');
+                    setTimeout(() => {
+                        hunterState.round++;
+                        hunterState.divisor = DIVISORS[randomInt(0, DIVISORS.length - 1)];
+                        renderHunterRound(document.getElementById('app-content'));
+                    }, 900);
+                }
+            } else {
+                btn.classList.remove('bg-white', 'border-indigo-200');
+                btn.classList.add('bg-rose-500', 'border-rose-600', 'text-white');
+                recordAnswer(false, 0);
+                document.getElementById('hunter-msg').innerHTML = `<span class="text-rose-700">❌ Oops! ${checkDivisibility(num, d).explanation}</span>`;
+            }
+        }
+
+        // --- GAME 2: NUMBER SORTING ---
+        let sorterState = { score: 0, divisor: 4, queue: [], currentIdx: 0 };
+
+        function startSorterGame(container) {
+            const d = DIVISORS[randomInt(0, DIVISORS.length - 1)];
+            let q = [];
+            for (let i = 0; i < 8; i++) q.push(randomInt(30, 999));
+            sorterState = { score: 0, divisor: d, queue: q, currentIdx: 0 };
+            renderSorterUI(container);
+        }
+
+        function renderSorterUI(container) {
+            const { divisor, queue, currentIdx, score } = sorterState;
+            if (currentIdx >= queue.length) {
+                playSound('win');
+                if (score > appState.highScores.sorter) {
+                    appState.highScores.sorter = score;
+                    saveProgress();
+                }
+                container.innerHTML = `
+                <div class="max-w-xl mx-auto bg-white rounded-3xl p-8 text-center shadow-xl border-4 border-emerald-300 space-y-5 animate-pop">
+                    <div class="text-6xl">🧺🎉</div>
+                    <h2 class="font-display text-3xl font-extrabold text-slate-800">Sorting Complete!</h2>
+                    <p class="font-display text-2xl text-emerald-600 font-bold">You scored ${score} / 80 points!</p>
+                    <div class="flex justify-center gap-3">
+                        <button onclick="launchGame('sorter')" class="btn-3d px-6 py-3 rounded-2xl bg-emerald-600 text-white font-display font-bold">Play Again</button>
+                        <button onclick="navigateTo('games')" class="btn-3d px-6 py-3 rounded-2xl bg-slate-200 text-slate-800 font-display font-bold">All Games</button>
+                    </div>
+                </div>`;
+                return;
+            }
+
+            const currentNum = queue[currentIdx];
+            container.innerHTML = `
+            <div class="space-y-6 animate-pop max-w-3xl mx-auto">
+                <div class="flex items-center justify-between bg-white p-4 rounded-2xl shadow border border-slate-200">
+                    <button onclick="navigateTo('games')" class="px-4 py-2 rounded-xl bg-slate-100 font-display font-bold text-slate-700">⬅ Exit</button>
+                    <div class="font-display font-bold text-lg text-emerald-800">Card ${currentIdx + 1}/8 • Score: ${score}</div>
+                </div>
+
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-3xl p-6 text-white text-center shadow-lg">
+                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold">Sort by Divisibility Rule of ${divisor}</h2>
+                    <p class="text-emerald-100 text-sm mt-1">Drag the number card into the right box or tap a box below!</p>
+                </div>
+
+                <div class="flex justify-center">
+                    <div draggable="true" ondragstart="event.dataTransfer.setData('text/plain', '${currentNum}')" class="cursor-grab px-10 py-6 rounded-3xl bg-white border-4 border-amber-400 shadow-xl font-display text-5xl font-extrabold text-slate-900 animate-bounce-slow">
+                        ${currentNum}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <button ondragover="event.preventDefault()" ondrop="event.preventDefault(); handleSortChoice(true)" onclick="handleSortChoice(true)" class="btn-3d p-8 rounded-3xl bg-emerald-100 hover:bg-emerald-200 border-4 border-dashed border-emerald-500 text-center">
+                        <div class="text-4xl mb-2">✅</div>
+                        <div class="font-display text-2xl font-extrabold text-emerald-900">Divisible by ${divisor}</div>
+                    </button>
+
+                    <button ondragover="event.preventDefault()" ondrop="event.preventDefault(); handleSortChoice(false)" onclick="handleSortChoice(false)" class="btn-3d p-8 rounded-3xl bg-rose-100 hover:bg-rose-200 border-4 border-dashed border-rose-500 text-center">
+                        <div class="text-4xl mb-2">❌</div>
+                        <div class="font-display text-2xl font-extrabold text-rose-900">Not Divisible by ${divisor}</div>
+                    </button>
+                </div>
+
+                <div id="sorter-feedback" class="text-center font-bold text-base"></div>
+            </div>`;
+        }
+
+        function handleSortChoice(chosenDivisible) {
+            const num = sorterState.queue[sorterState.currentIdx];
+            const d = sorterState.divisor;
+            const actual = checkDivisibility(num, d).isDivisible;
+            const isCorrect = chosenDivisible === actual;
+
+            recordAnswer(isCorrect, 10);
+            if (isCorrect) sorterState.score += 10;
+            sorterState.currentIdx++;
+            renderSorterUI(document.getElementById('app-content'));
+        }
+
+        // --- GAME 3: BEAT THE CLOCK (60 SECONDS) ---
+        let clockState = { timeLeft: 60, score: 0, num: 0, divisor: 2 };
+
+        function startClockGame(container) {
+            clockState = { timeLeft: 60, score: 0, num: 0, divisor: 2 };
+            nextClockQuestion();
+
+            container.innerHTML = `
+            <div class="space-y-6 animate-pop max-w-2xl mx-auto">
+                <div class="flex items-center justify-between bg-white p-4 rounded-2xl shadow border border-slate-200">
+                    <button onclick="navigateTo('games')" class="px-4 py-2 rounded-xl bg-slate-100 font-display font-bold text-slate-700">⬅ Quit</button>
+                    <div class="flex items-center gap-4 font-display font-bold text-xl">
+                        <span class="text-rose-600">⏱️ <span id="clock-timer">60</span>s</span>
+                        <span class="text-indigo-700">⭐ <span id="clock-score">0</span></span>
+                    </div>
+                </div>
+
+                <div id="clock-card" class="bg-white rounded-3xl p-8 shadow-xl border-4 border-rose-300 text-center space-y-6">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>`;
+
+            updateClockCard();
+
+            activeGameTimer = setInterval(() => {
+                clockState.timeLeft--;
+                const timerEl = document.getElementById('clock-timer');
+                if (timerEl) timerEl.textContent = clockState.timeLeft;
+
+                if (clockState.timeLeft <= 0) {
+                    clearInterval(activeGameTimer);
+                    activeGameTimer = null;
+                    playSound('win');
+                    if (clockState.score > appState.highScores.clock) {
+                        appState.highScores.clock = clockState.score;
+                        saveProgress();
+                    }
+                    const card = document.getElementById('clock-card');
+                    if (card) {
+                        card.innerHTML = `
+                        <div class="space-y-4">
+                            <div class="text-6xl">⏰🏆</div>
+                            <h3 class="font-display text-3xl font-extrabold text-slate-800">Time's Up!</h3>
+                            <p class="font-display text-2xl font-bold text-rose-600">Final Speed Score: ${clockState.score}</p>
+                            <div class="flex justify-center gap-3 pt-2">
+                                <button onclick="launchGame('clock')" class="btn-3d px-6 py-3 rounded-2xl bg-rose-600 text-white font-display font-bold">Play Again</button>
+                                <button onclick="navigateTo('games')" class="btn-3d px-6 py-3 rounded-2xl bg-slate-200 text-slate-800 font-display font-bold">All Games</button>
+                            </div>
+                        </div>`;
+                    }
+                }
+            }, 1000);
+        }
+
+        function nextClockQuestion() {
+            clockState.divisor = DIVISORS[randomInt(0, DIVISORS.length - 1)];
+            clockState.num = randomInt(15, 999);
+        }
+
+        function updateClockCard() {
+            const card = document.getElementById('clock-card');
+            if (!card) return;
+            card.innerHTML = `
+                <p class="text-sm font-bold uppercase text-rose-600">Rapid Fire Divisibility</p>
+                <h3 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900">
+                    Is <span class="text-indigo-600">${clockState.num}</span> divisible by <span class="text-rose-600 underline">${clockState.divisor}</span>?
+                </h3>
+                <div class="grid grid-cols-2 gap-4 pt-2">
+                    <button onclick="answerClock(true)" class="btn-3d py-5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display text-2xl font-extrabold">
+                        YES
+                    </button>
+                    <button onclick="answerClock(false)" class="btn-3d py-5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-display text-2xl font-extrabold">
+                        NO
+                    </button>
+                </div>
+            `;
+        }
+
+        function answerClock(ans) {
+            if (clockState.timeLeft <= 0) return;
+            const correct = checkDivisibility(clockState.num, clockState.divisor).isDivisible === ans;
+            recordAnswer(correct, 10);
+            if (correct) {
+                clockState.score += 10;
+                document.getElementById('clock-score').textContent = clockState.score;
+            }
+            nextClockQuestion();
+            updateClockCard();
+        }
+
+        // --- GAME 4: MISSING DIGIT CHALLENGE ---
+        let missingGameState = { score: 0, streak: 0, prefix: '24', divisor: 3, valid: [] };
+
+        function startMissingGame(container) {
+            missingGameState = { score: 0, streak: 0, prefix: '24', divisor: 3, valid: [] };
+            nextMissingChallenge(container);
+        }
+
+        function nextMissingChallenge(container) {
+            const divs = [2, 3, 4, 5, 6, 8, 9, 10, 11];
+            const d = divs[randomInt(0, divs.length - 1)];
+            const prefix = String(randomInt(12, 98));
+            let valid = [];
+            for (let dig = 0; dig <= 9; dig++) {
+                if (checkDivisibility(parseInt(prefix + String(dig), 10), d).isDivisible) {
+                    valid.push(dig);
+                }
+            }
+            missingGameState.prefix = prefix;
+            missingGameState.divisor = d;
+            missingGameState.valid = valid;
+
+            container.innerHTML = `
+            <div class="space-y-6 animate-pop max-w-2xl mx-auto">
+                <div class="flex items-center justify-between bg-white p-4 rounded-2xl shadow border border-slate-200">
+                    <button onclick="navigateTo('games')" class="px-4 py-2 rounded-xl bg-slate-100 font-display font-bold text-slate-700">⬅ Exit</button>
+                    <div class="font-display font-bold text-lg text-purple-800">Streak: 🔥 ${missingGameState.streak} • Score: ${missingGameState.score}</div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-purple-300 text-center space-y-6">
+                    <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-xs font-bold uppercase">Game 4: Missing Digit Challenge</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">
+                        Make the number divisible by <span class="text-purple-600 underline">${d}</span>:
+                    </h2>
+                    <div class="inline-flex items-center gap-2 bg-slate-900 text-white px-8 py-5 rounded-3xl font-display text-5xl font-extrabold tracking-widest">
+                        <span>${prefix}</span><span class="text-amber-400 border-b-4 border-amber-400 px-2">?</span>
+                    </div>
+                    <div class="grid grid-cols-5 gap-3">
+                        ${[0,1,2,3,4,5,6,7,8,9].map(dig => `
+                            <button onclick="guessMissingGameDigit(${dig})" class="btn-3d py-3.5 rounded-2xl bg-purple-50 hover:bg-purple-200 border-2 border-purple-300 font-display text-2xl font-extrabold text-purple-950">
+                                ${dig}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="missing-game-fb"></div>
+                </div>
+            </div>`;
+        }
+
+        function guessMissingGameDigit(dig) {
+            const { prefix, divisor, valid } = missingGameState;
+            const formed = parseInt(prefix + String(dig), 10);
+            const isCorrect = valid.includes(dig);
+            recordAnswer(isCorrect, 15);
+
+            if (isCorrect) {
+                missingGameState.score += 15;
+                missingGameState.streak++;
+                if (missingGameState.score > appState.highScores.missing) {
+                    appState.highScores.missing = missingGameState.score;
+                    saveProgress();
+                }
+            } else {
+                missingGameState.streak = 0;
+            }
+
+            const fb = document.getElementById('missing-game-fb');
+            fb.innerHTML = `
+            <div class="p-4 rounded-2xl ${isCorrect ? 'bg-emerald-50 text-emerald-900 border border-emerald-300' : 'bg-rose-50 text-rose-900 border border-rose-300'}">
+                <p class="font-display font-bold text-lg">${isCorrect ? `🎉 ${formed} works!` : `❌ ${formed} does not work.`}</p>
+                <p class="text-sm mt-1">All possible digits for <strong>${prefix}_</strong> ÷ ${divisor}: <strong>${valid.join(', ')}</strong></p>
+                <button onclick="nextMissingChallenge(document.getElementById('app-content'))" class="btn-3d mt-3 px-5 py-2 rounded-xl bg-purple-600 text-white font-display font-bold">
+                    Next Puzzle ➡
+                </button>
+            </div>`;
+        }
+
+        // --- GAME 5: DIVISIBILITY CHAMPION ---
+        let champState = { level: 1, score: 0, question: null };
+
+        function startChampionGame(container) {
+            champState = { level: 1, score: 0, question: null };
+            renderChampionStage(container);
+        }
+
+        function renderChampionStage(container) {
+            if (champState.level > 10) {
+                playSound('win');
+                if (champState.score > appState.highScores.champion) {
+                    appState.highScores.champion = champState.score;
+                    saveProgress();
+                }
+                container.innerHTML = `
+                <div class="max-w-xl mx-auto bg-gradient-to-br from-amber-400 to-orange-500 rounded-3xl p-8 text-center text-white shadow-2xl space-y-5 animate-pop">
+                    <div class="text-7xl">👑🏆</div>
+                    <h2 class="font-display text-4xl font-extrabold">DIVISIBILITY CHAMPION!</h2>
+                    <p class="text-lg font-bold">You conquered all 10 Championship Rounds!</p>
+                    <p class="font-display text-3xl bg-black/20 py-3 rounded-2xl">Final Score: ${champState.score} / 200</p>
+                    <button onclick="navigateTo('games')" class="btn-3d px-6 py-3 rounded-2xl bg-white text-slate-900 font-display font-bold text-lg">Back to Games</button>
+                </div>`;
+                return;
+            }
+
+            // Pick divisor corresponding to level (cycles through all 9 rules)
+            const d = DIVISORS[(champState.level - 1) % DIVISORS.length];
+            let target = randomInt(100, 9999);
+            while (!checkDivisibility(target, d).isDivisible) target++;
+            let opts = [target];
+            while (opts.length < 4) {
+                let c = randomInt(100, 9999);
+                if (!checkDivisibility(c, d).isDivisible && !opts.includes(c)) opts.push(c);
+            }
+            opts.sort(() => Math.random() - 0.5);
+            champState.question = { d, target, opts };
+
+            container.innerHTML = `
+            <div class="space-y-6 animate-pop max-w-2xl mx-auto">
+                <div class="flex items-center justify-between bg-white p-4 rounded-2xl shadow border border-slate-200">
+                    <button onclick="navigateTo('games')" class="px-4 py-2 rounded-xl bg-slate-100 font-display font-bold text-slate-700">⬅ Exit</button>
+                    <div class="font-display font-bold text-lg text-amber-700">Round ${champState.level}/10 • Score: ${champState.score}</div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-400 text-center space-y-6">
+                    <span class="bg-amber-100 text-amber-900 px-3 py-1 rounded-full text-xs font-bold uppercase">Championship Round ${champState.level}</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-800">
+                        Select the number divisible by <span class="text-amber-600 underline">${d}</span>:
+                    </h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        ${opts.map(o => `
+                            <button onclick="answerChampion(${o})" class="btn-3d py-5 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
+                                ${o.toLocaleString()}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function answerChampion(chosen) {
+            const { d, target } = champState.question;
+            const isCorrect = chosen === target;
+            recordAnswer(isCorrect, 20);
+            if (isCorrect) champState.score += 20;
+            champState.level++;
+            renderChampionStage(document.getElementById('app-content'));
+        }
+
+        // =========================================================================
+        // 13. CHALLENGE QUIZ & ASSESSMENT (20 QUESTIONS + SCORE + REVIEW)
+        // =========================================================================
+        let quizSession = {
+            questions: [],
+            currentIndex: 0,
+            userAnswers: [] // { qObj, chosenIndex, isCorrect }
+        };
+
+        function generate20QuizQuestions() {
+            const qs = [];
+            for (let i = 0; i < 20; i++) {
+                const d = DIVISORS[i % DIVISORS.length];
+                const type = i % 3;
+
+                if (type === 0) {
+                    // Which number IS divisible by d?
+                    let correct = randomInt(105, 8999);
+                    while (!checkDivisibility(correct, d).isDivisible) correct++;
+                    let opts = [correct];
+                    while (opts.length < 4) {
+                        let wrong = randomInt(105, 8999);
+                        if (!checkDivisibility(wrong, d).isDivisible && !opts.includes(wrong)) opts.push(wrong);
+                    }
+                    opts.sort(() => Math.random() - 0.5);
+                    qs.push({
+                        prompt: `Which of the following numbers is divisible by ${d}?`,
+                        options: opts.map(n => n.toLocaleString()),
+                        correctIndex: opts.indexOf(correct),
+                        explanation: checkDivisibility(correct, d).explanation
+                    });
+                } else if (type === 1) {
+                    // Which number is NOT divisible by d?
+                    let wrongOne = randomInt(105, 8999);
+                    while (checkDivisibility(wrongOne, d).isDivisible) wrongOne++;
+                    let opts = [wrongOne];
+                    while (opts.length < 4) {
+                        let good = randomInt(105, 8999);
+                        while (!checkDivisibility(good, d).isDivisible) good++;
+                        if (!opts.includes(good)) opts.push(good);
+                    }
+                    opts.sort(() => Math.random() - 0.5);
+                    qs.push({
+                        prompt: `Which of the following numbers is NOT divisible by ${d}?`,
+                        options: opts.map(n => n.toLocaleString()),
+                        correctIndex: opts.indexOf(wrongOne),
+                        explanation: checkDivisibility(wrongOne, d).explanation
+                    });
+                } else {
+                    // Rule / Concept / Missing digit MCQ
+                    const ruleQuestions = [
+                        {
+                            prompt: "A number is divisible by 6 if it is divisible by:",
+                            options: ["2 and 3", "2 and 4", "3 and 4", "2 and 5"],
+                            correctIndex: 0,
+                            explanation: "Since 6 = 2 × 3, a number must be divisible by BOTH 2 and 3 to be divisible by 6."
+                        },
+                        {
+                            prompt: "If the sum of all digits of a number is 27, the number is definitely divisible by:",
+                            options: ["5", "9", "10", "11"],
+                            correctIndex: 1,
+                            explanation: "27 is divisible by 9 (27 ÷ 9 = 3), so the original number is divisible by 9."
+                        },
+                        {
+                            prompt: "Which digit should replace * in 45* so the number is divisible by 10?",
+                            options: ["5", "2", "0", "8"],
+                            correctIndex: 2,
+                            explanation: "Only numbers ending with 0 are divisible by 10."
+                        },
+                        {
+                            prompt: "To test divisibility by 8, we check the number formed by the last:",
+                            options: ["1 digit", "2 digits", "3 digits", "4 digits"],
+                            correctIndex: 2,
+                            explanation: "Because 1,000 is divisible by 8, we check the last 3 digits."
+                        },
+                        {
+                            prompt: "For 1,331, the difference between alternating digit sums is (1+3) - (3+1) = 0. So 1,331 is divisible by:",
+                            options: ["4", "8", "10", "11"],
+                            correctIndex: 3,
+                            explanation: "If the difference of alternating digit sums is 0 or a multiple of 11, the number is divisible by 11."
+                        },
+                        {
+                            prompt: "Which digit can replace _ in 31_ to make it divisible by 4?",
+                            options: ["2", "1", "5", "9"],
+                            correctIndex: 0,
+                            explanation: "Putting 2 gives 312. Its last two digits form 12, and 12 ÷ 4 = 3."
+                        },
+                        {
+                            prompt: "Any whole number ending in 0 or 5 is always divisible by:",
+                            options: ["2", "3", "5", "9"],
+                            correctIndex: 2,
+                            explanation: "The divisibility rule for 5 states that the last digit must be 0 or 5."
+                        }
+                    ];
+                    const chosenRuleQ = ruleQuestions[i % ruleQuestions.length];
+                    qs.push(chosenRuleQ);
+                }
+            }
+            return qs.sort(() => Math.random() - 0.5);
+        }
+
+        function renderQuizIntro(container) {
+            container.innerHTML = `
+            <div class="max-w-2xl mx-auto bg-white rounded-3xl p-8 shadow-xl border-4 border-rose-300 text-center space-y-6 animate-pop">
+                <div class="text-6xl">🏆</div>
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-800">Class VI Challenge Quiz</h2>
+                <p class="text-slate-600 text-base sm:text-lg">
+                    Test everything you have learned across all 9 divisibility rules!
+                </p>
+                <div class="bg-rose-50 rounded-2xl p-5 text-left space-y-2 border border-rose-200 text-sm sm:text-base">
+                    <p>✅ <strong>20 Randomly Generated Questions</strong> covering rules 2 to 11.</p>
+                    <p>✅ <strong>Immediate Feedback</strong> with step-by-step explanations after every answer.</p>
+                    <p>✅ <strong>Performance Certificate</strong> & full review of any mistakes at the end.</p>
+                </div>
+                <button onclick="startFinalQuiz()" class="btn-3d px-8 py-4 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-display font-bold text-xl">
+                    🚀 Start 20-Question Quiz
+                </button>
+            </div>`;
+        }
+
+        function startFinalQuiz() {
+            playSound('click');
+            quizSession = {
+                questions: generate20QuizQuestions(),
+                currentIndex: 0,
+                userAnswers: []
+            };
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const container = document.getElementById('app-content');
+            const idx = quizSession.currentIndex;
+            const total = quizSession.questions.length;
+
+            if (idx >= total) {
+                renderQuizResults(container);
+                return;
+            }
+
+            const q = quizSession.questions[idx];
+            const progressPct = Math.round(((idx) / total) * 100);
+
+            container.innerHTML = `
+            <div class="max-w-3xl mx-auto space-y-6 animate-pop">
+                <!-- Progress Header -->
+                <div class="bg-white p-4 rounded-2xl shadow border border-slate-200">
+                    <div class="flex justify-between font-display font-bold text-sm sm:text-base text-slate-700 mb-2">
+                        <span>Question ${idx + 1} of ${total}</span>
+                        <span>Score so far: ${quizSession.userAnswers.filter(a => a.isCorrect).length} / ${idx}</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+                        <div class="bg-rose-500 h-full transition-all duration-300" style="width: ${progressPct}%"></div>
+                    </div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-indigo-200 space-y-6">
+                    <h3 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 leading-snug">
+                        ${idx + 1}. ${q.prompt}
+                    </h3>
+
+                    <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        ${q.options.map((opt, optIdx) => `
+                            <button onclick="submitQuizAnswer(${optIdx})" class="quiz-opt-btn btn-3d p-5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-300 font-display text-xl font-bold text-indigo-950 text-left flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-full bg-indigo-600 text-white text-sm flex items-center justify-center flex-shrink-0">
+                                    ${String.fromCharCode(65 + optIdx)}
+                                </span>
+                                <span>${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div id="quiz-immediate-feedback"></div>
+                </div>
+            </div>`;
+        }
+
+        function submitQuizAnswer(chosenIdx) {
+            const idx = quizSession.currentIndex;
+            const q = quizSession.questions[idx];
+            if (quizSession.userAnswers[idx]) return; // Already answered
+
+            const isCorrect = chosenIdx === q.correctIndex;
+            quizSession.userAnswers[idx] = { qObj: q, chosenIndex: chosenIdx, isCorrect };
+            recordAnswer(isCorrect, 15);
+
+            // Style buttons
+            const btns = document.querySelectorAll('.quiz-opt-btn');
+            btns.forEach((btn, bIdx) => {
+                btn.disabled = true;
+                btn.classList.remove('bg-indigo-50', 'hover:bg-indigo-100', 'border-indigo-300');
+                if (bIdx === q.correctIndex) {
+                    btn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-700');
+                } else if (bIdx === chosenIdx && !isCorrect) {
+                    btn.classList.add('bg-rose-500', 'text-white', 'border-rose-700');
+                } else {
+                    btn.classList.add('bg-slate-100', 'text-slate-400', 'border-slate-200');
+                }
+            });
+
+            const fb = document.getElementById('quiz-immediate-feedback');
+            fb.innerHTML = `
+            <div class="p-5 rounded-2xl border-2 animate-pop ${isCorrect ? 'bg-emerald-50 border-emerald-400 text-emerald-950' : 'bg-rose-50 border-rose-400 text-rose-950'}">
+                <p class="font-display text-xl font-bold mb-1">
+                    ${isCorrect ? '✅ Correct Answer!' : `❌ Incorrect! Correct Option: ${q.options[q.correctIndex]}`}
+                </p>
+                <p class="text-sm sm:text-base mb-4">${q.explanation}</p>
+                <button onclick="nextQuizQuestion()" class="btn-3d px-6 py-2.5 rounded-xl bg-indigo-600 text-white font-display font-bold">
+                    ${idx + 1 < quizSession.questions.length ? 'Next Question ➡' : 'See Final Results 🏆'}
+                </button>
+            </div>`;
+        }
+
+        function nextQuizQuestion() {
+            playSound('click');
+            quizSession.currentIndex++;
+            renderQuizQuestion();
+        }
+
+        function renderQuizResults(container) {
+            playSound('win');
+            const total = quizSession.questions.length;
+            const score = quizSession.userAnswers.filter(a => a.isCorrect).length;
+            const pct = Math.round((score / total) * 100);
+
+            let rating = '';
+            let badgeEmoji = '';
+            let bannerColor = '';
+
+            if (pct >= 90) {
+                rating = 'Mathematics Champion!';
+                badgeEmoji = '👑';
+                bannerColor = 'from-amber-400 to-orange-500';
+            } else if (pct >= 75) {
+                rating = 'Excellent!';
+                badgeEmoji = '🌟';
+                bannerColor = 'from-emerald-500 to-teal-600';
+            } else if (pct >= 50) {
+                rating = 'Good! Keep Practising!';
+                badgeEmoji = '👍';
+                bannerColor = 'from-sky-500 to-indigo-600';
+            } else {
+                rating = "Let's Learn Again!";
+                badgeEmoji = '📚';
+                bannerColor = 'from-rose-500 to-pink-600';
+            }
+
+            appState.quizHistory.unshift({
+                score,
+                total,
+                percentage: pct,
+                rating,
+                date: new Date().toLocaleDateString()
+            });
+            saveProgress();
+
+            const wrongAnswers = quizSession.userAnswers.filter(a => !a.isCorrect);
+
+            container.innerHTML = `
+            <div class="max-w-3xl mx-auto space-y-6 animate-pop">
+                <div class="bg-gradient-to-r ${bannerColor} rounded-3xl p-8 text-center text-white shadow-xl space-y-3">
+                    <div class="text-7xl">${badgeEmoji}</div>
+                    <h2 class="font-display text-3xl sm:text-5xl font-extrabold">${rating}</h2>
+                    <div class="inline-flex items-center gap-4 bg-black/20 px-6 py-3 rounded-2xl font-display text-2xl sm:text-3xl font-bold">
+                        <span>Score: ${score} / ${total}</span>
+                        <span>•</span>
+                        <span>${pct}%</span>
+                    </div>
+                    <div class="pt-4 flex flex-wrap justify-center gap-3">
+                        <button onclick="startFinalQuiz()" class="btn-3d px-6 py-3 rounded-2xl bg-white text-slate-900 font-display font-bold">
+                            🔄 Retake Quiz
+                        </button>
+                        <button onclick="navigateTo('progress')" class="btn-3d px-6 py-3 rounded-2xl bg-slate-900/40 text-white border border-white/40 font-display font-bold">
+                            📊 View Progress Dashboard
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Review of Incorrect Answers -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-2 border-slate-200">
+                    <h3 class="font-display text-2xl font-bold text-slate-800 mb-4">
+                        ${wrongAnswers.length === 0 ? '🎉 Perfect Score! Zero Mistakes to Review!' : `🔍 Review of Incorrect Answers (${wrongAnswers.length})`}
+                    </h3>
+                    <div class="space-y-4">
+                        ${wrongAnswers.map((item, i) => `
+                            <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-200">
+                                <p class="font-display font-bold text-slate-900 text-lg">${i + 1}. ${item.qObj.prompt}</p>
+                                <p class="text-sm text-rose-700 font-bold mt-1">Your Answer: ${item.qObj.options[item.chosenIndex]}</p>
+                                <p class="text-sm text-emerald-700 font-bold">Correct Answer: ${item.qObj.options[item.qObj.correctIndex]}</p>
+                                <p class="text-sm text-slate-700 mt-2 bg-white p-3 rounded-xl border border-rose-100">
+                                    <strong>Explanation:</strong> ${item.qObj.explanation}
+                                </p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // =========================================================================
+        // 14. STUDENT PROGRESS DASHBOARD
+        // =========================================================================
+        function renderProgressDashboard(container) {
+            const lessonsDone = appState.completedLessons.length;
+            const totalAttempts = appState.correctAnswers + appState.incorrectAnswers;
+            const accuracy = totalAttempts > 0 ? Math.round((appState.correctAnswers / totalAttempts) * 100) : 0;
+
+            // Overall progress blends lesson completion (60%) + quiz/practice milestones (40%)
+            const lessonProgress = (lessonsDone / 9) * 60;
+            const bestQuizPct = appState.quizHistory.length > 0
+                ? Math.max(...appState.quizHistory.map(q => q.percentage))
+                : 0;
+            const quizProgress = (bestQuizPct / 100) * 40;
+            const overallPct = Math.min(100, Math.round(lessonProgress + quizProgress));
+
+            const badges = [
+                { title: "First Steps", desc: "Complete 1 lesson", icon: "🌱", earned: lessonsDone >= 1 },
+                { title: "Halfway Hero", desc: "Complete 5 lessons", icon: "⭐", earned: lessonsDone >= 5 },
+                { title: "Rule Master", desc: "Complete all 9 lessons", icon: "🎓", earned: lessonsDone === 9 },
+                { title: "Sharp Shooter", desc: "20+ correct answers", icon: "🎯", earned: appState.correctAnswers >= 20 },
+                { title: "Star Collector", desc: "Earn 250+ total stars", icon: "💎", earned: appState.totalScore >= 250 },
+                { title: "Quiz Champion", desc: "Score 90%+ in Final Quiz", icon: "👑", earned: bestQuizPct >= 90 }
+            ];
+
+            container.innerHTML = `
+            <div class="space-y-6 animate-pop">
+                <div class="flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-indigo-700 to-purple-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+                    <div>
+                        <h2 class="font-display text-3xl sm:text-4xl font-extrabold mb-1">📊 My Learning Progress</h2>
+                        <p class="text-indigo-100">Your achievements are automatically saved in this browser.</p>
+                    </div>
+                    <button onclick="confirmResetProgress()" class="btn-3d px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-display font-bold text-sm">
+                        🔄 Restart & Reset Progress
+                    </button>
+                </div>
+
+                <!-- Overall Progress Bar -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-indigo-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-display text-xl font-bold text-slate-800">Overall Course Mastery</span>
+                        <span class="font-display text-2xl font-extrabold text-indigo-600">${overallPct}%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-5 rounded-full overflow-hidden">
+                        <div class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full transition-all duration-500" style="width: ${overallPct}%"></div>
+                    </div>
+                </div>
+
+                <!-- Key Metrics Grid -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white rounded-3xl p-5 shadow border-2 border-sky-200 text-center">
+                        <div class="text-3xl mb-1">📚</div>
+                        <div class="font-display text-3xl font-extrabold text-sky-700">${lessonsDone} / 9</div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-600">Lessons Completed</div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-5 shadow border-2 border-emerald-200 text-center">
+                        <div class="text-3xl mb-1">✅</div>
+                        <div class="font-display text-3xl font-extrabold text-emerald-700">${appState.correctAnswers}</div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-600">Correct Answers (${accuracy}%)</div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-5 shadow border-2 border-rose-200 text-center">
+                        <div class="text-3xl mb-1">❌</div>
+                        <div class="font-display text-3xl font-extrabold text-rose-700">${appState.incorrectAnswers}</div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-600">Incorrect Answers</div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-5 shadow border-2 border-amber-200 text-center">
+                        <div class="text-3xl mb-1">⭐</div>
+                        <div class="font-display text-3xl font-extrabold text-amber-600">${appState.totalScore}</div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-600">Total Score Stars</div>
+                    </div>
+                </div>
+
+                <!-- Badges Earned -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-slate-200">
+                    <h3 class="font-display text-2xl font-bold text-slate-800 mb-4">🏅 Badges Earned</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                        ${badges.map(b => `
+                            <div class="p-4 rounded-2xl border-2 text-center transition ${b.earned ? 'bg-amber-50 border-amber-400 shadow-sm' : 'bg-slate-50 border-slate-200 opacity-50 grayscale'}">
+                                <div class="text-4xl mb-2">${b.icon}</div>
+                                <h4 class="font-display font-bold text-sm text-slate-900">${b.title}</h4>
+                                <p class="text-xs text-slate-600 mt-1">${b.desc}</p>
+                                <span class="inline-block mt-2 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${b.earned ? 'bg-emerald-500 text-white' : 'bg-slate-300 text-slate-700'}">
+                                    ${b.earned ? 'Unlocked' : 'Locked'}
+                                </span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Quiz History -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-slate-200">
+                    <h3 class="font-display text-2xl font-bold text-slate-800 mb-4">🏆 Challenge Quiz History</h3>
+                    ${appState.quizHistory.length === 0 ? `
+                        <p class="text-slate-600">You haven't taken the 20-question Challenge Quiz yet. <button onclick="navigateTo('quiz')" class="text-indigo-600 font-bold underline">Take it now!</button></p>
+                    ` : `
+                        <div class="space-y-3">
+                            ${appState.quizHistory.slice(0, 5).map((q, idx) => `
+                                <div class="flex flex-wrap items-center justify-between gap-2 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                                    <div>
+                                        <span class="font-display font-bold text-slate-800">Attempt #${appState.quizHistory.length - idx}</span>
+                                        <span class="text-xs text-slate-500 ml-2">(${q.date})</span>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <span class="font-display font-bold text-indigo-700">${q.score}/${q.total} (${q.percentage}%)</span>
+                                        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-bold text-xs">${q.rating}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+            </div>`;
+        }
+
+        // =========================================================================
+        // 15. INITIALIZE APPLICATION ON PAGE LOAD
+        // =========================================================================
+        window.onload = function () {
+            updateHeaderScore();
+            navigateTo('home');
+        };
+    </script>
+</body>
+</html>
