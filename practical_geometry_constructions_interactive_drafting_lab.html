@@ -1,0 +1,3900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="bauhaus">
+  <title>Practical Geometry Constructions — Interactive Drafting Lab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #f5f0e8;
+      --surface-container-low: #f2ede5;
+      --surface-container: #eee9e0;
+      --surface-container-high: #e8e3da;
+      --paper-pure: #fbf8f3;
+      --paper-grid: #e2dcd2;
+
+      /* Ink */
+      --on-surface: #1a1a1a;
+      --on-surface-variant: #4a4a4a;
+
+      /* Lines */
+      --outline: #1a1a1a;
+      --outline-variant: #d0cbc3;
+
+      /* Accents */
+      --primary: #1a1a1a;
+      --on-primary: #ffffff;
+      --primary-container: #ffcc00;
+      --on-primary-container: #1a1a1a;
+      --secondary: #e63b2e;
+      --tertiary: #0055ff;
+      --error: #cc0000;
+      --on-error: #ffffff;
+
+      /* Instrument & drafting tokens */
+      --inst-ruler: #fff4c2;
+      --inst-protractor: #eef4ff;
+      --inst-metal: #6b7280;
+      --inst-metal-dark: #2d3138;
+      --inst-pencil-wood: #e0b684;
+      --angle-fill: #dbeafe;
+      --angle-fill-alt: #fef08a;
+
+      /* Data series */
+      --data-1: #e63b2e;
+      --data-2: #0055ff;
+      --data-3: #1a1a1a;
+      --data-4: #9a7300;
+      --data-context: #b5afa5;
+
+      /* Fonts */
+      --font-headline: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Grotesk', sans-serif;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --border-thick: 3px solid var(--outline);
+      --border-medium: 2px solid var(--outline);
+      --offset-shadow: 5px 5px 0 var(--outline);
+      --offset-shadow-sm: 3px 3px 0 var(--outline);
+      --rule-heavy: 6px solid var(--outline);
+
+      /* Shared semantic tokens */
+      --positive: #137333;
+      --warning: #9a7300;
+      --focus: #0055ff;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header & Title */
+    .lab-header {
+      border-top: var(--space-sm) solid var(--secondary);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .header-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+
+    .author-banner {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs) var(--space-sm);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      width: fit-content;
+    }
+
+    .author-banner .author-sep {
+      color: var(--secondary);
+      font-weight: 900;
+    }
+
+    .author-banner .author-phone {
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 2px 6px;
+      border-radius: var(--rounded);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.08em;
+    }
+
+    .progress-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--border-medium);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .title mark {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding-inline: var(--space-xs);
+      box-decoration-break: clone;
+    }
+
+    .lede {
+      margin: 0;
+      max-width: 68ch;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    /* Construction Tabs Strip */
+    .tabs-section {
+      border-top: var(--border-thick);
+      border-bottom: var(--border-thick);
+      padding-block: var(--space-md);
+    }
+
+    .tabs-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .tabs-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface);
+    }
+
+    .tab-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .tab-btn:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-1px, -1px);
+      box-shadow: var(--offset-shadow-sm);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow-sm);
+    }
+
+    .tab-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 2px 5px;
+      font-size: 0.6875rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tab-btn[aria-selected="true"] .tab-num {
+      background: var(--on-primary-container);
+      color: var(--primary-container);
+    }
+
+    .tab-done-dot {
+      display: none;
+      width: 8px;
+      height: 8px;
+      background: var(--positive);
+      border: 1px solid var(--outline);
+    }
+    .tab-btn.is-done .tab-done-dot {
+      display: inline-block;
+    }
+
+    /* Main Asymmetric Workbench Grid */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .block {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+    }
+
+    .canvas-column {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .panel-column {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    /* Playback & Voiceover Toolbar */
+    .transport-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow-sm);
+      border-radius: var(--rounded);
+    }
+
+    .transport-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-1px, -1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-voice-on {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .btn-compact {
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    .select-control {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-lg) var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+
+    /* Drafting Canvas Frame */
+    .canvas-frame {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--paper-pure);
+      overflow: hidden;
+      display: grid;
+    }
+
+    .canvas-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-high);
+      border-bottom: var(--border-thick);
+    }
+
+    .canvas-status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 3px var(--space-sm);
+    }
+
+    .canvas-measure-chip {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .svg-stage-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 400px;
+      background: var(--paper-pure);
+    }
+
+    #drafting-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 400px;
+      user-select: none;
+    }
+
+    /* Voiceover Caption Box */
+    .voice-caption-box {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .voice-caption-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: 2px solid var(--outline-variant);
+      padding-bottom: var(--space-xs);
+    }
+
+    .voice-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+    }
+
+    .voice-indicator.is-speaking {
+      color: var(--tertiary);
+    }
+
+    .voice-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+    }
+
+    .voice-bar {
+      width: 3px;
+      height: 4px;
+      background: var(--on-surface-variant);
+    }
+
+    .voice-indicator.is-speaking .voice-bar {
+      background: var(--tertiary);
+      animation: speakBar 600ms infinite ease-in-out;
+    }
+    .voice-indicator.is-speaking .voice-bar:nth-child(2) { animation-delay: 150ms; }
+    .voice-indicator.is-speaking .voice-bar:nth-child(3) { animation-delay: 300ms; }
+
+    @keyframes speakBar {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+
+    .voice-script-text {
+      margin: 0;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      line-height: 1.55;
+      min-height: 3.1em;
+    }
+
+    .voice-settings-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-md);
+      padding-top: var(--space-xs);
+    }
+
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+    }
+
+    /* Right Column Panels */
+    .section-open {
+      border-top: var(--space-sm) solid var(--tertiary);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .section-open--yellow {
+      border-top-color: var(--primary-container);
+    }
+
+    .section-open--red {
+      border-top-color: var(--secondary);
+    }
+
+    .panel-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .panel-desc {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    .tool-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .tool-tag {
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      padding: 2px var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .tool-tag--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Parameter Controls */
+    .param-box {
+      border-top: var(--border-thick);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 44px;
+      accent-color: var(--tertiary);
+      cursor: pointer;
+    }
+
+    .num-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: none;
+      border-bottom: var(--border-thick);
+      background: var(--paper-pure);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .num-input:focus-visible {
+      border-bottom-color: var(--tertiary);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .preset-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .preset-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Special Angles Grid inside Tab 10 */
+    .special-angle-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    /* Steps List */
+    .steps-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .step-item {
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: start;
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .step-item:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: var(--offset-shadow-sm);
+    }
+
+    .step-item.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow-sm);
+    }
+
+    .step-item.is-done:not(.is-active) {
+      background: var(--surface-container-high);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-item.is-done:not(.is-active) .step-badge {
+      background: var(--positive);
+    }
+
+    .step-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--body-size);
+      margin: 0 0 2px 0;
+    }
+
+    .step-text {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    .step-item.is-active .step-text {
+      color: var(--on-primary-container);
+    }
+
+    /* Verification & Facts Card */
+    .verify-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      border-top: var(--border-thick);
+      padding-top: var(--space-md);
+    }
+
+    .verify-tile {
+      border: var(--border-medium);
+      background: var(--background);
+      padding: var(--space-sm);
+    }
+
+    .verify-val {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      margin-top: var(--space-xs);
+    }
+
+    .verify-cap {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin-top: 2px;
+    }
+
+    .seg {
+      text-decoration: overline;
+    }
+
+    /* Circle Explorer Toggle */
+    .toggle-check-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+
+    .toggle-check-btn.is-active {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    /* Footer */
+    .lab-footer {
+      border-top: var(--rule-heavy);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .footer-author-card {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .footer-author-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--primary-container);
+      margin-bottom: 2px;
+    }
+
+    .footer-author-name {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .footer-author-phone {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+    }
+
+    .footer-note {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      max-width: 75ch;
+    }
+
+    /* SVG Geometry Styling */
+    .svg-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      fill: var(--on-surface);
+    }
+
+    .svg-label-accent {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      fill: var(--tertiary);
+    }
+
+    .svg-measure {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      fill: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .svg-ruler-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      fill: var(--on-surface);
+      text-anchor: middle;
+    }
+
+    .svg-prot-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 9px;
+      fill: var(--on-surface);
+      text-anchor: middle;
+    }
+
+    /* Responsive Breakpoints */
+    .workbench-wrap { container-type: inline-size; }
+
+    @media (max-width: 980px) {
+      .workbench-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .block {
+        padding: var(--space-md);
+      }
+      .svg-stage-wrap, #drafting-svg {
+        min-height: 290px;
+      }
+      .verify-grid {
+        grid-template-columns: 1fr;
+      }
+      .special-angle-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .author-banner {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <header class="lab-header">
+      <div class="header-meta-row">
+        <span class="kicker">Practical Geometry · Interactive Drafting Lab</span>
+        <span class="progress-badge" id="progress-badge">0 / 10 Constructions Completed</span>
+      </div>
+      <div class="author-banner" aria-label="Prepared by attribution">
+        <span>Prepared by:</span>
+        <strong>RAVI KUMAR AGUNOOR</strong>
+        <span class="author-sep">·</span>
+        <span>TGT MATHEMATICS</span>
+        <span class="author-phone">8333966609</span>
+      </div>
+      <h1 class="title">Constructing Shapes with <mark>Precision</mark></h1>
+      <p class="lede">
+        Explore all ten Euclidean constructions using an animated ruler, compasses, protractor, and pencil. Adjust measurements, step through each construction phase, and listen to spoken step-by-step voiceover explanations.
+      </p>
+    </header>
+
+    <section class="tabs-section" aria-label="Construction types">
+      <div class="tabs-header">
+        <span class="tabs-label">Select Construction Method (10 Tabs)</span>
+        <span class="canvas-measure-chip" id="active-ref-chip">Section 13.2.1 · Graduated Ruler</span>
+      </div>
+      <div class="tab-strip" id="tab-strip" role="tablist" aria-label="Geometry Constructions"></div>
+    </section>
+
+    <section class="workbench-wrap" aria-label="Interactive construction workbench">
+      <div class="workbench-grid">
+        <!-- Left Primary Drafting Area -->
+        <div class="canvas-column">
+          <div class="transport-bar" role="region" aria-label="Animation and voiceover controls">
+            <div class="transport-group">
+              <button type="button" class="btn btn-primary" id="btn-play-all" onclick="togglePlayAll()">
+                <i data-lucide="play" style="width:16px;height:16px;"></i>
+                <span id="play-all-label">Play All</span>
+              </button>
+              <button type="button" class="btn btn-compact" id="btn-prev" onclick="prevStep()" aria-label="Previous step">
+                <i data-lucide="skip-back" style="width:16px;height:16px;"></i>
+                <span>Prev</span>
+              </button>
+              <button type="button" class="btn btn-compact" id="btn-replay" onclick="replayCurrentStep()" aria-label="Replay current step">
+                <i data-lucide="rotate-ccw" style="width:16px;height:16px;"></i>
+                <span>Replay</span>
+              </button>
+              <button type="button" class="btn btn-compact" id="btn-next" onclick="nextStep()" aria-label="Next step">
+                <span>Next</span>
+                <i data-lucide="skip-forward" style="width:16px;height:16px;"></i>
+              </button>
+              <button type="button" class="btn btn-compact" id="btn-reset" onclick="resetConstruction()" aria-label="Reset canvas">
+                <span>Reset</span>
+              </button>
+            </div>
+            <div class="transport-group">
+              <button type="button" class="btn btn-voice-on" id="btn-voice-toggle" onclick="toggleVoiceover()" aria-pressed="true">
+                <i data-lucide="volume-2" style="width:16px;height:16px;"></i>
+                <span id="voice-toggle-label">Voice: On</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-frame">
+            <div class="canvas-topbar">
+              <span class="canvas-status-tag" id="canvas-step-badge">Step 1 of 4</span>
+              <span class="canvas-measure-chip" id="canvas-live-readout">Target: 7.8 cm</span>
+            </div>
+            <div class="svg-stage-wrap">
+              <svg id="drafting-svg" viewBox="0 0 800 500" role="img" aria-label="Interactive geometry drafting paper with animated ruler, compasses, protractor, and pencil">
+                <defs>
+                  <pattern id="draft-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--paper-grid)" stroke-width="1"/>
+                    <path d="M 20 0 L 20 40 M 0 20 L 40 20" fill="none" stroke="var(--paper-grid)" stroke-width="0.5" stroke-dasharray="2 4"/>
+                  </pattern>
+                  <marker id="arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--on-surface)"/>
+                  </marker>
+                  <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--tertiary)"/>
+                  </marker>
+                </defs>
+
+                <!-- Drafting Paper Background -->
+                <rect x="0" y="0" width="800" height="500" fill="var(--paper-pure)"/>
+                <rect x="0" y="0" width="800" height="500" fill="url(#draft-grid)"/>
+
+                <!-- Dynamic Geometry Layers -->
+                <g id="layer-underlay"></g>
+                <g id="layer-arcs"></g>
+                <g id="layer-lines"></g>
+                <g id="layer-points"></g>
+                <g id="layer-annotations"></g>
+
+                <!-- Animated Mathematical Instruments -->
+                <g id="layer-instruments">
+                  <!-- Protractor -->
+                  <g id="inst-protractor" style="display:none;" aria-hidden="true"></g>
+                  <!-- Graduated Ruler -->
+                  <g id="inst-ruler" style="display:none;" aria-hidden="true"></g>
+                  <!-- Articulated Compasses -->
+                  <g id="inst-compass" style="display:none;" aria-hidden="true"></g>
+                  <!-- Drafting Pencil -->
+                  <g id="inst-pencil" style="display:none;" aria-hidden="true"></g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Voiceover Transcript & Settings -->
+          <div class="voice-caption-box" role="region" aria-label="Voiceover narration">
+            <div class="voice-caption-head">
+              <div class="voice-indicator" id="voice-indicator">
+                <div class="voice-bars" aria-hidden="true">
+                  <span class="voice-bar"></span>
+                  <span class="voice-bar"></span>
+                  <span class="voice-bar"></span>
+                </div>
+                <span id="voice-status-text">Voiceover Ready</span>
+              </div>
+              <span class="canvas-measure-chip" id="step-time-hint">Click Play All or any step</span>
+            </div>
+            <p class="voice-script-text" id="voice-script-text">
+              Press Play All to watch the animated tools construct this figure with spoken explanations.
+            </p>
+            <div class="voice-settings-row">
+              <div class="field-group">
+                <label class="field-label" for="speech-rate-select">Narration Speed</label>
+                <select id="speech-rate-select" class="select-control" onchange="setSpeechRate(this.value)">
+                  <option value="0.85">0.85x Slow</option>
+                  <option value="1" selected>1.0x Normal</option>
+                  <option value="1.2">1.2x Brisk</option>
+                </select>
+              </div>
+              <div class="field-group" id="voice-select-wrap" style="flex:1;min-width:180px;">
+                <label class="field-label" for="speech-voice-select">Narrator Voice</label>
+                <select id="speech-voice-select" class="select-control" style="width:100%;" onchange="setSpeechVoice(this.value)">
+                  <option value="">System Default English</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-compact" onclick="speakCurrentStepOnly()">
+                <i data-lucide="mic" style="width:15px;height:15px;"></i>
+                <span>Speak Step</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Controls, Parameters & Steps -->
+        <aside class="panel-column" aria-label="Parameters and steps of construction">
+          <div class="block">
+            <div class="section-open">
+              <div class="tool-tags" id="tool-tags"></div>
+              <h2 class="panel-title" id="construction-title">Line Segment Using Ruler</h2>
+              <p class="panel-desc" id="construction-desc"></p>
+            </div>
+
+            <div class="param-box" id="param-box"></div>
+          </div>
+
+          <div class="block">
+            <div class="section-open section-open--yellow">
+              <span class="kicker">Steps of Construction</span>
+              <h3 class="panel-title" style="font-size:var(--subhead-size);">Follow Along or Click Any Step</h3>
+            </div>
+            <ol class="steps-list" id="steps-list" style="margin-top:var(--space-md);"></ol>
+          </div>
+
+          <div class="block">
+            <div class="section-open section-open--red">
+              <span class="kicker">Geometric Verification</span>
+              <div class="verify-grid" id="verify-grid"></div>
+              <div style="margin-top:var(--space-md);display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);flex-wrap:wrap;">
+                <span class="panel-desc" id="verify-note" style="font-size:0.875rem;"></span>
+                <button type="button" class="btn btn-compact" id="btn-mark-done" onclick="toggleCurrentDone()">
+                  <i data-lucide="check-square" style="width:15px;height:15px;"></i>
+                  <span id="mark-done-label">Mark Completed</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="lab-footer">
+      <div class="footer-author-card">
+        <div>
+          <div class="footer-author-title">Prepared By</div>
+          <div class="footer-author-name">RAVI KUMAR AGUNOOR · TGT MATHEMATICS</div>
+        </div>
+        <div class="footer-author-phone">8333966609</div>
+      </div>
+      <p class="footer-note">
+        <strong>Geometry Box Instruments:</strong> Standard constructions rely on five tools — a graduated ruler for measuring and drawing straight lines, compasses for circles and equal arcs, a protractor for measuring angles in degrees, a divider for comparing lengths, and set-squares for parallel and perpendicular checks.
+      </p>
+      <p class="footer-note">
+        Grounded in Class 6 Mathematics, Chapter 13: Practical Geometry (Sections 13.1–13.8 and Exercises 13.1–13.5). Voice narration uses your browser’s built-in Speech Synthesis engine alongside live synchronized transcripts.
+      </p>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // CONSTANTS & COORDINATE SCALE
+    // =========================================================================
+    const PX_PER_CM = 40;
+    const SVG_NS = `http://www.w3.org/2000/svg`;
+    const DEG = Math.PI / 180;
+
+    const SPECIAL_ANGLES = [60, 120, 30, 90, 45, 75, 105, 15];
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    const appState = {
+      activeTab: `line-ruler`,
+      currentStepIndex: 0,
+      stepProgress: 1,
+      isPlayingAll: false,
+      isAnimatingStep: false,
+      voiceoverEnabled: true,
+      speechRate: 1,
+      speechVoiceURI: ``,
+      completedTabs: [],
+      showCircleRegions: false,
+      params: {
+        lineRulerLen: 7.8,
+        lineCompassLen: 5.3,
+        circleRadius: 3.7,
+        perpOnArcRadius: 2.5,
+        perpBisectorLen: 5.8,
+        perpExtHeight: 2.8,
+        protractorAngle: 40,
+        copyAngle: 50,
+        bisectorAngle: 76,
+        specialAngle: 60
+      }
+    };
+
+    let rafId = null;
+    let playToken = 0;
+    let speechTimer = null;
+    let availableVoices = [];
+
+    // =========================================================================
+    // GEOMETRY MATH HELPERS
+    // =========================================================================
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function dist(p1, p2) {
+      return Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    }
+
+    function angleToDeg(from, to) {
+      return Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI;
+    }
+
+    function polar(cx, cy, r, deg) {
+      const rad = deg * DEG;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    // Exact Euclidean circle-circle intersection
+    function intersectCircles(c1, r1, c2, r2, pickFirst) {
+      const d = dist(c1, c2);
+      if (d > r1 + r2 || d < Math.abs(r1 - r2) || d === 0) {
+        return { x: (c1.x + c2.x) / 2, y: (c1.y + c2.y) / 2 };
+      }
+      const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d);
+      const h = Math.sqrt(Math.max(0, r1 * r1 - a * a));
+      const p2x = c1.x + (a * (c2.x - c1.x)) / d;
+      const p2y = c1.y + (a * (c2.y - c1.y)) / d;
+      const rx = -(c2.y - c1.y) * (h / d);
+      const ry = (c2.x - c1.x) * (h / d);
+      const cand1 = { x: p2x + rx, y: p2y + ry };
+      const cand2 = { x: p2x - rx, y: p2y - ry };
+      return pickFirst ? cand1 : cand2;
+    }
+
+    function pickTop(p1, p2) {
+      return p1.y <= p2.y ? p1 : p2;
+    }
+
+    function pickBottom(p1, p2) {
+      return p1.y >= p2.y ? p1 : p2;
+    }
+
+    function intersectCirclesTop(c1, r1, c2, r2) {
+      const p1 = intersectCircles(c1, r1, c2, r2, true);
+      const p2 = intersectCircles(c1, r1, c2, r2, false);
+      return pickTop(p1, p2);
+    }
+
+    function intersectCirclesBottom(c1, r1, c2, r2) {
+      const p1 = intersectCircles(c1, r1, c2, r2, true);
+      const p2 = intersectCircles(c1, r1, c2, r2, false);
+      return pickBottom(p1, p2);
+    }
+
+    // Build SVG arc path from startDeg to endDeg (clockwise in screen coords)
+    function buildArcPath(cx, cy, r, startDeg, endDeg) {
+      const p1 = polar(cx, cy, r, startDeg);
+      const p2 = polar(cx, cy, r, endDeg);
+      const diff = endDeg - startDeg;
+      const largeArc = Math.abs(diff) > 180 ? 1 : 0;
+      const sweep = diff >= 0 ? 1 : 0;
+      return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 ${largeArc} ${sweep} ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+    }
+
+    function buildPartialArcPath(cx, cy, r, startDeg, endDeg, frac) {
+      const curEnd = lerp(startDeg, endDeg, clamp(frac, 0, 1));
+      if (Math.abs(curEnd - startDeg) < 0.2) return ``;
+      if (Math.abs(curEnd - startDeg) >= 359.8) {
+        const half = startDeg + 180;
+        return buildArcPath(cx, cy, r, startDeg, half) + ` ` + buildArcPath(cx, cy, r, half, startDeg + 359.9);
+      }
+      return buildArcPath(cx, cy, r, startDeg, curEnd);
+    }
+
+    function buildSectorPath(cx, cy, r, startDeg, endDeg) {
+      const p1 = polar(cx, cy, r, startDeg);
+      const p2 = polar(cx, cy, r, endDeg);
+      const diff = endDeg - startDeg;
+      const largeArc = Math.abs(diff) > 180 ? 1 : 0;
+      const sweep = diff >= 0 ? 1 : 0;
+      return `M ${cx.toFixed(2)} ${cy.toFixed(2)} L ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 ${largeArc} ${sweep} ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} Z`;
+    }
+
+    // =========================================================================
+    // SVG INSTRUMENT BUILDERS & TRANSFORM HELPERS
+    // =========================================================================
+    function createSvgEl(tag, attrs) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const k in attrs) {
+        el.setAttribute(k, attrs[k]);
+      }
+      return el;
+    }
+
+    function initInstrumentGraphics() {
+      // 1. Graduated Ruler: origin (0,0) = 0 cm mark on top drawing edge
+      const ruler = document.getElementById(`inst-ruler`);
+      if (ruler) {
+        ruler.innerHTML = ``;
+        const maxCm = 13;
+        const body = createSvgEl(`rect`, {
+          x: -18, y: 0, width: maxCm * PX_PER_CM + 36, height: 50,
+          fill: `var(--inst-ruler)`, stroke: `var(--outline)`, 'stroke-width': 2.5
+        });
+        ruler.appendChild(body);
+        const strip = createSvgEl(`rect`, {
+          x: -18, y: 36, width: maxCm * PX_PER_CM + 36, height: 14,
+          fill: `var(--primary-container)`, stroke: `var(--outline)`, 'stroke-width': 1.5
+        });
+        ruler.appendChild(strip);
+
+        for (let mm = 0; mm <= maxCm * 10; mm++) {
+          const x = mm * (PX_PER_CM / 10);
+          const isCm = mm % 10 === 0;
+          const isHalf = mm % 5 === 0 && !isCm;
+          const tickH = isCm ? 16 : (isHalf ? 11 : 6);
+          ruler.appendChild(createSvgEl(`line`, {
+            x1: x, y1: 0, x2: x, y2: tickH,
+            stroke: `var(--outline)`, 'stroke-width': isCm ? 1.8 : 1
+          }));
+          if (isCm) {
+            const txt = createSvgEl(`text`, { x: x, y: 29, class: `svg-ruler-num` });
+            txt.textContent = String(mm / 10);
+            ruler.appendChild(txt);
+          }
+        }
+        const label = createSvgEl(`text`, {
+          x: maxCm * PX_PER_CM - 24, y: 46,
+          'font-family': `'Space Grotesk', sans-serif`, 'font-size': 9, 'font-weight': 700,
+          fill: `var(--on-primary-container)`
+        });
+        label.textContent = `CM SCALE`;
+        ruler.appendChild(label);
+      }
+
+      // 2. Protractor: origin (0,0) = center crosshair
+      const prot = document.getElementById(`inst-protractor`);
+      if (prot) {
+        prot.innerHTML = ``;
+        const R = 152;
+        const rIn = 86;
+        const outerD = `M ${-R} 0 A ${R} ${R} 0 0 1 ${R} 0 L ${R} 18 L ${-R} 18 Z`;
+        const innerD = `M ${-rIn} -4 A ${rIn} ${rIn} 0 0 1 ${rIn} -4 Z`;
+        prot.appendChild(createSvgEl(`path`, {
+          d: outerD + ` ` + innerD,
+          'fill-rule': `evenodd`,
+          fill: `var(--inst-protractor)`,
+          stroke: `var(--outline)`,
+          'stroke-width': 2.2
+        }));
+
+        prot.appendChild(createSvgEl(`line`, {
+          x1: -R + 8, y1: 0, x2: R - 8, y2: 0,
+          stroke: `var(--outline)`, 'stroke-width': 1.2, 'stroke-dasharray': `4 3`
+        }));
+        prot.appendChild(createSvgEl(`line`, {
+          x1: 0, y1: -14, x2: 0, y2: 12,
+          stroke: `var(--secondary)`, 'stroke-width': 2
+        }));
+        prot.appendChild(createSvgEl(`circle`, {
+          cx: 0, cy: 0, r: 4, fill: `none`, stroke: `var(--secondary)`, 'stroke-width': 2
+        }));
+
+        for (let d = 0; d <= 180; d += 5) {
+          const rad = -d * DEG;
+          const isTen = d % 10 === 0;
+          const tLen = isTen ? 14 : 8;
+          const pOut = { x: R * Math.cos(rad), y: R * Math.sin(rad) };
+          const pIn = { x: (R - tLen) * Math.cos(rad), y: (R - tLen) * Math.sin(rad) };
+          prot.appendChild(createSvgEl(`line`, {
+            x1: pOut.x.toFixed(1), y1: pOut.y.toFixed(1),
+            x2: pIn.x.toFixed(1), y2: pIn.y.toFixed(1),
+            stroke: `var(--outline)`, 'stroke-width': isTen ? 1.5 : 0.9
+          }));
+          if (d % 20 === 0) {
+            const pTxt = { x: (R - 25) * Math.cos(rad), y: (R - 25) * Math.sin(rad) + 3 };
+            const t = createSvgEl(`text`, { x: pTxt.x.toFixed(1), y: pTxt.y.toFixed(1), class: `svg-prot-num` });
+            t.textContent = String(d);
+            prot.appendChild(t);
+          }
+        }
+
+        prot.appendChild(createSvgEl(`line`, {
+          id: `prot-target-needle`,
+          x1: 0, y1: 0, x2: R, y2: 0,
+          stroke: `var(--secondary)`, 'stroke-width': 2, 'stroke-dasharray': `5 4`,
+          style: `display:none;`
+        }));
+      }
+
+      // 3. Drafting Pencil: origin (0,0) = graphite tip
+      const pencil = document.getElementById(`inst-pencil`);
+      if (pencil) {
+        pencil.innerHTML = ``;
+        const g = createSvgEl(`g`, { transform: `rotate(32)` });
+        g.appendChild(createSvgEl(`polygon`, {
+          points: `0,0 -5,-16 5,-16`,
+          fill: `var(--inst-pencil-wood)`, stroke: `var(--outline)`, 'stroke-width': 1.8
+        }));
+        g.appendChild(createSvgEl(`polygon`, {
+          points: `0,0 -2,-6 2,-6`,
+          fill: `var(--outline)`
+        }));
+        g.appendChild(createSvgEl(`rect`, {
+          x: -5, y: -74, width: 10, height: 58,
+          fill: `var(--primary-container)`, stroke: `var(--outline)`, 'stroke-width': 2
+        }));
+        g.appendChild(createSvgEl(`rect`, {
+          x: -5, y: -82, width: 10, height: 8,
+          fill: `var(--inst-metal)`, stroke: `var(--outline)`, 'stroke-width': 1.8
+        }));
+        g.appendChild(createSvgEl(`rect`, {
+          x: -5, y: -90, width: 10, height: 8,
+          fill: `var(--secondary)`, stroke: `var(--outline)`, 'stroke-width': 1.8
+        }));
+        pencil.appendChild(g);
+      }
+    }
+
+    function hideAllInstruments() {
+      [`inst-ruler`, `inst-compass`, `inst-protractor`, `inst-pencil`].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = `none`;
+      });
+    }
+
+    function showRuler(x, y, deg = 0) {
+      const el = document.getElementById(`inst-ruler`);
+      if (!el) return;
+      el.style.display = `block`;
+      el.setAttribute(`transform`, `translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${deg.toFixed(2)})`);
+    }
+
+    function showPencil(x, y) {
+      const el = document.getElementById(`inst-pencil`);
+      if (!el) return;
+      el.style.display = `block`;
+      el.setAttribute(`transform`, `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+    }
+
+    function showProtractor(x, y, deg = 0, targetAngleDeg = null) {
+      const el = document.getElementById(`inst-protractor`);
+      if (!el) return;
+      el.style.display = `block`;
+      el.setAttribute(`transform`, `translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${deg.toFixed(2)})`);
+      const needle = document.getElementById(`prot-target-needle`);
+      if (needle) {
+        if (targetAngleDeg === null) {
+          needle.style.display = `none`;
+        } else {
+          needle.style.display = `block`;
+          const p = polar(0, 0, 152, -targetAngleDeg);
+          needle.setAttribute(`x2`, p.x.toFixed(1));
+          needle.setAttribute(`y2`, p.y.toFixed(1));
+        }
+      }
+    }
+
+    function showCompass(cx, cy, rPx, thetaDeg, showLabel = true) {
+      const el = document.getElementById(`inst-compass`);
+      if (!el) return;
+      el.style.display = `block`;
+      const rad = thetaDeg * DEG;
+      const px = cx + rPx * Math.cos(rad);
+      const py = cy + rPx * Math.sin(rad);
+      const legLen = 128;
+      const halfSpan = Math.min(legLen - 16, rPx / 2);
+      const H = Math.sqrt(Math.max(2500, legLen * legLen - halfSpan * halfSpan));
+      const hx = (cx + px) / 2;
+      const hy = (cy + py) / 2 - H;
+
+      el.innerHTML = ``;
+      el.appendChild(createSvgEl(`rect`, {
+        x: (hx - 4).toFixed(1), y: (hy - 28).toFixed(1), width: 8, height: 22,
+        fill: `var(--inst-metal-dark)`, stroke: `var(--outline)`, 'stroke-width': 2
+      }));
+      el.appendChild(createSvgEl(`line`, {
+        x1: hx.toFixed(1), y1: hy.toFixed(1), x2: cx.toFixed(1), y2: cy.toFixed(1),
+        stroke: `var(--inst-metal)`, 'stroke-width': 7, 'stroke-linecap': `round`
+      }));
+      el.appendChild(createSvgEl(`line`, {
+        x1: hx.toFixed(1), y1: hy.toFixed(1), x2: cx.toFixed(1), y2: cy.toFixed(1),
+        stroke: `var(--outline)`, 'stroke-width': 2
+      }));
+      el.appendChild(createSvgEl(`circle`, {
+        cx: cx.toFixed(1), cy: cy.toFixed(1), r: 3.5,
+        fill: `var(--secondary)`, stroke: `var(--outline)`, 'stroke-width': 1.5
+      }));
+
+      el.appendChild(createSvgEl(`line`, {
+        x1: hx.toFixed(1), y1: hy.toFixed(1), x2: px.toFixed(1), y2: py.toFixed(1),
+        stroke: `var(--inst-metal)`, 'stroke-width': 7, 'stroke-linecap': `round`
+      }));
+      const sleeveStart = { x: lerp(hx, px, 0.35), y: lerp(hy, py, 0.35) };
+      const sleeveEnd = { x: lerp(hx, px, 0.88), y: lerp(hy, py, 0.88) };
+      el.appendChild(createSvgEl(`line`, {
+        x1: sleeveStart.x.toFixed(1), y1: sleeveStart.y.toFixed(1),
+        x2: sleeveEnd.x.toFixed(1), y2: sleeveEnd.y.toFixed(1),
+        stroke: `var(--primary-container)`, 'stroke-width': 9, 'stroke-linecap': `butt`
+      }));
+      el.appendChild(createSvgEl(`line`, {
+        x1: sleeveStart.x.toFixed(1), y1: sleeveStart.y.toFixed(1),
+        x2: sleeveEnd.x.toFixed(1), y2: sleeveEnd.y.toFixed(1),
+        stroke: `var(--outline)`, 'stroke-width': 2
+      }));
+      el.appendChild(createSvgEl(`circle`, {
+        cx: px.toFixed(1), cy: py.toFixed(1), r: 3,
+        fill: `var(--tertiary)`, stroke: `var(--outline)`, 'stroke-width': 1.5
+      }));
+
+      el.appendChild(createSvgEl(`circle`, {
+        cx: hx.toFixed(1), cy: hy.toFixed(1), r: 10,
+        fill: `var(--primary-container)`, stroke: `var(--outline)`, 'stroke-width': 2.5
+      }));
+      el.appendChild(createSvgEl(`circle`, {
+        cx: hx.toFixed(1), cy: hy.toFixed(1), r: 3,
+        fill: `var(--outline)`
+      }));
+
+      if (showLabel && rPx > 12) {
+        const cmStr = `${(rPx / PX_PER_CM).toFixed(1)} cm`;
+        const tag = createSvgEl(`rect`, {
+          x: (hx + 14).toFixed(1), y: (hy - 12).toFixed(1), width: 58, height: 22,
+          fill: `var(--primary)`, stroke: `var(--outline)`, 'stroke-width': 1.5
+        });
+        const txt = createSvgEl(`text`, {
+          x: (hx + 43).toFixed(1), y: (hy + 3).toFixed(1),
+          'text-anchor': `middle`, 'font-family': `'Space Grotesk', sans-serif`,
+          'font-size': 11, 'font-weight': 700, fill: `var(--on-primary)`
+        });
+        txt.textContent = cmStr;
+        el.appendChild(tag);
+        el.appendChild(txt);
+      }
+    }
+
+    // =========================================================================
+    // SVG PRIMITIVE DRAWING HELPERS
+    // =========================================================================
+    function addLine(layer, x1, y1, x2, y2, opts = {}) {
+      const attrs = {
+        x1: x1.toFixed(2), y1: y1.toFixed(2), x2: x2.toFixed(2), y2: y2.toFixed(2),
+        stroke: opts.stroke || `var(--on-surface)`,
+        'stroke-width': opts.width || 2.5,
+        'stroke-linecap': `round`
+      };
+      if (opts.dash) attrs[`stroke-dasharray`] = opts.dash;
+      if (opts.markerStart) attrs[`marker-start`] = opts.markerStart;
+      if (opts.markerEnd) attrs[`marker-end`] = opts.markerEnd;
+      layer.appendChild(createSvgEl(`line`, attrs));
+    }
+
+    function addArc(layer, cx, cy, r, startDeg, endDeg, frac = 1, opts = {}) {
+      const d = buildPartialArcPath(cx, cy, r, startDeg, endDeg, frac);
+      if (!d) return;
+      const attrs = {
+        d: d,
+        fill: `none`,
+        stroke: opts.stroke || `var(--tertiary)`,
+        'stroke-width': opts.width || 2.2,
+        'stroke-linecap': `round`
+      };
+      if (opts.dash) attrs[`stroke-dasharray`] = opts.dash;
+      layer.appendChild(createSvgEl(`path`, attrs));
+    }
+
+    function addSector(layer, cx, cy, r, startDeg, endDeg, fill = `var(--angle-fill)`) {
+      const d = buildSectorPath(cx, cy, r, startDeg, endDeg);
+      layer.appendChild(createSvgEl(`path`, {
+        d: d, fill: fill, stroke: `var(--tertiary)`, 'stroke-width': 2
+      }));
+    }
+
+    function addPoint(layer, x, y, label, opts = {}) {
+      const dx = opts.dx !== undefined ? opts.dx : 0;
+      const dy = opts.dy !== undefined ? opts.dy : -14;
+      const color = opts.color || `var(--secondary)`;
+      layer.appendChild(createSvgEl(`circle`, {
+        cx: x.toFixed(2), cy: y.toFixed(2), r: opts.r || 5,
+        fill: color, stroke: `var(--outline)`, 'stroke-width': 2
+      }));
+      if (label) {
+        const t = createSvgEl(`text`, {
+          x: (x + dx).toFixed(2), y: (y + dy).toFixed(2),
+          'text-anchor': opts.anchor || `middle`,
+          class: `svg-label`
+        });
+        t.textContent = label;
+        layer.appendChild(t);
+      }
+    }
+
+    function addLabel(layer, x, y, text, cls = `svg-measure`, anchor = `middle`) {
+      const t = createSvgEl(`text`, {
+        x: x.toFixed(2), y: y.toFixed(2),
+        'text-anchor': anchor, class: cls
+      });
+      t.textContent = text;
+      layer.appendChild(t);
+    }
+
+    function addRightAngleMark(layer, vx, vy, size = 16, dirX = 1, dirY = -1) {
+      const p1 = { x: vx + dirX * size, y: vy };
+      const p2 = { x: vx + dirX * size, y: vy + dirY * size };
+      const p3 = { x: vx, y: vy + dirY * size };
+      layer.appendChild(createSvgEl(`path`, {
+        d: `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y} L ${p3.x} ${p3.y}`,
+        fill: `none`, stroke: `var(--secondary)`, 'stroke-width': 2.2
+      }));
+    }
+
+    // =========================================================================
+    // CONSTRUCTION DEFINITIONS (ALL 10 SOURCE CONSTRUCTIONS)
+    // =========================================================================
+    function getConstructions() {
+      return [
+        // 1. Line Segment (Ruler)
+        {
+          id: `line-ruler`,
+          num: `01`,
+          shortName: `Line (Ruler)`,
+          title: `Line Segment Using a Ruler`,
+          sourceRef: `Section 13.2.1 (1) · Using Graduated Ruler`,
+          tools: [`Graduated Ruler`, `Sharp Pencil`],
+          desc: `Construct a line segment AB of a definite given length by reading centimeters and millimeter divisions directly along a ruler.`,
+          paramConfig: {
+            type: `slider`,
+            key: `lineRulerLen`,
+            label: `Segment Length (AB)`,
+            unit: `cm`,
+            min: 2.0, max: 10.0, step: 0.1,
+            presets: [
+              { label: `7.8 cm (Ex)`, val: 7.8 },
+              { label: `4.3 cm`, val: 4.3 },
+              { label: `6.0 cm`, val: 6.0 },
+              { label: `9.5 cm`, val: 9.5 }
+            ]
+          },
+          getVerification: (p) => [
+            { label: `Length AB`, val: `${p.lineRulerLen.toFixed(1)} cm`, cap: `Measured on ruler` },
+            { label: `Sub-divisions`, val: `${Math.round(p.lineRulerLen * 10)} mm`, cap: `${Math.floor(p.lineRulerLen)} cm + ${Math.round((p.lineRulerLen % 1) * 10)} mm` }
+          ],
+          verifyNote: `Point A sits at 0 cm and point B sits at ${appState.params.lineRulerLen.toFixed(1)} cm.`,
+          getSteps: (p) => {
+            const L = p.lineRulerLen;
+            const cmInt = Math.floor(L);
+            const mmRem = Math.round((L - cmInt) * 10);
+            return [
+              {
+                title: `Place the ruler firmly on the paper`,
+                text: `Align the graduated ruler horizontally along the paper and hold it steady so it does not slip.`,
+                voice: `Step 1. Place the graduated ruler horizontally on the paper and hold it firmly so the zero centimeter edge stays aligned.`
+              },
+              {
+                title: `Mark point A against the 0 cm mark`,
+                text: `Use a sharp pencil to mark a clear dot right at the 0 cm division and label it A.`,
+                voice: `Step 2. With a sharp pencil, mark a point right against the zero centimeter mark of the ruler, and name it point A.`
+              },
+              {
+                title: `Mark point B at ${L.toFixed(1)} cm`,
+                text: `Count ${cmInt} full centimeters and ${mmRem} small millimeter divisions after ${cmInt}, then mark point B.`,
+                voice: `Step 3. Move along the scale to ${L.toFixed(1)} centimeters, which is ${mmRem} small divisions past the ${cmInt} centimeter mark, and mark point B.`
+              },
+              {
+                title: `Join A and B along the ruler edge`,
+                text: `Draw a straight segment from A to B along the ruler edge. AB is the required line segment of ${L.toFixed(1)} cm.`,
+                voice: `Step 4. Join points A and B carefully along the straight edge of the ruler. Segment A B is the required line segment of ${L.toFixed(1)} centimeters.`
+              }
+            ];
+          },
+          render: (ctx, stepIdx, t, p) => {
+            const { underlay, lines, points, ann } = ctx;
+            const lenPx = p.lineRulerLen * PX_PER_CM;
+            const x0 = 180;
+            const y0 = 250;
+            const x1 = x0 + lenPx;
+
+            if (stepIdx === 0) {
+              const rx = lerp(120, x0, easeOutCubic(t));
+              const ry = lerp(330, y0, easeOutCubic(t));
+              showRuler(rx, ry, 0);
+            } else if (stepIdx === 1) {
+              showRuler(x0, y0, 0);
+              const px = lerp(x0 - 40, x0, easeOutCubic(Math.min(1, t * 1.4)));
+              const py = lerp(y0 - 40, y0, easeOutCubic(Math.min(1, t * 1.4)));
+              showPencil(px, py);
+              if (t > 0.5) addPoint(points, x0, y0, `A`, { dy: -16 });
+            } else if (stepIdx === 2) {
+              showRuler(x0, y0, 0);
+              addPoint(points, x0, y0, `A`, { dy: -16 });
+              const px = lerp(x0, x1, easeInOutCubic(Math.min(1, t * 1.25)));
+              showPencil(px, y0 - 2);
+              if (t > 0.7) addPoint(points, x1, y0, `B`, { dy: -16 });
+            } else {
+              const drawFrac = clamp(t / 0.7, 0, 1);
+              const rulerDrop = t > 0.72 ? easeOutCubic((t - 0.72) / 0.28) : 0;
+              showRuler(x0, y0 + rulerDrop * 70, 0);
+              addLine(lines, x0, y0, lerp(x0, x1, drawFrac), y0, { width: 3.5 });
+              if (t < 0.72) showPencil(lerp(x0, x1, drawFrac), y0);
+              addPoint(points, x0, y0, `A`, { dy: -16 });
+              addPoint(points, x1, y0, `B`, { dy: -16 });
+              if (t > 0.65) {
+                addLine(underlay, x0, y0 - 26, x1, y0 - 26, { stroke: `var(--tertiary)`, width: 1.5, dash: `4 3` });
+                addLabel(ann, (x0 + x1) / 2, y0 - 34, `AB = ${p.lineRulerLen.toFixed(1)} cm`, `svg-label-accent`);
+              }
+            }
+          }
+        },
+
+        // 2. Line Segment (Compasses)
+        {
+          id: `line-compass`,
+          num: `02`,
+          shortName: `Line (Compass)`,
+          title: `Line Segment Using Compasses`,
+          sourceRef: `Section 13.2.1 (2) & Copy of Segment`,
+          tools: [`Graduated Ruler`, `Compasses`, `Sharp Pencil`],
+          desc: `Construct a line segment of exact length by transferring a measured opening from the ruler onto a reference line l using compasses.`,
+          paramConfig: {
+            type: `slider`,
+            key: `lineCompassLen`,
+            label: `Segment Length (AB)`,
+            unit: `cm`,
+            min: 2.0, max: 9.0, step: 0.1,
+            presets: [
+              { label: `5.3 cm (Ex)`, val: 5.3 },
+              { label: `6.9 cm`, val: 6.9 },
+              { label: `3.8 cm`, val: 3.8 },
+              { label: `8.0 cm`, val: 8.0 }
+            ]
+          },
+          getVerification: (p) => [
+            { label: `Radius Set`, val: `${p.lineCompassLen.toFixed(1)} cm`, cap: `Measured 0 to ${p.lineCompassLen.toFixed(1)} cm` },
+            { label: `Length AB`, val: `${p.lineCompassLen.toFixed(1)} cm`, cap: `Cut by arc on line l` }
+          ],
+          verifyNote: `Compass opening stays constant between the ruler and line l, ensuring AB = ${appState.params.lineCompassLen.toFixed(1)} cm.`,
+          getSteps: (p) => {
+            const L = p.lineCompassLen.toFixed(1);
+            return [
+              {
+                title: `Draw a line l and mark point A`,
+                text: `Draw a long reference line l with a ruler and mark a starting point A anywhere on it.`,
+                voice: `Step 1. Draw a straight line l using your ruler and mark a starting point A on line l.`
+              },
+              {
+                title: `Open compasses to ${L} cm on the ruler`,
+                text: `Place the metal pointer on the 0 cm mark of the ruler and open the compasses until the pencil tip touches ${L} cm.`,
+                voice: `Step 2. Place the metal pointer of the compasses at the zero mark of the ruler, and open the legs so the pencil tip touches ${L} centimeters.`
+              },
+              {
+                title: `Cut an arc from A on line l`,
+                text: `Keep the opening fixed. Place the pointer at A and swing an arc cutting line l. Name the intersection B.`,
+                voice: `Step 3. Without changing the compass width, place the metal pointer on point A and draw an arc to cut line l. Mark that intersection point as B.`
+              },
+              {
+                title: `Verify segment AB on line l`,
+                text: `The portion from A to B along line l is the required line segment AB of length ${L} cm.`,
+                voice: `Step 4. On line l, we now have the exact line segment A B of length ${L} centimeters.`
+              }
+            ];
+          },
+          render: (ctx, stepIdx, t, p) => {
+            const { lines, arcs, points, ann } = ctx;
+            const lenPx = p.lineCompassLen * PX_PER_CM;
+            const xA = 200;
+            const yL = 190;
+            const xB = xA + lenPx;
+            const rulerX = 160;
+            const rulerY = 360;
+
+            if (stepIdx === 0) {
+              const drawFrac = clamp(t / 0.65, 0, 1);
+              showRuler(120, yL + 4, 0);
+              addLine(lines, 120, yL, lerp(120, 680, drawFrac), yL, { width: 2, markerEnd: drawFrac > 0.9 ? `url(#arrow-ink)` : null });
+              addLabel(ann, 692, yL + 5, `l`, `svg-label`);
+              if (t < 0.65) {
+                showPencil(lerp(120, 680, drawFrac), yL);
+              } else {
+                showPencil(xA, yL);
+                if (t > 0.8) addPoint(points, xA, yL, `A`, { dy: -16 });
+              }
+            } else if (stepIdx === 1) {
+              addLine(lines, 120, yL, 680, yL, { width: 2, markerStart: `url(#arrow-ink)`, markerEnd: `url(#arrow-ink)` });
+              addLabel(ann, 695, yL + 5, `l`, `svg-label`);
+              addPoint(points, xA, yL, `A`, { dy: -16 });
+              showRuler(rulerX, rulerY, 0);
+              const openPx = lerp(40, lenPx, easeInOutCubic(t));
+              showCompass(rulerX, rulerY, openPx, 0, true);
+            } else if (stepIdx === 2) {
+              addLine(lines, 120, yL, 680, yL, { width: 2, markerStart: `url(#arrow-ink)`, markerEnd: `url(#arrow-ink)` });
+              addLabel(ann, 695, yL + 5, `l`, `svg-label`);
+              addPoint(points, xA, yL, `A`, { dy: -16 });
+              const moveFrac = clamp(t / 0.25, 0, 1);
+              const arcFrac = clamp((t - 0.25) / 0.65, 0, 1);
+              const cx = lerp(rulerX, xA, easeOutCubic(moveFrac));
+              const cy = lerp(rulerY, yL, easeOutCubic(moveFrac));
+              const theta = lerp(-32, 32, easeInOutCubic(arcFrac));
+              showCompass(cx, cy, lenPx, t < 0.25 ? 0 : theta, true);
+              if (arcFrac > 0) {
+                addArc(arcs, xA, yL, lenPx, -32, 32, arcFrac);
+              }
+              if (arcFrac > 0.52) {
+                addPoint(points, xB, yL, `B`, { dy: -16 });
+              }
+            } else {
+              addLine(lines, 120, yL, 680, yL, { width: 1.5, stroke: `var(--on-surface-variant)`, markerStart: `url(#arrow-ink)`, markerEnd: `url(#arrow-ink)` });
+              addLabel(ann, 695, yL + 5, `l`, `svg-label`);
+              addArc(arcs, xA, yL, lenPx, -32, 32, 1);
+              addLine(lines, xA, yL, xB, yL, { width: 4, stroke: `var(--on-surface)` });
+              addPoint(points, xA, yL, `A`, { dy: -16 });
+              addPoint(points, xB, yL, `B`, { dy: -16 });
+              addLabel(ann, (xA + xB) / 2, yL + 26, `AB = ${p.lineCompassLen.toFixed(1)} cm`, `svg-label-accent`);
+            }
+          }
+        },
+
+        // 3. Circle of Given Radius
+        {
+          id: `circle`,
+          num: `03`,
+          shortName: `Circle`,
+          title: `Circle of Given Radius`,
+          sourceRef: `Section 13.3 & Exercise 13.2`,
+          tools: [`Graduated Ruler`, `Compasses`, `Sharp Pencil`],
+          desc: `Every point on a circle lies at an equal distance (radius) from its centre O. Set the radius on a ruler and rotate the compasses 360 degrees.`,
+          paramConfig: {
+            type: `slider`,
+            key: `circleRadius`,
+            label: `Circle Radius (r)`,
+            unit: `cm`,
+            min: 1.5, max: 4.8, step: 0.1,
+            presets: [
+              { label: `3.7 cm (Ex)`, val: 3.7 },
+              { label: `4.0 cm`, val: 4.0 },
+              { label: `2.5 cm`, val: 2.5 },
+              { label: `4.5 cm`, val: 4.5 }
+            ],
+            extraToggle: {
+              label: `Show On / Interior / Exterior Points (Ex 13.2)`,
+              key: `showCircleRegions`
+            }
+          },
+          getVerification: (p) => [
+            { label: `Radius (r)`, val: `${p.circleRadius.toFixed(1)} cm`, cap: `Distance from O to boundary` },
+            { label: `Diameter (2r)`, val: `${(p.circleRadius * 2).toFixed(1)} cm`, cap: `Full width across centre O` }
+          ],
+          verifyNote: `Every point on the circumference is exactly ${appState.params.circleRadius.toFixed(1)} cm from centre O.`,
+          getSteps: (p) => {
+            const r = p.circleRadius.toFixed(1);
+            return [
+              {
+                title: `Open compasses to radius ${r} cm`,
+                text: `Measure ${r} cm between the metal pointer at 0 cm and the pencil tip along the graduated ruler.`,
+                voice: `Step 1. Open the compasses for the required radius of ${r} centimeters against the ruler.`
+              },
+              {
+                title: `Mark the centre point O`,
+                text: `Mark a sharp point in the middle of the paper and label it O as the centre of the circle.`,
+                voice: `Step 2. Mark a point on the paper with a sharp pencil and label it O. This is the centre of the circle.`
+              },
+              {
+                title: `Place the pointer firmly at O`,
+                text: `Set the metal needle squarely on point O without changing the ${r} cm compass opening.`,
+                voice: `Step 3. Place the metal pointer of the compasses firmly at centre O.`
+              },
+              {
+                title: `Rotate a full turn to draw the circle`,
+                text: `Without lifting or shifting the metal pointer, rotate the pencil 360 degrees until it returns to the start.`,
+                voice: `Step 4. Without moving the metal point, slowly rotate the pencil all the way around until it returns to the starting point, forming a circle of radius ${r} centimeters.`
+              }
+            ];
+          },
+          render: (ctx, stepIdx, t, p) => {
+            const { lines, arcs, points, ann } = ctx;
+            const rPx = p.circleRadius * PX_PER_CM;
+            const cx = 400;
+            const cy = 240;
+
+            if (stepIdx === 0) {
+              showRuler(240, 390, 0);
+              const curR = lerp(30, rPx, easeInOutCubic(t));
+              showCompass(240, 390, curR, 0, true);
+            } else if (stepIdx === 1) {
+              showPencil(cx, cy);
+              if (t > 0.45) addPoint(points, cx, cy, `O`, { dy: -14 });
+            } else if (stepIdx === 2) {
+              addPoint(points, cx, cy, `O`, { dy: -14 });
+              const moveFrac = easeOutCubic(t);
+              showCompass(lerp(240, cx, moveFrac), lerp(390, cy, moveFrac), rPx, 0, true);
+            } else {
+              addPoint(points, cx, cy, `O`, { dy: -14 });
+              const rotFrac = clamp(t / 0.85, 0, 1);
+              const angle = lerp(0, 360, easeInOutCubic(rotFrac));
+              addArc(arcs, cx, cy, rPx, 0, 360, rotFrac, { stroke: `var(--on-surface)`, width: 3 });
+              if (t < 0.88) {
+                showCompass(cx, cy, rPx, angle, true);
+              }
+              if (t >= 0.85) {
+                const pOn = polar(cx, cy, rPx, 0);
+                addLine(lines, cx, cy, pOn.x, pOn.y, { stroke: `var(--tertiary)`, width: 2, dash: `5 4` });
+                addLabel(ann, cx + rPx / 2, cy - 10, `r = ${p.circleRadius.toFixed(1)} cm`, `svg-label-accent`);
+              }
+              if (appState.showCircleRegions && t > 0.85) {
+                const pA = polar(cx, cy, rPx, -45);
+                const pB = polar(cx, cy, rPx * 0.55, 145);
+                const pC = polar(cx, cy, rPx + 42, -22);
+                addPoint(points, pA.x, pA.y, `A (On Circle)`, { dx: 12, dy: -10, anchor: `start`, color: `var(--tertiary)` });
+                addPoint(points, pB.x, pB.y, `B (Interior)`, { dx: 0, dy: 20, color: `var(--positive)` });
+                addPoint(points, pC.x, pC.y, `C (Exterior)`, { dx: 10, dy: -8, anchor: `start`, color: `var(--secondary)` });
+              }
+            }
+          }
+        },
+
+        // 4. Perpendicular Through a Point on a Line
+        {
+          id: `perp-on-line`,
+          num: `04`,
+          shortName: `Perp. (On Line)`,
+          title: `Perpendicular Through a Point on a Line`,
+          sourceRef: `Section 13.4 (1) · Point P on Line l`,
+          tools: [`Graduated Ruler`, `Compasses`, `Protractor (Check)`],
+          desc: `Construct a line perpendicular (90 degrees) to a given line l passing directly through a point P lying on line l.`,
+          paramConfig: {
+            type: `slider`,
+            key: `perpOnArcRadius`,
+            label: `Initial Arc Radius (PA = PB)`,
+            unit: `cm`,
+            min: 2.0, max: 3.5, step: 0.1,
+            presets: [
+              { label: `2.5 cm`, val: 2.5 },
+              { label: `3.0 cm`, val: 3.0 },
+              { label: `2.0 cm`, val: 2.0 }
+            ]
+          },
+          getVerification: (p) => [
+            { label: `Equal Distance`, val: `PA = PB = ${p.perpOnArcRadius.toFixed(1)} cm`, cap: `Symmetry around P` },
+            { label: `Angle at P`, val: `90.0°`, cap: `Right angle verified` }
+          ],
+          verifyNote: `Because PA = PB and QA = QB, triangle symmetry guarantees ∠QPB = 90 degrees.`,
+          getSteps: (p) => {
+            const R = p.perpOnArcRadius.toFixed(1);
+            return [
+              {
+                title: `Draw line l and mark point P on it`,
+                text: `Draw a horizontal line l using a ruler and mark a point P on the line.`,
+                voice: `Step 1. Draw a straight line l and mark a point P lying directly on it.`
+              },
+              {
+                title: `Cut equal arcs A and B around P`,
+                text: `With P as centre and radius ${R} cm, draw arcs intersecting line l at A on the left and B on the right.`,
+                voice: `Step 2. Place the compass pointer at P with a radius of ${R} centimeters, and draw arcs cutting line l at A on the left and B on the right.`
+              },
+              {
+                title: `Draw intersecting arcs above from A and B`,
+                text: `Open the compasses wider than PA. Draw an arc above line l from A, then with the same radius draw an arc from B to intersect at Q.`,
+                voice: `Step 3. Open the compasses wider than P A. From A draw an arc above line l, and with the same radius from B draw another arc cutting it at point Q.`
+              },
+              {
+                title: `Join P and Q to form the perpendicular`,
+                text: `Draw line PQ with a ruler. Line PQ is perpendicular to line l at P, forming a 90 degree right angle.`,
+                voice: `Step 4. Join P and Q with a ruler. Line P Q meets line l at exactly ninety degrees, so P Q is perpendicular to l.`
+              }
+            ];
+          },
+          render: (ctx, stepIdx, t, p) => {
+            const { lines, arcs, points, ann } = ctx;
+            const yL = 340;
+            const P = { x: 400, y: yL };
+            const r1 = p.perpOnArcRadius * PX_PER_CM;
+            const r2 = r1 * 1.45;
+            const A = { x: P.x - r1, y: yL };
+            const B = { x: P.x + r1, y: yL };
+            const Q = intersectCirclesTop(A, r2, B, r2);
+            const angAQ = angleToDeg(A, Q);
+            const angBQ = angleToDeg(B, Q);
+
+            if (stepIdx === 0) {
+              const frac = clamp(t / 0.65, 0, 1);
+              showRuler(140, yL + 4, 0);
+              addLine(lines, 140, yL, lerp(140, 660, frac), yL, { width: 2.2, markerEnd: frac > 0.9 ? `url(#arrow-ink)` : null });
+              addLabel(ann, 675, yL + 5, `l`, `svg-label`);
+              if (t > 0.65) {
+                showPencil(P.x, P.y);
+                if (t > 0.8) addPoint(points, P.x, P.y, `P`, { dy: 22 });
+              } else {
+                showPencil(lerp(140, 660, frac), yL);
+              }
+              return;
+            }
+
+            addLine(lines, 140, yL, 660, yL, { width: 2.2, markerStart: `url(#arrow-ink)`, markerEnd: `url(#arrow-ink)` });
+            addLabel(ann, 675, yL + 5, `l`, `svg-label`);
+            addPoint(points, P.x, P.y, `P`, { dy: 22 });
+
+            if (stepIdx === 1) {
+              const leftFrac = clamp(t / 0.45, 0, 1);
+              const rightFrac = clamp((t - 0.5) / 0.45, 0, 1);
+              addArc(arcs, P.x, P.y, r1, -155, -205, leftFrac);
+              if (leftFrac > 0.5) addPoint(points, A.x, A.y, `A`, { dx: -14, dy: 22 });
+              if (rightFrac > 0) {
+                addArc(arcs, P.x, P.y, r1, -25, 25, rightFrac);
+                if (rightFrac > 0.5) addPoint(points, B.x, B.y, `B`, { dx: 14, dy: 22 });
+                showCompass(P.x, P.y, r1, lerp(-25, 25, rightFrac), true);
+              } else {
+                showCompass(P.x, P.y, r1, lerp(-155, -205, leftFrac), true);
+              }
+            } else if (stepIdx === 2) {
+              addArc(arcs, P.x, P.y, r1, -155, -205, 1);
+              addArc(arcs, P.x, P.y, r1, -25, 25, 1);
+              addPoint(points, A.x, A.y, `A`, { dx: -14, dy: 22 });
+              addPoint(points, B.x, B.y, `B`, { dx: 14, dy: 22 });
+
+              const aFrac = clamp(t / 0.45, 0, 1);
+              const bFrac = clamp((t - 0.5) / 0.45, 0, 1);
+              addArc(arcs, A.x, A.y, r2, angAQ - 22, angAQ + 22, aFrac);
+              if (bFrac > 0) {
+                addArc(arcs, B.x, B.y, r2, angBQ + 22, angBQ - 22, bFrac);
+                showCompass(B.x, B.y, r2, lerp(angBQ + 22, angBQ - 22, bFrac), true);
+                if (bFrac > 0.55) addPoint(points, Q.x, Q.y, `Q`, { dx: 16, dy: -8 });
+              } else {
+                showCompass(A.x, A.y, r2, lerp(angAQ - 22, angAQ + 22, aFrac), true);
+              }
+            } else {
+              addArc(arcs, P.x, P.y, r1, -155, -205, 1);
+              addArc(arcs, P.x, P.y, r1, -25, 25, 1);
+              addArc(arcs, A.x, A.y, r2, angAQ - 22, angAQ + 22, 1);
+              addArc(arcs, B.x, B.y, r2, angBQ + 22, angBQ - 22, 1);
+              addPoint(points, A.x, A.y, `A`, { dx: -14, dy: 22 });
+              addPoint(points, B.x, B.y, `B`, { dx: 14, dy: 22 });
+              addPoint(points, Q.x, Q.y, `Q`, { dx: 16, dy: -8 });
+
+              const drawFrac = clamp(t / 0.65, 0, 1);
+              if (t < 0.72) showRuler(Q.x - 4, Q.y - 30, 90);
+              const endY = lerp(Q.y - 35, P.y + 45, drawFrac);
+              addLine(lines, P.x, Q.y - 35, P.x, endY, { width: 3, markerStart: `url(#arrow-ink)`, markerEnd: drawFrac > 0.9 ? `url(#arrow-ink)` : null });
+              if (t < 0.65) showPencil(P.x, endY);
+              if (t > 0.65) {
+                addRightAngleMark(ann, P.x, P.y, 18, 1, -1);
+                addLabel(ann, P.x + 34, P.y - 20, `90°`, `svg-label-accent`);
+              }
+            }
+          }
+        },
+
+        // 5. Perpendicular Bisector of a Line Segment
+        {
+          id: `perp-bisector`,
+          num: `05`,
+          shortName: `Perp. Bisector`,
+          title: `Perpendicular Bisector of a Segment`,
+          sourceRef: `Section 13.4.1 & Exercise 13.3`,
+          tools: [`Graduated Ruler`, `Compasses`, `Sharp Pencil`],
+          desc: `Divide a line segment AB into two equal halves at midpoint P with a line MN that meets AB at right angles.`,
+          paramConfig: {
+            type: `slider`,
+            key: `perpBisectorLen`,
+            label: `Segment Length (AB)`,
+            unit: `cm`,
+            min: 4.0, max: 8.6, step: 0.2,
+            presets: [
+              { label: `5.8 cm (Ex)`, val: 5.8 },
+              { label: `6.4 cm`, val: 6.4 },
+              { label: `8.6 cm`, val: 8.6 },
+              { label: `4.8 cm`, val: 4.8 }
+            ]
+          },
+          getVerification: (p) => {
+            const half = (p.perpBisectorLen / 2).toFixed(2);
+            return [
+              { label: `AP = PB`, val: `${half} cm`, cap: `Bisected at midpoint P` },
+              { label: `∠MPB`, val: `90.0°`, cap: `Perpendicular to AB` }
+            ];
+          },
+          verifyNote: `Radius is set greater than half of AB (${(appState.params.perpBisectorLen / 2).toFixed(1)} cm) so upper and lower arcs intersect cleanly.`,
+          getSteps: (p) => {
+            const L = p.perpBisectorLen.toFixed(1);
+            const half = (p.perpBisectorLen / 2).toFixed(2);
+            return [
+              {
+                title: `Draw line segment AB of ${L} cm`,
+                text: `Use a ruler to draw segment AB of length ${L} cm.`,
+                voice: `Step 1. Draw a line segment A B of length ${L} centimeters using a ruler.`
+              },
+              {
+                title: `Set radius greater than half of AB`,
+                text: `Place the pointer at A and open the compasses more than half of AB (more than ${half} cm).`,
+                voice: `Step 2. Set the compass radius to more than half the length of A B, which is greater than ${half} centimeters.`
+              },
+              {
+                title: `Draw arcs above and below from A`,
+                text: `With A as centre, sweep one arc above segment AB and another arc below segment AB.`,
+                voice: `Step 3. With A as centre, draw arcs both above and below the line segment A B.`
+              },
+              {
+                title: `Cut arcs from B at M and N`,
+                text: `Using the same radius and B as centre, draw arcs above and below AB to intersect the previous arcs at M and N.`,
+                voice: `Step 4. With the same radius and B as centre, draw two arcs above and below to cut the previous arcs at points M and N.`
+              },
+              {
+                title: `Join M and N at midpoint P`,
+                text: `Draw line MN using a ruler. It cuts AB at midpoint P so AP = PB = ${half} cm and angle MPB = 90 degrees.`,
+                voice: `Step 5. Join points M and N with a ruler. Line M N is the perpendicular bisector, dividing A B at midpoint P into two equal parts of ${half} centimeters each.`
+              }
+            ];
+          },
+          render: (ctx, stepIdx, t, p) => {
+            const { lines, arcs, points, ann } = ctx;
+            const lenPx = p.perpBisectorLen * PX_PER_CM;
+            const midX = 400;
+            const y = 250;
+            const A = { x: midX - lenPx / 2, y };
+            const B = { x: midX + lenPx / 2, y };
+            const r = lenPx * 0.72;
+            const M = intersectCirclesTop(A, r, B, r);
+            const N = intersectCirclesBottom(A, r, B, r);
+            const angAM = angleToDeg(A, M);
+            const angAN = angleToDeg(A, N);
+            const angBM = angleToDeg(B, M);
+            const angBN = angleToDeg(B, N);
+
+            if (stepIdx === 0) {
+              const frac = clamp(t / 0.75, 0, 1);
+              showRuler(A.x, y + 4, 0);
+              addLine(lines, A.x, y, lerp(A.x, B.x, frac), y, { width: 3 });
+              showPencil(lerp(A.x, B.x, frac), y);
+              addPoint(points, A.x, y, `A`, { dx: -14, dy: 20 });
+              if (frac > 0.9) addPoint(points, B.x, y, `B`, { dx: 14, dy: 20 });
+              return;
+            }
+
+            addLine(lines, A.x, y, B.x, y, { width: 3 });
+            addPoint(points, A.x, y, `A`, { dx: -14, dy: 20 });
+            addPoint(points, B.x, y, `B`, { dx: 14, dy: 20 });
+
+            if (stepIdx === 1) {
+              const curR = lerp(lenPx * 0.28, r, easeInOutCubic(t));
+              showCompass(A.x, y, curR, 0, true);
+              addLine(ann, midX, y - 16, midX, y + 16, { stroke: `var(--on-surface-variant)`, width: 1, dash: `3 3` });
+            } else if (stepIdx === 2) {
+              const f1 = clamp(t / 0.45, 0, 1);
+              const f2 = clamp((t - 0.5) / 0.45, 0, 1);
+              addArc(arcs, A.x, A.y, r, angAM - 20, angAM + 20, f1);
+              if (f2 > 0) {
+                addArc(arcs, A.x, A.y, r, angAN - 20, angAN + 20, f2);
+                showCompass(A.x, A.y, r, lerp(angAN - 20, angAN + 20, f2), true);
+              } else {
+                showCompass(A.x, A.y, r, lerp(angAM - 20, angAM + 20, f1), true);
+              }
+            } else if (stepIdx === 3) {
+              addArc(arcs, A.x, A.y, r, angAM - 20, angAM + 20, 1);
+              addArc(arcs, A.x, A.y, r, angAN - 20, angAN + 20, 1);
+              const f1 = clamp(t / 0.45, 0, 1);
+              const f2 = clamp((t - 0.5) / 0.45, 0, 1);
+              addArc(arcs, B.x, B.y, r, angBM + 20, angBM - 20, f1);
+              if (f1 > 0.55) addPoint(points, M.x, M.y, `M`, { dx: 16, dy: -6 });
+              if (f2 > 0) {
+                addArc(arcs, B.x, B.y, r, angBN + 20, angBN - 20, f2);
+                showCompass(B.x, B.y, r, lerp(angBN + 20, angBN - 20, f2), true);
+                if (f2 > 0.55) addPoint(points, N.x, N.y, `N`, { dx: 16, dy: 16 });
+              } else {
+                showCompass(B.x, B.y, r, lerp(angBM + 20, angBM - 20, f1), true);
+              }
+            } else {
+              addArc(arcs, A.x, A.y, r, angAM - 20, angAM + 20, 1);
+              addArc(arcs, A.x, A.y, r, angAN - 20, angAN + 20, 1);
+              addArc(arcs, B.x, B.y, r, angBM + 20, angBM - 20, 1);
+              addArc(arcs, B.x, B.y, r, angBN + 20, angBN - 20, 1);
+              addPoint(points, M.x, M.y, `M`, { dx: 16, dy: -6 });
+              addPoint(points, N.x, N.y, `N`, { dx: 16, dy: 16 });
+
+              const drawFrac = clamp(t / 0.65, 0, 1);
+              if (t < 0.7) showRuler(midX - 4, M.y - 24, 90);
+              const curY = lerp(M.y - 28, N.y + 28, drawFrac);
+              addLine(lines, midX, M.y - 28, midX, curY, { width: 2.5, stroke: `var(--secondary)`, markerStart: `url(#arrow-ink)`, markerEnd: drawFrac > 0.9 ? `url(#arrow-ink)` : null });
+              if (t < 0.65) showPencil(midX, curY);
+              if (t > 0.4) {
+                addPoint(points, midX, y, `P`, { dx: -14, dy: -10, color: `var(--primary-container)` });
+                addRightAngleMark(ann, midX, y, 15, 1, -1);
+                const half = (p.perpBisectorLen / 2).toFixed(2);
+                addLabel(ann, (A.x + midX) / 2, y - 12, `${half} cm`, `svg-label-accent`);
+                addLabel(ann, (B.x + midX) / 2, y - 12, `${half} cm`, `svg-label-accent`);
+              }
+            }
+          }
+        },
+
+        // 6. Perpendicular From External Point
+        {
+          id: `perp-external`,
+          num: `06`,
+          shortName: `Perp. (External)`,
+          title: `Perpendicular from a Point Outside the Line`,
+          sourceRef: `Section 13.4.2 · Point A Not on Line l`,
+          tools: [`Graduated Ruler`, `Compasses`, `Sharp Pencil`],
+          desc: `Drop a perpendicular to line l passing through an external point A that does not lie on the line.`,
+          paramConfig: {
+            type: `slider`,
+            key: `perpExtHeight`,
+            label: `Distance of A Above Line l`,
+            unit: `cm`,
+            min: 1.8, max: 3.8, step: 0.1,
+            presets: [
+              { label: `2.8 cm`, val: 2.8 },
+              { label: `2.0 cm`, val: 2.0 },
+              { label: `3.5 cm`, val: 3.5 }
+            ]
+          },
+          getVerification: (p) => [
+            { label: `Distance to l`, val: `${p.perpExtHeight.toFixed(1)} cm`, cap: `Shortest path from A to l` },
+            { label: `Intersection Angle`, val: `90.0°`, cap: `Line AB perpendicular to l` }
+          ],
+          verifyNote: `Point A and intersection B are equidistant from M and N, making AB perpendicular to line l.`,
+          getSteps: () => [
+            {
+              title: `Draw line l and mark external point A`,
+              text: `Draw a straight line l and mark a point A clearly above (not on) line l.`,
+              voice: `Step 1. Draw a straight line l and mark a point A outside the line.`
+            },
+            {
+              title: `Draw an arc from A cutting line l at M and N`,
+              text: `Place the compass pointer at A, set radius larger than the distance to l, and cut line l at M and N.`,
+              voice: `Step 2. With A as centre and a radius larger than the distance to line l, draw an arc that intersects line l at two points, M and N.`
+            },
+            {
+              title: `Draw intersecting arcs below from M and N`,
+              text: `Using the same radius, draw arcs below line l from M and N so they intersect at point B.`,
+              voice: `Step 3. Using the same radius, draw arcs below line l with M and N as centres, intersecting each other at point B.`
+            },
+            {
+              title: `Join A and B`,
+              text: `Use a ruler to draw line AB. Line AB is perpendicular to line l.`,
+              voice: `Step 4. Join A and B with a ruler. Line A B is the required perpendicular to the given line l.`
+            }
+          ],
+          render: (ctx, stepIdx, t, p) => {
+            const { lines, arcs, points, ann } = ctx;
+            const yL = 265;
+            const hPx = p.perpExtHeight * PX_PER_CM;
+            const A = { x: 400, y: yL - hPx };
+            const r = hPx + 48;
+            const dx = Math.sqrt(r * r - hPx * hPx);
+            const M = { x: 400 - dx, y: yL };
+            const N = { x: 400 + dx, y: yL };
+            const B = intersectCirclesBottom(M, r, N, r);
+            const angAM = angleToDeg(A, M);
+            const angAN = angleToDeg(A, N);
+            const angMB = angleToDeg(M, B);
+            const angNB = angleToDeg(N, B);
+
+            if (stepIdx === 0) {
+              const f = clamp(t / 0.65, 0, 1);
+              showRuler(140, yL + 4, 0);
+              addLine(lines, 140, yL, lerp(140, 660, f), yL, { width: 2.2, markerEnd: f > 0.9 ? `url(#arrow-ink)` : null });
+              addLabel(ann, 675, yL + 5, `l`, `svg-label`);
+              if (t > 0.65) {
+                showPencil(A.x, A.y);
+                if (t > 0.8) addPoint(points, A.x, A.y, `A`, { dy: -16 });
+              } else {
+                showPencil(lerp(140, 660, f), yL);
+              }
+              return;
+            }
+
+            addLine(lines, 140, yL, 660, yL, { width: 2.2, markerStart: `url(#arrow-ink)`, markerEnd: `url(#arrow-ink)` });
+            addLabel(ann, 675, yL + 5, `l`, `svg-label`);
+            addPoint(points, A.x, A.y, `A`, { dy: -16 });
+
+            if (stepIdx === 1) {
+              const aFrac = clamp(t, 0, 1);
+              addArc(arcs, A.x, A.y, r, angAM + 14, angAN - 14, aFrac);
+              showCompass(A.x, A.y, r, lerp(angAM + 14, angAN - 14, aFrac), true);
+              if (aFrac > 0.25) addPoint(points, M.x, M.y, `M`, { dx: -14, dy: -10 });
+              if (aFrac > 0.8) addPoint(points, N.x, N.y, `N`, { dx: 14, dy: -10 });
+            } else if (stepIdx === 2) {
+              addArc(arcs, A.x, A.y, r, angAM + 14, angAN - 14, 1);
+              addPoint(points, M.x, M.y, `M`, { dx: -14, dy: -10 });
+              addPoint(points, N.x, N.y, `N`, { dx: 14, dy: -10 });
+
+              const f1 = clamp(t / 0.45, 0, 1);
+              const f2 = clamp((t - 0.5) / 0.45, 0, 1);
+              addArc(arcs, M.x, M.y, r, angMB - 22, angMB + 22, f1);
+              if (f2 > 0) {
+                addArc(arcs, N.x, N.y, r, angNB + 22, angNB - 22, f2);
+                showCompass(N.x, N.y, r, lerp(angNB + 22, angNB - 22, f2), true);
+                if (f2 > 0.55) addPoint(points, B.x, B.y, `B`, { dx: 16, dy: 14 });
+              } else {
+                showCompass(M.x, M.y, r, lerp(angMB - 22, angMB + 22, f1), true);
+              }
+            } else {
+              addArc(arcs, A.x, A.y, r, angAM + 14, angAN - 14, 1);
+              addArc(arcs, M.x, M.y, r, angMB - 22, angMB + 22, 1);
+              addArc(arcs, N.x, N.y, r, angNB + 22, angNB - 22, 1);
+              addPoint(points, M.x, M.y, `M`, { dx: -14, dy: -10 });
+              addPoint(points, N.x, N.y, `N`, { dx: 14, dy: -10 });
+              addPoint(points, B.x, B.y, `B`, { dx: 16, dy: 14 });
+
+              const drawFrac = clamp(t / 0.65, 0, 1);
+              if (t < 0.7) showRuler(A.x - 4, A.y - 20, 90);
+              const curY = lerp(A.y, B.y + 18, drawFrac);
+              addLine(lines, A.x, A.y, A.x, curY, { width: 3, stroke: `var(--secondary)` });
+              if (t < 0.65) showPencil(A.x, curY);
+              if (t > 0.6) {
+                addRightAngleMark(ann, 400, yL, 16, 1, -1);
+                addLabel(ann, 434, yL - 18, `90°`, `svg-label-accent`);
+              }
+            }
+          }
+        },
+
+        // 7. Drawing Angles Using Protractor
+        {
+          id: `angle-protractor`,
+          num: `07`,
+          shortName: `Angle (Protractor)`,
+          title: `Drawing an Angle Using a Protractor`,
+          sourceRef: `Section 13.5 & Exercise 13.4`,
+          tools: [`Graduated Ruler`, `Protractor`, `Sharp Pencil`],
+          desc: `Construct an angle PQR of any given degree measure by aligning the protractor baseline along ray QR and marking the target degree.`,
+          paramConfig: {
+            type: `slider`,
+            key: `protractorAngle`,
+            label: `Angle Measure (∠PQR)`,
+            unit: `°`,
+            min: 15, max: 172, step: 1,
+            presets: [
+              { label: `40° (Ex)`, val: 40 },
+              { label: `65°`, val: 65 },
+              { label: `136°`, val: 136 },
+              { label: `172°`, val: 172 }
+            ]
+          },
+          getVerification: (p) => [
+            { label: `∠PQR`, val: `${p.protractorAngle}°`, cap: p.protractorAngle < 90 ? `Acute angle` : (p.protractorAngle === 90 ? `Right angle` : `Obtuse angle`) },
+            { label: `Supplement`, val: `${180 - p.protractorAngle}°`, cap: `Remaining to straight line` }
+          ],
+          verifyNote: `Always read from the 0° scale aligned with ray QR so ∠PQR = ${appState.params.protractorAngle} degrees.`,
+          getSteps: (p) => {
+            const ang = p.protractorAngle;
+            return [
+              {
+                title: `Draw ray QR of any convenient length`,
+                text: `Draw a horizontal ray starting at vertex Q and pointing right through R.`,
+                voice: `Step 1. Draw a horizontal ray Q R of any convenient length starting at point Q.`
+              },
+              {
+                title: `Align the protractor centre at Q`,
+                text: `Place the centre crosshair of the protractor at Q so its 0 degree baseline lies directly along ray QR.`,
+                voice: `Step 2. Place the centre point of the protractor at Q, with its baseline aligned right along ray Q R.`
+              },
+              {
+                title: `Mark point P at ${ang} degrees`,
+                text: `Starting from 0 degrees on ray QR, count along the inner scale to ${ang} degrees and mark point P.`,
+                voice: `Step 3. Follow the scale starting from zero on ray Q R up to ${ang} degrees, and mark a point P at that division.`
+              },
+              {
+                title: `Join Q and P to complete ∠PQR`,
+                text: `Remove the protractor and draw ray QP with a ruler. Angle PQR measures exactly ${ang} degrees.`,
+                voice: `Step 4. Lift the protractor and join Q to P with a ruler. Angle P Q R is the required angle of ${ang} degrees.`
+              }
+            ];
+          },
+          render: (ctx, stepIdx, t, p) => {
+            const { lines, arcs, points, ann } = ctx;
+            const Q = { x: 350, y: 345 };
+            const R = { x: 600, y: 345 };
+            const ang = p.protractorAngle;
+            const Pmark = polar(Q.x, Q.y, 158, -ang);
+
+            if (stepIdx === 0) {
+              const f = clamp(t / 0.7, 0, 1);
+              showRuler(Q.x, Q.y + 4, 0);
+              addLine(lines, Q.x, Q.y, lerp(Q.x, R.x, f), R.y, { width: 2.8, markerEnd: f > 0.9 ? `url(#arrow-ink)` : null });
+              showPencil(lerp(Q.x, R.x, f), Q.y);
+              addPoint(points, Q.x, Q.y, `Q`, { dy: 22 });
+              if (f > 0.9) addPoint(points, R.x - 25, R.y, `R`, { dy: 22 });
+              return;
+            }
+
+            addLine(lines, Q.x, Q.y, R.x, R.y, { width: 2.8, markerEnd: `url(#arrow-ink)` });
+            addPoint(points, Q.x, Q.y, `Q`, { dy: 22 });
+            addPoint(points, R.x - 25, R.y, `R`, { dy: 22 });
+
+            if (stepIdx === 1) {
+              const f = easeOutCubic(t);
+              showProtractor(lerp(180, Q.x, f), lerp(160, Q.y, f), 0, null);
+            } else if (stepIdx === 2) {
+              const curAng = lerp(0, ang, easeInOutCubic(Math.min(1, t * 1.2)));
+              showProtractor(Q.x, Q.y, 0, curAng);
+              const curP = polar(Q.x, Q.y, 158, -curAng);
+              if (t > 0.65) {
+                showPencil(Pmark.x, Pmark.y);
+                addPoint(points, Pmark.x, Pmark.y, `P`, { dx: -12, dy: -12 });
+              } else {
+                showPencil(curP.x, curP.y);
+              }
+            } else {
+              const lift = t < 0.35 ? easeOutCubic(t / 0.35) : 1;
+              if (lift < 1) {
+                showProtractor(Q.x, Q.y - lift * 150, 0, ang);
+              }
+              addPoint(points, Pmark.x, Pmark.y, `P`, { dx: -12, dy: -12 });
+              const drawFrac = clamp((t - 0.25) / 0.6, 0, 1);
+              if (drawFrac > 0) {
+                const rayEnd = polar(Q.x, Q.y, lerp(0, 215, drawFrac), -ang);
+                addLine(lines, Q.x, Q.y, rayEnd.x, rayEnd.y, { width: 2.8, markerEnd: drawFrac > 0.9 ? `url(#arrow-ink)` : null });
+                if (drawFrac < 0.98) showPencil(rayEnd.x, rayEnd.y);
+              }
+              if (t > 0.75) {
+                addSector(ann, Q.x, Q.y, 46, -ang, 0);
+                const lblPos = polar(Q.x, Q.y, 66, -ang / 2);
+                addLabel(ann, lblPos.x, lblPos.y + 4, `${ang}°`, `svg-label-accent`);
+              }
+            }
+          }
+        },
+
+        // 8. Copy of an Angle
+        {
+          id: `copy-angle`,
+          num: `08`,
+          shortName: `Copy Angle`,
+          title: `Constructing a Copy of an Angle`,
+          sourceRef: `Section 13.6 & Exercise 13.5 Q5`,
+          tools: [`Graduated Ruler`, `Compasses`, `Sharp Pencil`],
+          desc: `Replicate any given angle BAC of unknown measure onto a new line l as angle QPR using only a ruler and compasses.`,
+          paramConfig: {
+            type: `slider`,
+            key: `copyAngle`,
+            label: `Given Angle (∠BAC)`,
+            unit: `°`,
+            min: 25, max: 110, step: 1,
+            presets: [
+              { label: `50° (Ex)`, val: 50 },
+              { label: `38°`, val: 38 },
+              { label: `72°`, val: 72 },
+              { label: `105°`, val: 105 }
+            ]
+          },
+          getVerification: (p) => [
+            { label: `Given ∠BAC`, val: `${p.copyAngle}°`, cap: `Original reference angle` },
+            { label: `Copied ∠QPR`, val: `${p.copyAngle}°`, cap: `Equal chord BC = QR` }
+          ],
+          verifyNote: `Because arc radius AB = PQ and chord BC = QR, triangles ABC and PQR are congruent (SSS), so ∠QPR = ∠BAC.`,
+          getSteps: () => [
+            {
+              title: `Draw line l and choose vertex P`,
+              text: `Alongside the given angle BAC, draw a line l with a ruler and mark a vertex point P on it.`,
+              voice: `Step 1. Beside the given angle B A C, draw a line l and choose a vertex point P on it.`
+            },
+            {
+              title: `Draw an arc on given angle BAC`,
+              text: `Place the compass pointer at A and draw an arc cutting the two rays at B and C.`,
+              voice: `Step 2. Place the compass pointer at A and draw an arc of convenient radius to cut the two rays at B and C.`
+            },
+            {
+              title: `Draw the same arc from P`,
+              text: `Without changing the compass opening, place the pointer at P and draw an arc cutting line l at Q.`,
+              voice: `Step 3. Use the exact same compass setting to draw an arc with P as centre, cutting line l at point Q.`
+            },
+            {
+              title: `Measure chord width BC with compasses`,
+              text: `Set the compasses so the metal pointer rests on B and the pencil tip touches C.`,
+              voice: `Step 4. Set your compasses with the width between B and C as the radius.`
+            },
+            {
+              title: `Cut a matching arc from Q at R`,
+              text: `Keep width BC fixed. Place the pointer at Q and cut the P-arc at intersection point R.`,
+              voice: `Step 5. Place the compass pointer at Q and draw an arc to cut the existing arc at R.`
+            },
+            {
+              title: `Join P and R`,
+              text: `Draw ray PR with a ruler. Angle QPR has the exact same measure as angle BAC.`,
+              voice: `Step 6. Join P to R with a ruler. Angle Q P R now has the exact same measure as angle B A C.`
+            }
+          ],
+          render: (ctx, stepIdx, t, p) => {
+            const { lines, arcs, points, ann } = ctx;
+            const ang = p.copyAngle;
+            const A = { x: 95, y: 340 };
+            const P = { x: 430, y: 340 };
+            const arcR = 115;
+            const B = polar(A.x, A.y, arcR, 0);
+            const C = polar(A.x, A.y, arcR, -ang);
+            const Q = polar(P.x, P.y, arcR, 0);
+            const R = polar(P.x, P.y, arcR, -ang);
+            const chordBC = dist(B, C);
+            const angQR = angleToDeg(Q, R);
+
+            const endAC = polar(A.x, A.y, 195, -ang);
+            addLine(lines, A.x, A.y, A.x + 210, A.y, { width: 2.5, markerEnd: `url(#arrow-ink)` });
+            addLine(lines, A.x, A.y, endAC.x, endAC.y, { width: 2.5, markerEnd: `url(#arrow-ink)` });
+            addPoint(points, A.x, A.y, `A`, { dy: 22 });
+            addLabel(ann, A.x + 28, A.y - 160, `Given ∠BAC`, `svg-label-accent`, `start`);
+
+            if (stepIdx === 0) {
+              const f = clamp(t / 0.7, 0, 1);
+              showRuler(380, P.y + 4, 0);
+              addLine(lines, 380, P.y, lerp(380, 720, f), P.y, { width: 2.5, markerStart: `url(#arrow-ink)`, markerEnd: f > 0.9 ? `url(#arrow-ink)` : null });
+              addLabel(ann, 734, P.y + 5, `l`, `svg-label`);
+              if (t > 0.75) {
+                showPencil(P.x, P.y);
+                addPoint(points, P.x, P.y, `P`, { dy: 22 });
+              } else {
+                showPencil(lerp(380, 720, f), P.y);
+              }
+              return;
+            }
+
+            addLine(lines, 380, P.y, 720, P.y, { width: 2.5, markerStart: `url(#arrow-ink)`, markerEnd: `url(#arrow-ink)` });
+            addLabel(ann, 734, P.y + 5, `l`, `svg-label`);
+            addPoint(points, P.x, P.y, `P`, { dy: 22 });
+
+            if (stepIdx === 1) {
+              const f = clamp(t, 0, 1);
+              addArc(arcs, A.x, A.y, arcR, 12, -ang - 15, f);
+              showCompass(A.x, A.y, arcR, lerp(12, -ang - 15, f), true);
+              if (f > 0.15) addPoint(points, B.x, B.y, `B`, { dx: 12, dy: 20 });
+              if (f > 0.85) addPoint(points, C.x, C.y, `C`, { dx: -10, dy: -14 });
+            } else if (stepIdx === 2) {
+              addArc(arcs, A.x, A.y, arcR, 12, -ang - 15, 1);
+              addPoint(points, B.x, B.y, `B`, { dx: 12, dy: 20 });
+              addPoint(points, C.x, C.y, `C`, { dx: -10, dy: -14 });
+
+              const f = clamp(t, 0, 1);
+              addArc(arcs, P.x, P.y, arcR, 12, -ang - 25, f);
+              showCompass(P.x, P.y, arcR, lerp(12, -ang - 25, f), true);
+              if (f > 0.15) addPoint(points, Q.x, Q.y, `Q`, { dx: 12, dy: 20 });
+            } else if (stepIdx === 3) {
+              addArc(arcs, A.x, A.y, arcR, 12, -ang - 15, 1);
+              addArc(arcs, P.x, P.y, arcR, 12, -ang - 25, 1);
+              addPoint(points, B.x, B.y, `B`, { dx: 12, dy: 20 });
+              addPoint(points, C.x, C.y, `C`, { dx: -10, dy: -14 });
+              addPoint(points, Q.x, Q.y, `Q`, { dx: 12, dy: 20 });
+
+              const curR = lerp(arcR * 0.5, chordBC, easeInOutCubic(t));
+              showCompass(B.x, B.y, curR, angleToDeg(B, C), true);
+              addLine(ann, B.x, B.y, C.x, C.y, { stroke: `var(--secondary)`, width: 1.5, dash: `4 3` });
+            } else if (stepIdx === 4) {
+              addArc(arcs, A.x, A.y, arcR, 12, -ang - 15, 1);
+              addArc(arcs, P.x, P.y, arcR, 12, -ang - 25, 1);
+              addPoint(points, B.x, B.y, `B`, { dx: 12, dy: 20 });
+              addPoint(points, C.x, C.y, `C`, { dx: -10, dy: -14 });
+              addPoint(points, Q.x, Q.y, `Q`, { dx: 12, dy: 20 });
+
+              const f = clamp(t, 0, 1);
+              addArc(arcs, Q.x, Q.y, chordBC, angQR + 22, angQR - 22, f, { stroke: `var(--secondary)` });
+              showCompass(Q.x, Q.y, chordBC, lerp(angQR + 22, angQR - 22, f), true);
+              if (f > 0.55) addPoint(points, R.x, R.y, `R`, { dx: 14, dy: -10 });
+            } else {
+              addArc(arcs, A.x, A.y, arcR, 12, -ang - 15, 1);
+              addArc(arcs, P.x, P.y, arcR, 12, -ang - 25, 1);
+              addArc(arcs, Q.x, Q.y, chordBC, angQR + 22, angQR - 22, 1, { stroke: `var(--secondary)` });
+              addPoint(points, B.x, B.y, `B`, { dx: 12, dy: 20 });
+              addPoint(points, C.x, C.y, `C`, { dx: -10, dy: -14 });
+              addPoint(points, Q.x, Q.y, `Q`, { dx: 12, dy: 20 });
+              addPoint(points, R.x, R.y, `R`, { dx: 14, dy: -10 });
+
+              const f = clamp(t / 0.7, 0, 1);
+              const rayEnd = polar(P.x, P.y, lerp(0, 195, f), -ang);
+              addLine(lines, P.x, P.y, rayEnd.x, rayEnd.y, { width: 2.8, markerEnd: f > 0.9 ? `url(#arrow-ink)` : null });
+              if (t < 0.7) showPencil(rayEnd.x, rayEnd.y);
+              if (t > 0.75) {
+                addSector(ann, A.x, A.y, 40, -ang, 0);
+                addSector(ann, P.x, P.y, 40, -ang, 0);
+                addLabel(ann, P.x + 28, P.y - 160, `Copied ∠QPR = ∠BAC`, `svg-label-accent`, `start`);
+              }
+            }
+          }
+        },
+
+        // 9. Angle Bisector
+        {
+          id: `angle-bisector`,
+          num: `09`,
+          shortName: `Angle Bisector`,
+          title: `Bisecting a Given Angle`,
+          sourceRef: `Section 13.7 & Exercise 13.4 Q2`,
+          tools: [`Graduated Ruler`, `Compasses`, `Sharp Pencil`],
+          desc: `Divide a given angle MON into two equal angles MOZ and ZON by constructing its line of symmetry ray OZ.`,
+          paramConfig: {
+            type: `slider`,
+            key: `bisectorAngle`,
+            label: `Given Angle (∠MON)`,
+            unit: `°`,
+            min: 30, max: 144, step: 2,
+            presets: [
+              { label: `76°`, val: 76 },
+              { label: `60°`, val: 60 },
+              { label: `90°`, val: 90 },
+              { label: `120°`, val: 120 }
+            ]
+          },
+          getVerification: (p) => {
+            const half = (p.bisectorAngle / 2).toFixed(1);
+            return [
+              { label: `∠MOZ`, val: `${half}°`, cap: `Upper half angle` },
+              { label: `∠ZON`, val: `${half}°`, cap: `Lower half angle` }
+            ];
+          },
+          verifyNote: `Ray OZ is the symmetry axis of ∠MON, so ∠MOZ = ∠ZON = ${(appState.params.bisectorAngle / 2).toFixed(1)} degrees.`,
+          getSteps: (p) => {
+            const half = (p.bisectorAngle / 2).toFixed(1);
+            return [
+              {
+                title: `Start with given angle MON`,
+                text: `Begin with angle MON having vertex O and rays OM and ON.`,
+                voice: `Step 1. We begin with a given angle M O N of ${p.bisectorAngle} degrees.`
+              },
+              {
+                title: `Draw arc from O cutting arms at P and Q`,
+                text: `Place the compass pointer at O and draw an arc of convenient radius cutting ray OM at P and ray ON at Q.`,
+                voice: `Step 2. With O as centre and any convenient radius, draw an arc cutting the two rays at points P and Q.`
+              },
+              {
+                title: `Draw an interior arc from P`,
+                text: `Place the pointer at P and, with radius greater than half of PQ, draw an arc inside angle MON.`,
+                voice: `Step 3. With P as centre and a radius slightly more than half of P Q, draw an arc in the interior of angle M O N.`
+              },
+              {
+                title: `Cut the interior arc from Q at Z`,
+                text: `With the same radius and Q as centre, draw another arc inside angle MON to intersect the previous arc at Z.`,
+                voice: `Step 4. With Q as centre and without changing the radius, draw another arc inside the angle to intersect the previous arc at point Z.`
+              },
+              {
+                title: `Draw bisector ray OZ`,
+                text: `Join O and Z with a ruler. Ray OZ is the angle bisector, splitting the angle into two ${half} degree halves.`,
+                voice: `Step 5. Draw ray O Z using a ruler. Ray O Z is the desired angle bisector, making both halves equal to ${half} degrees.`
+              }
+            ];
+          },
+          render: (ctx, stepIdx, t, p) => {
+            const { lines, arcs, points, ann } = ctx;
+            const ang = p.bisectorAngle;
+            const O = { x: 250, y: 350 };
+            const r1 = 125;
+            const P = polar(O.x, O.y, r1, -ang);
+            const Q = polar(O.x, O.y, r1, 0);
+            const r2 = Math.max(95, dist(P, Q) * 0.78);
+            const zCand1 = intersectCircles(P, r2, Q, r2, true);
+            const zCand2 = intersectCircles(P, r2, Q, r2, false);
+            const Z = dist(O, zCand1) > dist(O, zCand2) ? zCand1 : zCand2;
+            const angPZ = angleToDeg(P, Z);
+            const angQZ = angleToDeg(Q, Z);
+
+            const endM = polar(O.x, O.y, 290, -ang);
+            const endN = polar(O.x, O.y, 290, 0);
+            addLine(lines, O.x, O.y, endM.x, endM.y, { width: 2.5, markerEnd: `url(#arrow-ink)` });
+            addLine(lines, O.x, O.y, endN.x, endN.y, { width: 2.5, markerEnd: `url(#arrow-ink)` });
+            addPoint(points, O.x, O.y, `O`, { dy: 22 });
+            addLabel(ann, endM.x - 10, endM.y - 12, `M`, `svg-label`);
+            addLabel(ann, endN.x - 10, endN.y + 22, `N`, `svg-label`);
+
+            if (stepIdx === 0) return;
+
+            if (stepIdx === 1) {
+              const f = clamp(t, 0, 1);
+              addArc(arcs, O.x, O.y, r1, 12, -ang - 12, f);
+              showCompass(O.x, O.y, r1, lerp(12, -ang - 12, f), true);
+              if (f > 0.15) addPoint(points, Q.x, Q.y, `Q`, { dx: 12, dy: 20 });
+              if (f > 0.85) addPoint(points, P.x, P.y, `P`, { dx: -14, dy: -12 });
+              return;
+            }
+
+            addArc(arcs, O.x, O.y, r1, 12, -ang - 12, 1);
+            addPoint(points, Q.x, Q.y, `Q`, { dx: 12, dy: 20 });
+            addPoint(points, P.x, P.y, `P`, { dx: -14, dy: -12 });
+
+            if (stepIdx === 2) {
+              const f = clamp(t, 0, 1);
+              addArc(arcs, P.x, P.y, r2, angPZ - 22, angPZ + 22, f);
+              showCompass(P.x, P.y, r2, lerp(angPZ - 22, angPZ + 22, f), true);
+            } else if (stepIdx === 3) {
+              addArc(arcs, P.x, P.y, r2, angPZ - 22, angPZ + 22, 1);
+              const f = clamp(t, 0, 1);
+              addArc(arcs, Q.x, Q.y, r2, angQZ + 22, angQZ - 22, f, { stroke: `var(--secondary)` });
+              showCompass(Q.x, Q.y, r2, lerp(angQZ + 22, angQZ - 22, f), true);
+              if (f > 0.55) addPoint(points, Z.x, Z.y, `Z`, { dx: 16, dy: -8 });
+            } else {
+              addArc(arcs, P.x, P.y, r2, angPZ - 22, angPZ + 22, 1);
+              addArc(arcs, Q.x, Q.y, r2, angQZ + 22, angQZ - 22, 1, { stroke: `var(--secondary)` });
+              addPoint(points, Z.x, Z.y, `Z`, { dx: 16, dy: -8 });
+              const f = clamp(t / 0.7, 0, 1);
+              const endZ = polar(O.x, O.y, lerp(0, 300, f), -ang / 2);
+              addLine(lines, O.x, O.y, endZ.x, endZ.y, { width: 3, stroke: `var(--tertiary)`, markerEnd: f > 0.9 ? `url(#arrow-blue)` : null });
+              if (t < 0.7) showPencil(endZ.x, endZ.y);
+              if (t > 0.72) {
+                addSector(ann, O.x, O.y, 44, -ang / 2, 0, `var(--angle-fill)`);
+                addSector(ann, O.x, O.y, 52, -ang, -ang / 2, `var(--angle-fill-alt)`);
+                const half = (ang / 2).toFixed(1);
+                const l1 = polar(O.x, O.y, 84, -ang * 0.25);
+                const l2 = polar(O.x, O.y, 84, -ang * 0.75);
+                addLabel(ann, l1.x, l1.y + 4, `${half}°`, `svg-label-accent`);
+                addLabel(ann, l2.x, l2.y + 4, `${half}°`, `svg-label-accent`);
+              }
+            }
+          }
+        },
+
+        // 10. Angles of Special Measures (Compass Only)
+        {
+          id: `special-angles`,
+          num: `10`,
+          shortName: `Special Angles`,
+          title: `Special Angles Without a Protractor`,
+          sourceRef: `Section 13.8 & Exercise 13.5`,
+          tools: [`Graduated Ruler`, `Compasses Only`, `No Protractor`],
+          desc: `Construct exact special angles (60°, 120°, 30°, 90°, 45°, 75°, 105°, 15°) using only a straightedge and compasses by combining equilateral arcs and bisectors.`,
+          paramConfig: {
+            type: `special-angles`,
+            key: `specialAngle`,
+            label: `Choose Special Angle`
+          },
+          getVerification: (p) => {
+            const formulas = {
+              60: `Equilateral 60°`,
+              120: `60° + 60°`,
+              30: `½ of 60°`,
+              90: `60° + ½(60°)`,
+              45: `½ of 90°`,
+              75: `60° + ½(30°)`,
+              105: `90° + ½(30°)`,
+              15: `½ of 30°`
+            };
+            return [
+              { label: `Target Angle`, val: `${p.specialAngle}°`, cap: `Constructed compass-only` },
+              { label: `Method`, val: formulas[p.specialAngle] || `Compass`, cap: `Exact Euclidean ratio` }
+            ];
+          },
+          verifyNote: `Every special angle here is built strictly from 60 degree compass arcs and angle bisectors — zero protractor needed.`,
+          getSteps: (p) => getSpecialAngleSteps(p.specialAngle),
+          render: (ctx, stepIdx, t, p) => renderSpecialAngle(ctx, stepIdx, t, p.specialAngle)
+        }
+      ];
+    }
+
+    // =========================================================================
+    // SPECIAL ANGLES (TAB 10) STEPS & RENDERER
+    // =========================================================================
+    function getSpecialAngleSteps(ang) {
+      const base = [
+        {
+          title: `Draw ray OA`,
+          text: `Use a ruler to draw a baseline ray starting at O and extending through A.`,
+          voice: `Step 1. Draw a horizontal ray O A using a ruler.`
+        },
+        {
+          title: `Draw main arc from O cutting ray at M`,
+          text: `With O as centre and a convenient radius, draw a long arc cutting ray OA at M.`,
+          voice: `Step 2. Place the compass pointer at O and draw a wide arc cutting ray O A at point M.`
+        },
+        {
+          title: `Cut 60° point P from M`,
+          text: `Without changing radius, place the pointer at M and cut the first arc at point P (which marks 60 degrees).`,
+          voice: `Step 3. With the same radius and M as centre, cut the first arc at point P. Point P marks sixty degrees.`
+        }
+      ];
+
+      if (ang === 60) {
+        return [
+          ...base,
+          {
+            title: `Join O and P for 60°`,
+            text: `Draw ray OP through P. Angle AOP equals 60 degrees because triangle OMP is equilateral.`,
+            voice: `Step 4. Join O to P with a ruler. Because O M, M P, and O P are equal radii, angle A O P is sixty degrees.`
+          }
+        ];
+      }
+
+      if (ang === 120) {
+        return [
+          ...base,
+          {
+            title: `Cut 120° point Q from P`,
+            text: `With the same radius and P as centre, cut the main arc again at Q (twice 60 degrees = 120 degrees).`,
+            voice: `Step 4. Keep the same radius, place the pointer at P, and cut the first arc again at point Q.`
+          },
+          {
+            title: `Join O and Q for 120°`,
+            text: `Draw ray OQ. Angle AOQ measures exactly 120 degrees.`,
+            voice: `Step 5. Join O and Q and extend the ray. Angle A O Q is one hundred twenty degrees.`
+          }
+        ];
+      }
+
+      if (ang === 30) {
+        return [
+          ...base,
+          {
+            title: `Bisect arc MP from M and P`,
+            text: `Draw intersecting arcs from M and P to meet at B, bisecting the 60 degree angle.`,
+            voice: `Step 4. Now bisect the sixty degree angle by drawing equal intersecting arcs from M and P to meet at point B.`
+          },
+          {
+            title: `Join O and B for 30°`,
+            text: `Draw ray OB. Angle AOB is half of 60 degrees, which is 30 degrees.`,
+            voice: `Step 5. Join O and B with a ruler. Angle A O B is half of sixty, which equals thirty degrees.`
+          }
+        ];
+      }
+
+      if (ang === 90) {
+        return [
+          ...base,
+          {
+            title: `Cut 120° point Q from P`,
+            text: `Keep the same radius and cut the main arc from P at Q. Angle POQ is 60 degrees.`,
+            voice: `Step 4. With P as centre and the same radius, cut the main arc at Q, giving sixty degrees between P and Q.`
+          },
+          {
+            title: `Bisect arc PQ from P and Q at B`,
+            text: `With P and Q as centres and equal radius, draw arcs above PQ intersecting at B.`,
+            voice: `Step 5. Bisect the sixty degree span between P and Q by drawing intersecting arcs from P and Q at point B.`
+          },
+          {
+            title: `Join O and B for 90°`,
+            text: `Draw ray OB. Since 60° + 30° = 90°, angle AOB is a right angle of 90 degrees.`,
+            voice: `Step 6. Join O and B. Sixty plus thirty equals ninety, so angle A O B is ninety degrees.`
+          }
+        ];
+      }
+
+      if (ang === 45) {
+        return [
+          ...base,
+          {
+            title: `Construct 90° ray OB`,
+            text: `Cut 120° at Q from P, then bisect PQ from P and Q to draw the 90 degree perpendicular ray OB.`,
+            voice: `Step 4. Mark Q at one hundred twenty degrees and bisect P Q to draw the ninety degree perpendicular ray O B, cutting the arc at R.`
+          },
+          {
+            title: `Bisect 90° arc MR from M and R`,
+            text: `From M (0°) and R (90°), draw equal intersecting arcs meeting at C.`,
+            voice: `Step 5. Now bisect ninety degrees by drawing intersecting arcs from M and R to meet at point C.`
+          },
+          {
+            title: `Join O and C for 45°`,
+            text: `Draw ray OC. Angle AOC is half of 90 degrees, giving 45 degrees.`,
+            voice: `Step 6. Join O and C with a ruler. Half of ninety is forty-five degrees.`
+          }
+        ];
+      }
+
+      if (ang === 75) {
+        return [
+          ...base,
+          {
+            title: `Construct 90° ray OB (cutting arc at R)`,
+            text: `Cut 120° at Q, bisect PQ to draw 90° ray OB, and mark R where it crosses the main arc.`,
+            voice: `Step 4. Mark Q at one hundred twenty degrees and draw the ninety degree ray O B, crossing the main arc at R.`
+          },
+          {
+            title: `Bisect 30° span PR (60° to 90°) at C`,
+            text: `With P (60°) and R (90°) as centres, draw intersecting arcs meeting at C.`,
+            voice: `Step 5. Draw intersecting arcs from P at sixty degrees and R at ninety degrees to bisect the thirty degree gap at point C.`
+          },
+          {
+            title: `Join O and C for 75°`,
+            text: `Draw ray OC. Since 60° + 15° = 75°, angle AOC measures 75 degrees.`,
+            voice: `Step 6. Join O and C. Sixty plus fifteen gives seventy-five degrees.`
+          }
+        ];
+      }
+
+      if (ang === 105) {
+        return [
+          ...base,
+          {
+            title: `Construct 90° ray OB (cutting arc at R)`,
+            text: `Cut 120° at Q, bisect PQ to draw 90° ray OB, and mark R on the main arc.`,
+            voice: `Step 4. Mark Q at one hundred twenty degrees and construct the ninety degree ray O B crossing the main arc at R.`
+          },
+          {
+            title: `Bisect 30° span RQ (90° to 120°) at C`,
+            text: `With R (90°) and Q (120°) as centres, draw intersecting arcs meeting at C.`,
+            voice: `Step 5. Draw intersecting arcs from R at ninety degrees and Q at one hundred twenty degrees to bisect their gap at point C.`
+          },
+          {
+            title: `Join O and C for 105°`,
+            text: `Draw ray OC. Since 90° + 15° = 105°, angle AOC measures 105 degrees.`,
+            voice: `Step 6. Join O and C. Ninety plus fifteen equals one hundred five degrees.`
+          }
+        ];
+      }
+
+      // 15°
+      return [
+        ...base,
+        {
+          title: `Construct 30° ray OB (cutting arc at R)`,
+          text: `Bisect 60° arc MP from M and P to draw 30° ray OB, crossing the main arc at R.`,
+          voice: `Step 4. Bisect the sixty degree arc M P to draw the thirty degree ray O B, crossing the main arc at R.`
+        },
+        {
+          title: `Bisect 30° span MR from M and R at C`,
+          text: `With M (0°) and R (30°) as centres, draw intersecting arcs meeting at C.`,
+          voice: `Step 5. Now bisect thirty degrees by drawing intersecting arcs from M and R to meet at point C.`
+        },
+        {
+          title: `Join O and C for 15°`,
+          text: `Draw ray OC. Since half of 30° is 15°, angle AOC is 15 degrees.`,
+          voice: `Step 6. Join O and C with a ruler. Angle A O C is half of thirty, which is fifteen degrees.`
+        }
+      ];
+    }
+
+    function renderSpecialAngle(ctx, stepIdx, t, ang) {
+      const { lines, arcs, points, ann } = ctx;
+      const O = { x: 340, y: 360 };
+      const R = 145;
+      const M = polar(O.x, O.y, R, 0);
+      const P = polar(O.x, O.y, R, -60);
+      const Q = polar(O.x, O.y, R, -120);
+
+      if (stepIdx === 0) {
+        const f = clamp(t / 0.7, 0, 1);
+        showRuler(O.x, O.y + 4, 0);
+        addLine(lines, O.x, O.y, lerp(O.x, 630, f), O.y, { width: 2.8, markerEnd: f > 0.9 ? `url(#arrow-ink)` : null });
+        showPencil(lerp(O.x, 630, f), O.y);
+        addPoint(points, O.x, O.y, `O`, { dy: 22 });
+        if (f > 0.9) addLabel(ann, 642, O.y + 5, `A`, `svg-label`);
+        return;
+      }
+
+      addLine(lines, O.x, O.y, 630, O.y, { width: 2.8, markerEnd: `url(#arrow-ink)` });
+      addPoint(points, O.x, O.y, `O`, { dy: 22 });
+      addLabel(ann, 642, O.y + 5, `A`, `svg-label`);
+
+      const maxArcDeg = (ang >= 90 || ang === 45 || ang === 75) ? -145 : -85;
+      if (stepIdx === 1) {
+        const f = clamp(t, 0, 1);
+        addArc(arcs, O.x, O.y, R, 12, maxArcDeg, f);
+        showCompass(O.x, O.y, R, lerp(12, maxArcDeg, f), true);
+        if (f > 0.15) addPoint(points, M.x, M.y, `M`, { dx: 12, dy: 20 });
+        return;
+      }
+
+      addArc(arcs, O.x, O.y, R, 12, maxArcDeg, 1);
+      addPoint(points, M.x, M.y, `M`, { dx: 12, dy: 20 });
+
+      const angMP = angleToDeg(M, P);
+      if (stepIdx === 2) {
+        const f = clamp(t, 0, 1);
+        addArc(arcs, M.x, M.y, R, angMP + 18, angMP - 18, f);
+        showCompass(M.x, M.y, R, lerp(angMP + 18, angMP - 18, f), true);
+        if (f > 0.55) addPoint(points, P.x, P.y, `P`, { dx: 14, dy: -8 });
+        return;
+      }
+
+      addArc(arcs, M.x, M.y, R, angMP + 18, angMP - 18, 1);
+      addPoint(points, P.x, P.y, `P`, { dx: 14, dy: -8 });
+
+      if (ang === 60) {
+        const f = clamp(t / 0.7, 0, 1);
+        const rayEnd = polar(O.x, O.y, lerp(0, 230, f), -60);
+        addLine(lines, O.x, O.y, rayEnd.x, rayEnd.y, { width: 3, stroke: `var(--tertiary)`, markerEnd: f > 0.9 ? `url(#arrow-blue)` : null });
+        if (t < 0.7) showPencil(rayEnd.x, rayEnd.y);
+        if (t > 0.75) {
+          addSector(ann, O.x, O.y, 46, -60, 0);
+          const lp = polar(O.x, O.y, 68, -30);
+          addLabel(ann, lp.x, lp.y + 4, `60°`, `svg-label-accent`);
+        }
+        return;
+      }
+
+      if (ang === 120) {
+        const angPQ = angleToDeg(P, Q);
+        if (stepIdx === 3) {
+          const f = clamp(t, 0, 1);
+          addArc(arcs, P.x, P.y, R, angPQ + 18, angPQ - 18, f);
+          showCompass(P.x, P.y, R, lerp(angPQ + 18, angPQ - 18, f), true);
+          if (f > 0.55) addPoint(points, Q.x, Q.y, `Q`, { dx: -14, dy: -10 });
+          return;
+        }
+        addArc(arcs, P.x, P.y, R, angPQ + 18, angPQ - 18, 1);
+        addPoint(points, Q.x, Q.y, `Q`, { dx: -14, dy: -10 });
+        const f = clamp(t / 0.7, 0, 1);
+        const rayEnd = polar(O.x, O.y, lerp(0, 230, f), -120);
+        addLine(lines, O.x, O.y, rayEnd.x, rayEnd.y, { width: 3, stroke: `var(--tertiary)`, markerEnd: f > 0.9 ? `url(#arrow-blue)` : null });
+        if (t < 0.7) showPencil(rayEnd.x, rayEnd.y);
+        if (t > 0.75) {
+          addSector(ann, O.x, O.y, 46, -120, 0);
+          const lp = polar(O.x, O.y, 68, -60);
+          addLabel(ann, lp.x, lp.y + 4, `120°`, `svg-label-accent`);
+        }
+        return;
+      }
+
+      if (ang === 30 || ang === 15) {
+        const rBis = 115;
+        const b1 = intersectCircles(M, rBis, P, rBis, true);
+        const b2 = intersectCircles(M, rBis, P, rBis, false);
+        const B = dist(O, b1) > dist(O, b2) ? b1 : b2;
+        const angMB = angleToDeg(M, B);
+        const angPB = angleToDeg(P, B);
+        const R30 = polar(O.x, O.y, R, -30);
+
+        if (stepIdx === 3) {
+          const f1 = clamp(t / 0.45, 0, 1);
+          const f2 = clamp((t - 0.5) / 0.45, 0, 1);
+          addArc(arcs, M.x, M.y, rBis, angMB + 18, angMB - 18, f1, { stroke: `var(--secondary)` });
+          if (f2 > 0) {
+            addArc(arcs, P.x, P.y, rBis, angPB - 18, angPB + 18, f2, { stroke: `var(--secondary)` });
+            showCompass(P.x, P.y, rBis, lerp(angPB - 18, angPB + 18, f2), true);
+            if (f2 > 0.55) addPoint(points, B.x, B.y, `B`, { dx: 14, dy: -8 });
+            if (ang === 15 && f2 > 0.85) {
+              const ray30 = polar(O.x, O.y, 210, -30);
+              addLine(lines, O.x, O.y, ray30.x, ray30.y, { width: 2, dash: `6 4` });
+              addPoint(points, R30.x, R30.y, `R`, { dx: 12, dy: -8 });
+            }
+          } else {
+            showCompass(M.x, M.y, rBis, lerp(angMB + 18, angMB - 18, f1), true);
+          }
+          return;
+        }
+
+        addArc(arcs, M.x, M.y, rBis, angMB + 18, angMB - 18, 1, { stroke: `var(--secondary)` });
+        addArc(arcs, P.x, P.y, rBis, angPB - 18, angPB + 18, 1, { stroke: `var(--secondary)` });
+        addPoint(points, B.x, B.y, `B`, { dx: 14, dy: -8 });
+
+        if (ang === 30) {
+          const f = clamp(t / 0.7, 0, 1);
+          const rayEnd = polar(O.x, O.y, lerp(0, 235, f), -30);
+          addLine(lines, O.x, O.y, rayEnd.x, rayEnd.y, { width: 3, stroke: `var(--tertiary)`, markerEnd: f > 0.9 ? `url(#arrow-blue)` : null });
+          if (t < 0.7) showPencil(rayEnd.x, rayEnd.y);
+          if (t > 0.75) {
+            addSector(ann, O.x, O.y, 52, -30, 0);
+            const lp = polar(O.x, O.y, 76, -15);
+            addLabel(ann, lp.x, lp.y + 4, `30°`, `svg-label-accent`);
+          }
+          return;
+        }
+
+        const ray30 = polar(O.x, O.y, 210, -30);
+        addLine(lines, O.x, O.y, ray30.x, ray30.y, { width: 2, dash: `6 4` });
+        addPoint(points, R30.x, R30.y, `R`, { dx: 12, dy: -8 });
+
+        const r15 = 95;
+        const c1 = intersectCircles(M, r15, R30, r15, true);
+        const c2 = intersectCircles(M, r15, R30, r15, false);
+        const C = dist(O, c1) > dist(O, c2) ? c1 : c2;
+        const angMC = angleToDeg(M, C);
+        const angRC = angleToDeg(R30, C);
+
+        if (stepIdx === 4) {
+          const f1 = clamp(t / 0.45, 0, 1);
+          const f2 = clamp((t - 0.5) / 0.45, 0, 1);
+          addArc(arcs, M.x, M.y, r15, angMC + 18, angMC - 18, f1);
+          if (f2 > 0) {
+            addArc(arcs, R30.x, R30.y, r15, angRC - 18, angRC + 18, f2);
+            showCompass(R30.x, R30.y, r15, lerp(angRC - 18, angRC + 18, f2), true);
+            if (f2 > 0.55) addPoint(points, C.x, C.y, `C`, { dx: 14, dy: -4 });
+          } else {
+            showCompass(M.x, M.y, r15, lerp(angMC + 18, angMC - 18, f1), true);
+          }
+          return;
+        }
+
+        addArc(arcs, M.x, M.y, r15, angMC + 18, angMC - 18, 1);
+        addArc(arcs, R30.x, R30.y, r15, angRC - 18, angRC + 18, 1);
+        addPoint(points, C.x, C.y, `C`, { dx: 14, dy: -4 });
+        const f = clamp(t / 0.7, 0, 1);
+        const rayEnd = polar(O.x, O.y, lerp(0, 250, f), -15);
+        addLine(lines, O.x, O.y, rayEnd.x, rayEnd.y, { width: 3, stroke: `var(--tertiary)`, markerEnd: f > 0.9 ? `url(#arrow-blue)` : null });
+        if (t < 0.7) showPencil(rayEnd.x, rayEnd.y);
+        if (t > 0.75) {
+          addSector(ann, O.x, O.y, 64, -15, 0);
+          const lp = polar(O.x, O.y, 90, -7.5);
+          addLabel(ann, lp.x, lp.y + 4, `15°`, `svg-label-accent`);
+        }
+        return;
+      }
+
+      const angPQ = angleToDeg(P, Q);
+      const r90 = 115;
+      const B90 = intersectCirclesTop(P, r90, Q, r90);
+      const angPB = angleToDeg(P, B90);
+      const angQB = angleToDeg(Q, B90);
+      const R90 = polar(O.x, O.y, R, -90);
+
+      if (ang === 90) {
+        if (stepIdx === 3) {
+          const f = clamp(t, 0, 1);
+          addArc(arcs, P.x, P.y, R, angPQ + 18, angPQ - 18, f);
+          showCompass(P.x, P.y, R, lerp(angPQ + 18, angPQ - 18, f), true);
+          if (f > 0.55) addPoint(points, Q.x, Q.y, `Q`, { dx: -14, dy: -10 });
+          return;
+        }
+        addArc(arcs, P.x, P.y, R, angPQ + 18, angPQ - 18, 1);
+        addPoint(points, Q.x, Q.y, `Q`, { dx: -14, dy: -10 });
+
+        if (stepIdx === 4) {
+          const f1 = clamp(t / 0.45, 0, 1);
+          const f2 = clamp((t - 0.5) / 0.45, 0, 1);
+          addArc(arcs, P.x, P.y, r90, angPB - 18, angPB + 18, f1, { stroke: `var(--secondary)` });
+          if (f2 > 0) {
+            addArc(arcs, Q.x, Q.y, r90, angQB + 18, angQB - 18, f2, { stroke: `var(--secondary)` });
+            showCompass(Q.x, Q.y, r90, lerp(angQB + 18, angQB - 18, f2), true);
+            if (f2 > 0.55) addPoint(points, B90.x, B90.y, `B`, { dx: 14, dy: -8 });
+          } else {
+            showCompass(P.x, P.y, r90, lerp(angPB - 18, angPB + 18, f1), true);
+          }
+          return;
+        }
+
+        addArc(arcs, P.x, P.y, r90, angPB - 18, angPB + 18, 1, { stroke: `var(--secondary)` });
+        addArc(arcs, Q.x, Q.y, r90, angQB + 18, angQB - 18, 1, { stroke: `var(--secondary)` });
+        addPoint(points, B90.x, B90.y, `B`, { dx: 14, dy: -8 });
+        const f = clamp(t / 0.7, 0, 1);
+        const rayEnd = polar(O.x, O.y, lerp(0, 235, f), -90);
+        addLine(lines, O.x, O.y, rayEnd.x, rayEnd.y, { width: 3, stroke: `var(--tertiary)`, markerEnd: f > 0.9 ? `url(#arrow-blue)` : null });
+        if (t < 0.7) showPencil(rayEnd.x, rayEnd.y);
+        if (t > 0.75) {
+          addRightAngleMark(ann, O.x, O.y, 20, 1, -1);
+          addLabel(ann, O.x + 36, O.y - 24, `90°`, `svg-label-accent`);
+        }
+        return;
+      }
+
+      addArc(arcs, P.x, P.y, R, angPQ + 18, angPQ - 18, 1);
+      addPoint(points, Q.x, Q.y, `Q`, { dx: -14, dy: -10 });
+
+      if (stepIdx === 3) {
+        addArc(arcs, P.x, P.y, r90, angPB - 18, angPB + 18, clamp(t / 0.35, 0, 1));
+        addArc(arcs, Q.x, Q.y, r90, angQB + 18, angQB - 18, clamp((t - 0.25) / 0.35, 0, 1));
+        if (t > 0.5) addPoint(points, B90.x, B90.y, `B`, { dx: 14, dy: -8 });
+        const rf = clamp((t - 0.55) / 0.45, 0, 1);
+        if (rf > 0) {
+          const ray90 = polar(O.x, O.y, lerp(0, 225, rf), -90);
+          addLine(lines, O.x, O.y, ray90.x, ray90.y, { width: 2, dash: `6 4` });
+          showPencil(ray90.x, ray90.y);
+          if (rf > 0.7) addPoint(points, R90.x, R90.y, `R`, { dx: -14, dy: -8 });
+        }
+        return;
+      }
+
+      addArc(arcs, P.x, P.y, r90, angPB - 18, angPB + 18, 1);
+      addArc(arcs, Q.x, Q.y, r90, angQB + 18, angQB - 18, 1);
+      addPoint(points, B90.x, B90.y, `B`, { dx: 14, dy: -8 });
+      const ray90 = polar(O.x, O.y, 225, -90);
+      addLine(lines, O.x, O.y, ray90.x, ray90.y, { width: 2, dash: `6 4` });
+      addPoint(points, R90.x, R90.y, `R`, { dx: -14, dy: -8 });
+
+      let S1 = M, S2 = R90, rFinal = 135;
+      if (ang === 75) { S1 = P; S2 = R90; rFinal = 96; }
+      if (ang === 105) { S1 = R90; S2 = Q; rFinal = 96; }
+
+      const c1 = intersectCircles(S1, rFinal, S2, rFinal, true);
+      const c2 = intersectCircles(S1, rFinal, S2, rFinal, false);
+      const C = dist(O, c1) > dist(O, c2) ? c1 : c2;
+      const a1 = angleToDeg(S1, C);
+      const a2 = angleToDeg(S2, C);
+
+      if (stepIdx === 4) {
+        const f1 = clamp(t / 0.45, 0, 1);
+        const f2 = clamp((t - 0.5) / 0.45, 0, 1);
+        addArc(arcs, S1.x, S1.y, rFinal, a1 + 18, a1 - 18, f1, { stroke: `var(--secondary)` });
+        if (f2 > 0) {
+          addArc(arcs, S2.x, S2.y, rFinal, a2 - 18, a2 + 18, f2, { stroke: `var(--secondary)` });
+          showCompass(S2.x, S2.y, rFinal, lerp(a2 - 18, a2 + 18, f2), true);
+          if (f2 > 0.55) addPoint(points, C.x, C.y, `C`, { dx: 14, dy: -8 });
+        } else {
+          showCompass(S1.x, S1.y, rFinal, lerp(a1 + 18, a1 - 18, f1), true);
+        }
+        return;
+      }
+
+      addArc(arcs, S1.x, S1.y, rFinal, a1 + 18, a1 - 18, 1, { stroke: `var(--secondary)` });
+      addArc(arcs, S2.x, S2.y, rFinal, a2 - 18, a2 + 18, 1, { stroke: `var(--secondary)` });
+      addPoint(points, C.x, C.y, `C`, { dx: 14, dy: -8 });
+
+      const f = clamp(t / 0.7, 0, 1);
+      const rayEnd = polar(O.x, O.y, lerp(0, 240, f), -ang);
+      addLine(lines, O.x, O.y, rayEnd.x, rayEnd.y, { width: 3, stroke: `var(--tertiary)`, markerEnd: f > 0.9 ? `url(#arrow-blue)` : null });
+      if (t < 0.7) showPencil(rayEnd.x, rayEnd.y);
+      if (t > 0.75) {
+        addSector(ann, O.x, O.y, 48, -ang, 0);
+        const lp = polar(O.x, O.y, 72, -ang / 2);
+        addLabel(ann, lp.x, lp.y + 4, `${ang}°`, `svg-label-accent`);
+      }
+    }
+
+    // =========================================================================
+    // RENDER PIPELINE & ANIMATION ENGINE
+    // =========================================================================
+    function getActiveConstruction() {
+      const list = getConstructions();
+      return list.find(c => c.id === appState.activeTab) || list[0];
+    }
+
+    function renderCanvasFrame() {
+      const cons = getActiveConstruction();
+      const underlay = document.getElementById(`layer-underlay`);
+      const arcs = document.getElementById(`layer-arcs`);
+      const lines = document.getElementById(`layer-lines`);
+      const points = document.getElementById(`layer-points`);
+      const ann = document.getElementById(`layer-annotations`);
+      if (!underlay || !arcs || !lines || !points || !ann) return;
+
+      underlay.innerHTML = ``;
+      arcs.innerHTML = ``;
+      lines.innerHTML = ``;
+      points.innerHTML = ``;
+      ann.innerHTML = ``;
+      hideAllInstruments();
+
+      const steps = cons.getSteps(appState.params);
+      const safeIdx = clamp(appState.currentStepIndex, 0, steps.length - 1);
+      appState.currentStepIndex = safeIdx;
+
+      cons.render({ underlay, arcs, lines, points, ann }, safeIdx, appState.stepProgress, appState.params);
+
+      const badge = document.getElementById(`canvas-step-badge`);
+      if (badge) badge.textContent = `Step ${safeIdx + 1} of ${steps.length}`;
+      const readout = document.getElementById(`canvas-live-readout`);
+      if (readout) {
+        const ver = cons.getVerification(appState.params);
+        if (ver.length > 0) readout.textContent = `${ver[0].label}: ${ver[0].val}`;
+      }
+    }
+
+    function stopAllAnimationsAndVoice() {
+      playToken++;
+      appState.isPlayingAll = false;
+      appState.isAnimatingStep = false;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (speechTimer) {
+        clearTimeout(speechTimer);
+        speechTimer = null;
+      }
+      stopSpeech();
+      updatePlaybackButtons();
+    }
+
+    function animateStep(stepIndex, onComplete) {
+      const token = playToken;
+      if (rafId) cancelAnimationFrame(rafId);
+      appState.currentStepIndex = stepIndex;
+      appState.stepProgress = 0;
+      appState.isAnimatingStep = true;
+      updateStepsHighlight();
+      updateVoiceCaption();
+
+      const prefersReduced = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+      const durationMs = prefersReduced ? 50 : 1900;
+      const startTime = performance.now();
+
+      function tick(now) {
+        if (token !== playToken) return;
+        const elapsed = now - startTime;
+        const rawT = clamp(elapsed / durationMs, 0, 1);
+        appState.stepProgress = rawT;
+        renderCanvasFrame();
+        if (rawT < 1) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          appState.isAnimatingStep = false;
+          rafId = null;
+          if (typeof onComplete === `function`) onComplete();
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function runStepWithVoice(stepIndex, autoContinue) {
+      const cons = getActiveConstruction();
+      const steps = cons.getSteps(appState.params);
+      if (stepIndex >= steps.length) {
+        appState.isPlayingAll = false;
+        markTabCompleted(cons.id);
+        updatePlaybackButtons();
+        return;
+      }
+
+      const myToken = playToken;
+      let animDone = false;
+      let voiceDone = !appState.voiceoverEnabled;
+
+      function tryAdvance() {
+        if (myToken !== playToken) return;
+        if (!animDone || !voiceDone) return;
+        if (stepIndex === steps.length - 1) {
+          markTabCompleted(cons.id);
+        }
+        if (autoContinue && appState.isPlayingAll) {
+          if (stepIndex + 1 < steps.length) {
+            speechTimer = setTimeout(() => {
+              if (myToken === playToken && appState.isPlayingAll) {
+                runStepWithVoice(stepIndex + 1, true);
+              }
+            }, 420);
+          } else {
+            appState.isPlayingAll = false;
+            updatePlaybackButtons();
+          }
+        } else {
+          updatePlaybackButtons();
+        }
+      }
+
+      animateStep(stepIndex, () => {
+        animDone = true;
+        tryAdvance();
+      });
+
+      if (appState.voiceoverEnabled) {
+        speakText(steps[stepIndex].voice, myToken, () => {
+          voiceDone = true;
+          tryAdvance();
+        });
+      }
+    }
+
+    // =========================================================================
+    // VOICEOVER (WEB SPEECH API)
+    // =========================================================================
+    function initSpeechVoices() {
+      if (!(`speechSynthesis` in window)) {
+        const status = document.getElementById(`voice-status-text`);
+        if (status) status.textContent = `Speech Not Supported — Showing Captions`;
+        return;
+      }
+      function populate() {
+        const all = window.speechSynthesis.getVoices() || [];
+        const en = all.filter(v => v.lang && v.lang.toLowerCase().startsWith(`en`));
+        availableVoices = en.length > 0 ? en : all;
+        const sel = document.getElementById(`speech-voice-select`);
+        if (!sel) return;
+        const prev = appState.speechVoiceURI || sel.value;
+        sel.innerHTML = `<option value="">System Default English</option>`;
+        availableVoices.forEach(v => {
+          const opt = document.createElement(`option`);
+          opt.value = v.voiceURI;
+          opt.textContent = `${v.name} (${v.lang})`;
+          if (v.voiceURI === prev) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      }
+      populate();
+      if (`onvoiceschanged` in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = populate;
+      }
+    }
+
+    function stopSpeech() {
+      if (`speechSynthesis` in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      setSpeakingUI(false);
+    }
+
+    function setSpeakingUI(isSpeaking) {
+      const ind = document.getElementById(`voice-indicator`);
+      const txt = document.getElementById(`voice-status-text`);
+      if (ind) {
+        ind.classList.toggle(`is-speaking`, isSpeaking);
+      }
+      if (txt) {
+        if (!appState.voiceoverEnabled) {
+          txt.textContent = `Voiceover Muted (Captions Active)`;
+        } else if (isSpeaking) {
+          txt.textContent = `Speaking Step Explanation…`;
+        } else {
+          txt.textContent = `Voiceover Ready`;
+        }
+      }
+    }
+
+    function speakText(text, token, onDone) {
+      if (!(`speechSynthesis` in window) || !appState.voiceoverEnabled) {
+        setSpeakingUI(false);
+        if (onDone) onDone();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = appState.speechRate;
+        utter.lang = `en-US`;
+        if (appState.speechVoiceURI && availableVoices.length > 0) {
+          const match = availableVoices.find(v => v.voiceURI === appState.speechVoiceURI);
+          if (match) utter.voice = match;
+        }
+        let finished = false;
+        const finishOnce = () => {
+          if (finished) return;
+          finished = true;
+          setSpeakingUI(false);
+          if (token === playToken && onDone) onDone();
+        };
+        const estMs = Math.max(2800, Math.min(12000, Math.round((text.length / 13) * 1000 / appState.speechRate) + 1200));
+        const guard = setTimeout(finishOnce, estMs);
+
+        utter.onstart = () => {
+          if (token === playToken) setSpeakingUI(true);
+        };
+        utter.onend = () => {
+          clearTimeout(guard);
+          finishOnce();
+        };
+        utter.onerror = () => {
+          clearTimeout(guard);
+          finishOnce();
+        };
+        setSpeakingUI(true);
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        setSpeakingUI(false);
+        if (onDone) onDone();
+      }
+    }
+
+    // =========================================================================
+    // UI RENDERING
+    // =========================================================================
+    function renderTabs() {
+      const strip = document.getElementById(`tab-strip`);
+      if (!strip) return;
+      const list = getConstructions();
+      strip.innerHTML = ``;
+      list.forEach(c => {
+        const isSelected = c.id === appState.activeTab;
+        const isDone = appState.completedTabs.includes(c.id);
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `tab-btn` + (isDone ? ` is-done` : ``);
+        btn.setAttribute(`role`, `tab`);
+        btn.setAttribute(`aria-selected`, isSelected ? `true` : `false`);
+        btn.setAttribute(`onclick`, `selectTab('${c.id}')`);
+        btn.innerHTML = `<span class="tab-num">${c.num}</span><span>${c.shortName}</span><span class="tab-done-dot" title="Completed"></span>`;
+        strip.appendChild(btn);
+      });
+      updateProgressBadge();
+    }
+
+    function updateProgressBadge() {
+      const badge = document.getElementById(`progress-badge`);
+      if (badge) {
+        badge.textContent = `${appState.completedTabs.length} / 10 Constructions Completed`;
+      }
+      const markBtn = document.getElementById(`mark-done-label`);
+      if (markBtn) {
+        const done = appState.completedTabs.includes(appState.activeTab);
+        markBtn.textContent = done ? `Completed` : `Mark Completed`;
+      }
+    }
+
+    function renderSidePanels() {
+      const cons = getActiveConstruction();
+      const refChip = document.getElementById(`active-ref-chip`);
+      if (refChip) refChip.textContent = cons.sourceRef;
+
+      const tagsEl = document.getElementById(`tool-tags`);
+      if (tagsEl) {
+        tagsEl.innerHTML = cons.tools.map((tool, i) =>
+          `<span class="tool-tag${i === 0 ? ` tool-tag--yellow` : ``}">${tool}</span>`
+        ).join(``);
+      }
+
+      const titleEl = document.getElementById(`construction-title`);
+      if (titleEl) titleEl.textContent = cons.title;
+
+      const descEl = document.getElementById(`construction-desc`);
+      if (descEl) descEl.textContent = cons.desc;
+
+      renderParamBox(cons);
+      renderStepsList(cons);
+      renderVerification(cons);
+      updateVoiceCaption();
+      updatePlaybackButtons();
+    }
+
+    function renderParamBox(cons) {
+      const box = document.getElementById(`param-box`);
+      if (!box) return;
+      const cfg = cons.paramConfig;
+      const val = appState.params[cfg.key];
+
+      if (cfg.type === `special-angles`) {
+        const btns = SPECIAL_ANGLES.map(a =>
+          `<button type="button" class="preset-btn${val === a ? ` is-active` : ``}" onclick="setSpecialAngle(${a})">${a}°</button>`
+        ).join(``);
+        box.innerHTML = `
+          <div class="field-group">
+            <span class="field-label">${cfg.label}</span>
+            <div class="special-angle-grid">${btns}</div>
+          </div>
+        `;
+        return;
+      }
+
+      const presetsHtml = (cfg.presets || []).map(pr =>
+        `<button type="button" class="preset-btn${Math.abs(val - pr.val) < 0.01 ? ` is-active` : ``}" onclick="applyPreset('${cfg.key}', ${pr.val})">${pr.label}</button>`
+      ).join(``);
+
+      const extraHtml = cfg.extraToggle ? `
+        <button type="button" class="toggle-check-btn${appState[cfg.extraToggle.key] ? ` is-active` : ``}" onclick="toggleExtra('${cfg.extraToggle.key}')">
+          <span>${appState[cfg.extraToggle.key] ? `Hide` : `Show`} Interior / Exterior Points</span>
+        </button>
+      ` : ``;
+
+      box.innerHTML = `
+        <div class="field-group">
+          <label class="field-label" for="param-slider">${cfg.label} (${cfg.unit})</label>
+          <div class="slider-row">
+            <input type="range" id="param-slider" min="${cfg.min}" max="${cfg.max}" step="${cfg.step}" value="${val}" oninput="syncParamFromSlider(this.value)">
+            <input type="number" id="param-number" class="num-input" min="${cfg.min}" max="${cfg.max}" step="${cfg.step}" value="${val}" aria-label="${cfg.label} value" oninput="syncParamFromNumber(this.value)">
+          </div>
+        </div>
+        <div class="preset-row">${presetsHtml}</div>
+        ${extraHtml}
+      `;
+    }
+
+    function renderStepsList(cons) {
+      const listEl = document.getElementById(`steps-list`);
+      if (!listEl) return;
+      const steps = cons.getSteps(appState.params);
+      listEl.innerHTML = ``;
+      steps.forEach((st, idx) => {
+        const li = document.createElement(`li`);
+        li.className = `step-item` + (idx === appState.currentStepIndex ? ` is-active` : (idx < appState.currentStepIndex ? ` is-done` : ``));
+        li.setAttribute(`role`, `button`);
+        li.setAttribute(`tabindex`, `0`);
+        li.setAttribute(`onclick`, `jumpToStep(${idx})`);
+        li.setAttribute(`onkeydown`, `if(event.key==='Enter'||event.key===' '){event.preventDefault();jumpToStep(${idx});}`);
+        li.innerHTML = `
+          <span class="step-badge">${idx + 1}</span>
+          <div>
+            <h4 class="step-title">${st.title}</h4>
+            <p class="step-text">${st.text}</p>
+          </div>
+        `;
+        listEl.appendChild(li);
+      });
+    }
+
+    function updateStepsHighlight() {
+      const listEl = document.getElementById(`steps-list`);
+      if (!listEl) return;
+      const items = listEl.querySelectorAll(`.step-item`);
+      items.forEach((el, idx) => {
+        el.classList.toggle(`is-active`, idx === appState.currentStepIndex);
+        el.classList.toggle(`is-done`, idx < appState.currentStepIndex);
+      });
+    }
+
+    function renderVerification(cons) {
+      const grid = document.getElementById(`verify-grid`);
+      if (grid) {
+        const tiles = cons.getVerification(appState.params);
+        grid.innerHTML = tiles.map(t => `
+          <div class="verify-tile">
+            <span class="field-label">${t.label}</span>
+            <div class="verify-val">${t.val}</div>
+            <div class="verify-cap">${t.cap}</div>
+          </div>
+        `).join(``);
+      }
+      const noteEl = document.getElementById(`verify-note`);
+      if (noteEl) noteEl.textContent = cons.verifyNote;
+      updateProgressBadge();
+    }
+
+    function updateVoiceCaption() {
+      const cons = getActiveConstruction();
+      const steps = cons.getSteps(appState.params);
+      const st = steps[clamp(appState.currentStepIndex, 0, steps.length - 1)];
+      const scriptEl = document.getElementById(`voice-script-text`);
+      if (scriptEl && st) {
+        scriptEl.textContent = st.voice;
+      }
+    }
+
+    function updatePlaybackButtons() {
+      const cons = getActiveConstruction();
+      const steps = cons.getSteps(appState.params);
+      const playLbl = document.getElementById(`play-all-label`);
+      if (playLbl) playLbl.textContent = appState.isPlayingAll ? `Pause` : `Play All`;
+
+      const prevBtn = document.getElementById(`btn-prev`);
+      if (prevBtn) prevBtn.disabled = appState.currentStepIndex <= 0;
+
+      const nextBtn = document.getElementById(`btn-next`);
+      if (nextBtn) nextBtn.disabled = appState.currentStepIndex >= steps.length - 1;
+
+      const voiceBtn = document.getElementById(`btn-voice-toggle`);
+      const voiceLbl = document.getElementById(`voice-toggle-label`);
+      if (voiceBtn) {
+        voiceBtn.classList.toggle(`btn-voice-on`, appState.voiceoverEnabled);
+        voiceBtn.setAttribute(`aria-pressed`, appState.voiceoverEnabled ? `true` : `false`);
+      }
+      if (voiceLbl) voiceLbl.textContent = appState.voiceoverEnabled ? `Voice: On` : `Voice: Off`;
+    }
+
+    // =========================================================================
+    // HOISTED INTERACTION HANDLERS
+    // =========================================================================
+    function selectTab(tabId) {
+      stopAllAnimationsAndVoice();
+      appState.activeTab = tabId;
+      appState.currentStepIndex = 0;
+      appState.stepProgress = 1;
+      renderTabs();
+      renderSidePanels();
+      renderCanvasFrame();
+      savePersistedState();
+      runStepWithVoice(0, false);
+    }
+
+    function togglePlayAll() {
+      if (appState.isPlayingAll) {
+        stopAllAnimationsAndVoice();
+        return;
+      }
+      stopAllAnimationsAndVoice();
+      appState.isPlayingAll = true;
+      updatePlaybackButtons();
+      const cons = getActiveConstruction();
+      const steps = cons.getSteps(appState.params);
+      const startFrom = (appState.currentStepIndex >= steps.length - 1 && appState.stepProgress >= 1) ? 0 : appState.currentStepIndex;
+      runStepWithVoice(startFrom, true);
+    }
+
+    function prevStep() {
+      if (appState.currentStepIndex <= 0) return;
+      stopAllAnimationsAndVoice();
+      runStepWithVoice(appState.currentStepIndex - 1, false);
+    }
+
+    function nextStep() {
+      const cons = getActiveConstruction();
+      const steps = cons.getSteps(appState.params);
+      if (appState.currentStepIndex >= steps.length - 1) return;
+      stopAllAnimationsAndVoice();
+      runStepWithVoice(appState.currentStepIndex + 1, false);
+    }
+
+    function replayCurrentStep() {
+      stopAllAnimationsAndVoice();
+      runStepWithVoice(appState.currentStepIndex, false);
+    }
+
+    function jumpToStep(idx) {
+      stopAllAnimationsAndVoice();
+      runStepWithVoice(idx, false);
+    }
+
+    function resetConstruction() {
+      stopAllAnimationsAndVoice();
+      appState.currentStepIndex = 0;
+      appState.stepProgress = 0;
+      updateStepsHighlight();
+      updateVoiceCaption();
+      renderCanvasFrame();
+    }
+
+    function toggleVoiceover() {
+      appState.voiceoverEnabled = !appState.voiceoverEnabled;
+      if (!appState.voiceoverEnabled) {
+        stopSpeech();
+      } else {
+        speakCurrentStepOnly();
+      }
+      updatePlaybackButtons();
+      setSpeakingUI(false);
+      savePersistedState();
+    }
+
+    function speakCurrentStepOnly() {
+      const cons = getActiveConstruction();
+      const steps = cons.getSteps(appState.params);
+      const st = steps[clamp(appState.currentStepIndex, 0, steps.length - 1)];
+      if (!st) return;
+      if (!appState.voiceoverEnabled) {
+        appState.voiceoverEnabled = true;
+        updatePlaybackButtons();
+      }
+      speakText(st.voice, playToken, null);
+    }
+
+    function setSpeechRate(val) {
+      const parsed = parseFloat(val);
+      if (!isNaN(parsed)) {
+        appState.speechRate = parsed;
+        savePersistedState();
+      }
+    }
+
+    function setSpeechVoice(uri) {
+      appState.speechVoiceURI = uri || ``;
+      savePersistedState();
+    }
+
+    function syncParamFromSlider(val) {
+      const cons = getActiveConstruction();
+      const cfg = cons.paramConfig;
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      appState.params[cfg.key] = clamp(num, cfg.min, cfg.max);
+      const numInput = document.getElementById(`param-number`);
+      if (numInput) numInput.value = appState.params[cfg.key];
+      onParamChanged(cons);
+    }
+
+    function syncParamFromNumber(val) {
+      const cons = getActiveConstruction();
+      const cfg = cons.paramConfig;
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      appState.params[cfg.key] = clamp(num, cfg.min, cfg.max);
+      const sliderInput = document.getElementById(`param-slider`);
+      if (sliderInput) sliderInput.value = appState.params[cfg.key];
+      onParamChanged(cons);
+    }
+
+    function applyPreset(key, val) {
+      const cons = getActiveConstruction();
+      appState.params[key] = val;
+      renderParamBox(cons);
+      onParamChanged(cons);
+    }
+
+    function setSpecialAngle(deg) {
+      stopAllAnimationsAndVoice();
+      appState.params.specialAngle = deg;
+      appState.currentStepIndex = 0;
+      appState.stepProgress = 1;
+      renderSidePanels();
+      renderCanvasFrame();
+      savePersistedState();
+      runStepWithVoice(0, false);
+    }
+
+    function toggleExtra(key) {
+      appState[key] = !appState[key];
+      const cons = getActiveConstruction();
+      renderParamBox(cons);
+      renderCanvasFrame();
+    }
+
+    function onParamChanged(cons) {
+      stopAllAnimationsAndVoice();
+      appState.stepProgress = 1;
+      renderStepsList(cons);
+      renderVerification(cons);
+      updateVoiceCaption();
+      renderCanvasFrame();
+      savePersistedState();
+    }
+
+    function markTabCompleted(tabId) {
+      if (!appState.completedTabs.includes(tabId)) {
+        appState.completedTabs.push(tabId);
+        renderTabs();
+        savePersistedState();
+      }
+    }
+
+    function toggleCurrentDone() {
+      const idx = appState.completedTabs.indexOf(appState.activeTab);
+      if (idx === -1) {
+        appState.completedTabs.push(appState.activeTab);
+      } else {
+        appState.completedTabs.splice(idx, 1);
+      }
+      renderTabs();
+      savePersistedState();
+    }
+
+    // =========================================================================
+    // STATE PERSISTENCE (GEMINI NOTEBOOK SHIM API)
+    // =========================================================================
+    async function savePersistedState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        await window.notebookAppApi.setAppState({
+          activeTab: appState.activeTab,
+          voiceoverEnabled: appState.voiceoverEnabled,
+          speechRate: appState.speechRate,
+          completedTabs: appState.completedTabs,
+          params: appState.params
+        });
+      } catch (e) {}
+    }
+
+    async function loadPersistedState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.getAppState !== `function`) return;
+      try {
+        const saved = await window.notebookAppApi.getAppState();
+        if (saved && typeof saved === `object`) {
+          if (saved.activeTab) appState.activeTab = saved.activeTab;
+          if (typeof saved.voiceoverEnabled === `boolean`) appState.voiceoverEnabled = saved.voiceoverEnabled;
+          if (typeof saved.speechRate === `number`) appState.speechRate = saved.speechRate;
+          if (Array.isArray(saved.completedTabs)) appState.completedTabs = saved.completedTabs;
+          if (saved.params && typeof saved.params === `object`) {
+            appState.params = Object.assign({}, appState.params, saved.params);
+          }
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      initInstrumentGraphics();
+      initSpeechVoices();
+      await loadPersistedState();
+
+      const rateSel = document.getElementById(`speech-rate-select`);
+      if (rateSel) rateSel.value = String(appState.speechRate);
+
+      renderTabs();
+      renderSidePanels();
+      renderCanvasFrame();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener(`beforeunload`, () => {
+      stopSpeech();
+    });
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
