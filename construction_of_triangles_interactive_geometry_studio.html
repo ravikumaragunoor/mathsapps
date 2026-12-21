@@ -1,0 +1,3242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Construction of Triangles — Interactive Geometry Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Handbook) */
+      --background: #ffffff;
+      --surface-container-low: #f3f2f1;
+      --surface-container: #e8e7e5;
+      --surface-container-high: #dbdad9;
+
+      /* Ink */
+      --on-surface: #0b0c0c;
+      --on-surface-variant: #505a5f;
+
+      /* Rules */
+      --outline: #0b0c0c;
+      --outline-variant: #b1b4b6;
+
+      /* Accents */
+      --primary: #162e51;
+      --on-primary: #ffffff;
+      --primary-container: #d2e2f1;
+      --on-primary-container: #0c2d4a;
+      --secondary: #4c2c92;
+      --tertiary: #1a569e;
+      --error: #d4351c;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #00703c;
+      --positive-bg: #eef7f2;
+      --warning: #946300;
+      --warning-bg: #fdf6e7;
+      --error-bg: #fdf2f0;
+      --focus: #ffdd00;
+
+      /* Data series */
+      --data-1: #1a569e;
+      --data-2: #c75a0a;
+      --data-3: #28a197;
+      --data-4: #4c2c92;
+      --data-context: #b1b4b6;
+
+      /* Drafting instrument tokens */
+      --canvas-grid: #ecebea;
+      --canvas-grid-major: #dcdad7;
+      --sketch-bg: #faf9f8;
+      --ruler-fill: #f9f8f6;
+      --protractor-fill: #eaf1f8;
+      --compass-metal: #3d454a;
+      --compass-brass: #9a7018;
+      --pencil-body: #d9822b;
+      --ledge-primary: #091526;
+      --ledge-secondary: #858686;
+
+      /* Fonts */
+      --font-headline: 'Public Sans', sans-serif;
+      --font-body: 'Public Sans', sans-serif;
+      --font-label: 'Public Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      /* Style effects */
+      --top-index-rule: 6px solid var(--primary);
+      --inset-rule: 5px solid var(--tertiary);
+      --inset-rule-error: 5px solid var(--error);
+      --inset-rule-positive: 5px solid var(--positive);
+      --inset-rule-warning: 5px solid var(--warning);
+      --button-ground: 0 2px 0 var(--ledge-primary);
+      --button-ground-secondary: 0 2px 0 var(--ledge-secondary);
+      --focus-yellow: #ffdd00;
+      --focus-ring: 3px solid var(--focus-yellow);
+      --focus-bar: inset 0 0 0 2px var(--on-surface);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-micro: 120ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus treatment (Handbook yellow focus) */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+
+    /* Top index rule */
+    .index-header {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--on-surface);
+      padding: var(--space-sm) 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .index-header-meta {
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Title block */
+    .hero-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .page-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.1;
+      letter-spacing: -0.015em;
+      color: var(--on-surface);
+    }
+    .page-lede {
+      margin: 0;
+      max-width: 68ch;
+      color: var(--on-surface);
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+    }
+
+    /* 5-Tab Navigation Bar */
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-xs);
+      border-bottom: 2px solid var(--outline);
+      padding-bottom: 0;
+    }
+    .tab-btn {
+      appearance: none;
+      font-family: var(--font-body);
+      text-align: left;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-bottom: none;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 48px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      background: var(--surface-container);
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+      border-top: 5px solid var(--primary);
+      box-shadow: inset 0 -2px 0 var(--primary-container);
+      margin-bottom: -2px;
+      padding-top: calc(var(--space-sm) - 4px);
+    }
+    .tab-kicker {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+    }
+    .tab-btn[aria-selected="true"] .tab-kicker {
+      color: var(--on-primary-container);
+    }
+    .tab-title {
+      font-size: var(--body-size);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    /* Main Asymmetric Two-Column Studio */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Canvas Column */
+    .canvas-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .case-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+    }
+    .case-heading {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+    .status-tag {
+      display: inline-block;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .status-tag--error {
+      background: var(--error-bg);
+      color: var(--error);
+      border: 1px solid var(--error);
+    }
+    .status-tag--warning {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid var(--warning);
+    }
+    .status-tag--positive {
+      background: var(--positive-bg);
+      color: var(--positive);
+      border: 1px solid var(--positive);
+    }
+
+    /* Drafting Canvas Frame */
+    .drafting-frame {
+      border: 2px solid var(--outline);
+      background: var(--background);
+      position: relative;
+      min-height: 360px;
+    }
+    .drafting-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 340px;
+      user-select: none;
+    }
+
+    /* Transport & Playback Bar */
+    .transport-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+      border-left: var(--inset-rule);
+    }
+    .transport-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Handbook Grounded Buttons */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--body-size);
+      line-height: 1.2;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 0;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      box-shadow: var(--button-ground);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .button:hover:not(:disabled) {
+      background: var(--ledge-primary);
+    }
+    .button:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .button--secondary {
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      box-shadow: var(--button-ground-secondary);
+    }
+    .button--secondary:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+    .button--compact {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .button--active-chip {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 2px solid var(--primary);
+      box-shadow: none;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .speed-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+      margin-right: var(--space-xs);
+    }
+
+    /* Step Progress Strip */
+    .step-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .step-pill {
+      appearance: none;
+      font-family: var(--font-body);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.2;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .step-pill:hover {
+      background: var(--surface-container);
+    }
+    .step-pill[aria-current="step"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 2px solid var(--primary);
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 800;
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .step-pill[data-done="true"]:not([aria-current="step"]) .step-badge {
+      background: var(--tertiary);
+    }
+
+    /* Instrument Legend */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      border-top: 1px solid var(--outline-variant);
+      border-bottom: 1px solid var(--outline-variant);
+      font-size: 0.875rem;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .legend-swatch {
+      width: 18px;
+      height: 4px;
+      display: inline-block;
+    }
+    .swatch-base { background: var(--on-surface); }
+    .swatch-arc1 { background: var(--data-2); }
+    .swatch-arc2 { background: var(--data-3); }
+    .swatch-ray { background: var(--data-1); }
+    .swatch-alt { background: var(--data-4); }
+
+    /* Inset Callouts */
+    .inset {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .inset--error {
+      border-left: var(--inset-rule-error);
+      background: var(--error-bg);
+    }
+    .inset--warning {
+      border-left: var(--inset-rule-warning);
+      background: var(--warning-bg);
+    }
+    .inset--positive {
+      border-left: var(--inset-rule-positive);
+      background: var(--positive-bg);
+    }
+    .inset-title {
+      margin: 0 0 var(--space-xs) 0;
+      font-weight: 800;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+    .inset--error .inset-title {
+      color: var(--error);
+    }
+    .inset-body {
+      margin: 0;
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+    }
+
+    /* Key Figures Summary Row */
+    .figures-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: var(--space-md);
+    }
+    .figure-tile {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .figure-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+    }
+    .figure-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      margin-top: 2px;
+    }
+    .figure-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Right Panel: Controls & Step Guide */
+    .panel-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .control-section {
+      border-top: 3px solid var(--primary);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .section-subhead {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--subhead-size);
+      line-height: 1.2;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .field-hint {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .select-input {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      background: var(--background);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-sm);
+      min-height: 44px;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .preset-prompt {
+      background: var(--background);
+      border-left: 3px solid var(--outline-variant);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+
+    /* Slider + Number Input Pair */
+    .param-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      padding-top: var(--space-xs);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .param-inputs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 88px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .range-input {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 24px;
+      cursor: pointer;
+    }
+    .number-input {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      background: var(--background);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 40px;
+      width: 100%;
+      text-align: right;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+      border-top: 1px solid var(--outline-variant);
+      cursor: pointer;
+    }
+    .checkbox-input {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--primary);
+      margin-top: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Step-by-step instructional list */
+    .steps-guide {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .step-card {
+      border-left: 5px solid var(--outline-variant);
+      background: var(--background);
+      border-top: 1px solid var(--outline-variant);
+      border-right: 1px solid var(--outline-variant);
+      border-bottom: 1px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .step-card:hover {
+      background: var(--surface-container-low);
+    }
+    .step-card[data-active="true"] {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      border-top-color: var(--outline);
+      border-right-color: var(--outline);
+      border-bottom-color: var(--outline);
+    }
+    .step-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .step-card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .step-card-title {
+      font-weight: 800;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .instrument-tag {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .step-card-desc {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      padding-left: 34px;
+    }
+
+    /* Reference Exercises Table Section */
+    .reference-section {
+      border-top: 3px solid var(--outline);
+      padding-top: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .reference-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table.handbook-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    table.handbook-table th {
+      text-align: left;
+      font-weight: 700;
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: 2px solid var(--on-surface);
+      color: var(--on-surface);
+    }
+    table.handbook-table td {
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: middle;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .source-footer {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .author-card {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border-left: var(--inset-rule);
+      padding: var(--space-sm) var(--space-md);
+      width: fit-content;
+      max-width: 100%;
+    }
+    .author-photo {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      flex-shrink: 0;
+      background: var(--background);
+    }
+    .author-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      line-height: 1.3;
+    }
+    .author-kicker {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+    .author-name {
+      font-family: var(--font-headline);
+      font-size: 1.0625rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .author-role {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    /* SVG Geometry & Instrument Classes */
+    .svg-grid-minor { stroke: var(--canvas-grid); stroke-width: 1; }
+    .svg-grid-major { stroke: var(--canvas-grid-major); stroke-width: 1.2; }
+    .svg-sketch-box { fill: var(--sketch-bg); stroke: var(--outline-variant); stroke-width: 1.2; }
+    .svg-sketch-title { font-family: var(--font-label); font-size: 10px; font-weight: 800; fill: var(--on-surface-variant); letter-spacing: 0.05em; }
+    .svg-sketch-line { stroke: var(--on-surface); stroke-width: 2; stroke-linecap: round; fill: none; }
+    .svg-sketch-label { font-family: var(--font-body); font-size: 11px; font-weight: 700; fill: var(--on-surface); }
+    .svg-sketch-measure { font-family: var(--font-body); font-size: 10.5px; font-weight: 700; fill: var(--tertiary); }
+
+    .geo-tri-fill { fill: var(--data-1); fill-opacity: 0.09; }
+    .geo-tri-fill-alt { fill: var(--data-4); fill-opacity: 0.09; }
+    .geo-base { stroke: var(--on-surface); stroke-width: 2.8; stroke-linecap: round; fill: none; }
+    .geo-edge { stroke: var(--data-1); stroke-width: 2.8; stroke-linecap: round; fill: none; }
+    .geo-edge-alt { stroke: var(--data-4); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 7 4; fill: none; }
+    .geo-ray { stroke: var(--data-1); stroke-width: 1.8; stroke-dasharray: 6 4; fill: none; }
+    .geo-ray-2 { stroke: var(--data-4); stroke-width: 1.8; stroke-dasharray: 6 4; fill: none; }
+    .geo-arc-1 { stroke: var(--data-2); stroke-width: 2.2; fill: none; stroke-linecap: round; }
+    .geo-arc-2 { stroke: var(--data-3); stroke-width: 2.2; fill: none; stroke-linecap: round; }
+    .geo-angle-sector { fill: var(--data-1); fill-opacity: 0.14; stroke: var(--data-1); stroke-width: 1.5; }
+    .geo-angle-sector-2 { fill: var(--data-4); fill-opacity: 0.14; stroke: var(--data-4); stroke-width: 1.5; }
+    .geo-right-mark { fill: none; stroke: var(--on-surface); stroke-width: 1.8; }
+    .geo-vertex { fill: var(--on-surface); stroke: var(--background); stroke-width: 1.8; }
+    .geo-vertex-hit { fill: var(--data-2); stroke: var(--background); stroke-width: 1.8; }
+    .geo-vertex-alt { fill: var(--data-4); stroke: var(--background); stroke-width: 1.8; }
+    .geo-label { font-family: var(--font-headline); font-size: 15px; font-weight: 800; fill: var(--on-surface); }
+    .geo-measure { font-family: var(--font-label); font-size: 12.5px; font-weight: 700; fill: var(--on-surface); paint-order: stroke; stroke: var(--background); stroke-width: 4px; stroke-linejoin: round; }
+    .geo-measure-arc1 { fill: var(--data-2); }
+    .geo-measure-arc2 { fill: var(--data-3); }
+    .geo-measure-ray { fill: var(--tertiary); }
+    .geo-measure-error { fill: var(--error); font-weight: 800; }
+
+    /* Instrument SVG styles */
+    .inst-ruler-body { fill: var(--ruler-fill); fill-opacity: 0.93; stroke: var(--on-surface); stroke-width: 1.6; }
+    .inst-ruler-tick { stroke: var(--on-surface); stroke-width: 1; }
+    .inst-ruler-num { font-family: var(--font-label); font-size: 10px; font-weight: 700; fill: var(--on-surface); text-anchor: middle; }
+    .inst-protractor-body { fill: var(--protractor-fill); fill-opacity: 0.86; stroke: var(--tertiary); stroke-width: 1.6; }
+    .inst-protractor-cutout { fill: var(--background); fill-opacity: 0.72; stroke: var(--tertiary); stroke-width: 1; }
+    .inst-protractor-tick { stroke: var(--primary); stroke-width: 1; }
+    .inst-protractor-num { font-family: var(--font-label); font-size: 8.5px; font-weight: 700; fill: var(--primary); text-anchor: middle; }
+    .inst-protractor-ray { stroke: var(--data-2); stroke-width: 2; stroke-dasharray: 4 3; }
+    .inst-protractor-dot { fill: var(--data-2); stroke: var(--background); stroke-width: 1.5; }
+    .inst-compass-leg { stroke: var(--compass-metal); stroke-width: 5; stroke-linecap: round; }
+    .inst-compass-leg-inner { stroke: var(--outline-variant); stroke-width: 1.5; stroke-linecap: round; }
+    .inst-compass-hinge { fill: var(--compass-brass); stroke: var(--on-surface); stroke-width: 1.5; }
+    .inst-compass-handle { fill: var(--primary); stroke: var(--on-surface); stroke-width: 1.2; }
+    .inst-compass-needle { stroke: var(--on-surface); stroke-width: 2; stroke-linecap: round; }
+    .inst-pencil-body { fill: var(--pencil-body); stroke: var(--on-surface); stroke-width: 1.2; }
+    .inst-pencil-tip { fill: var(--ruler-fill); stroke: var(--on-surface); stroke-width: 1.2; }
+    .inst-pencil-lead { fill: var(--on-surface); }
+    .inst-radius-badge { fill: var(--primary); }
+    .inst-radius-text { font-family: var(--font-label); font-size: 11px; font-weight: 700; fill: var(--on-primary); }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .tabs-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .tabs-nav {
+        grid-template-columns: 1fr;
+      }
+      .step-strip {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .step-pill-label {
+        display: none;
+      }
+      .step-pill {
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Top Index Rule -->
+    <header class="index-header">
+      <span>Chapter 9 · Construction of Triangles</span>
+      <span class="index-header-meta" id="header-case-badge">Case 1 of 5 · Three Sides (SSS)</span>
+    </header>
+
+    <!-- Title Block -->
+    <section class="hero-block">
+      <h1 class="page-title">Triangle Construction Studio</h1>
+      <p class="page-lede">
+        Explore all five methods of constructing a triangle using three independent measurements. Step through animated constructions with a virtual ruler, compass, and protractor, or test edge cases where triangles fail or double.
+      </p>
+    </section>
+
+    <!-- 5 Tabs: One for each type of construction -->
+    <nav class="tabs-nav" role="tablist" aria-label="Triangle Construction Types">
+      <button type="button" role="tab" class="tab-btn" id="tab-sss" aria-selected="true" onclick="selectCase('sss')">
+        <span class="tab-kicker">Case (i) · § 9.1</span>
+        <span class="tab-title">Three Sides (SSS)</span>
+      </button>
+      <button type="button" role="tab" class="tab-btn" id="tab-sas" aria-selected="false" onclick="selectCase('sas')">
+        <span class="tab-kicker">Case (ii) · § 9.2</span>
+        <span class="tab-title">Two Sides &amp; Included Angle (SAS)</span>
+      </button>
+      <button type="button" role="tab" class="tab-btn" id="tab-asa" aria-selected="false" onclick="selectCase('asa')">
+        <span class="tab-kicker">Case (iii) · § 9.3</span>
+        <span class="tab-title">Two Angles &amp; Included Side (ASA)</span>
+      </button>
+      <button type="button" role="tab" class="tab-btn" id="tab-rhs" aria-selected="false" onclick="selectCase('rhs')">
+        <span class="tab-kicker">Case (iv) · § 9.4</span>
+        <span class="tab-title">Hypotenuse &amp; Side (RHS)</span>
+      </button>
+      <button type="button" role="tab" class="tab-btn" id="tab-ssa" aria-selected="false" onclick="selectCase('ssa')">
+        <span class="tab-kicker">Case (v) · § 9.5</span>
+        <span class="tab-title">Two Sides &amp; Non-Included Angle (SSA)</span>
+      </button>
+    </nav>
+
+    <!-- Main Interactive Workspace -->
+    <section class="studio-grid" aria-label="Interactive Construction Workspace">
+      <!-- Left Column: Drafting Canvas, Playback & Diagnostics -->
+      <div class="canvas-column">
+        <div class="case-banner">
+          <h2 class="case-heading" id="case-heading">Three Sides Given (SSS)</h2>
+          <span class="status-tag status-tag--positive" id="validity-tag">Valid Triangle</span>
+        </div>
+
+        <!-- Animated SVG Drafting Sheet -->
+        <div class="drafting-frame">
+          <svg id="drafting-svg" class="drafting-svg" viewBox="0 0 720 470" role="img" aria-label="Interactive geometric construction canvas with ruler, compass, and protractor">
+            <g id="layer-grid"></g>
+            <g id="layer-constructions"></g>
+            <g id="layer-triangle"></g>
+            <g id="layer-labels"></g>
+            <g id="layer-rough-sketch"></g>
+            <g id="layer-instruments"></g>
+          </svg>
+        </div>
+
+        <!-- Transport Controls -->
+        <div class="transport-bar">
+          <div class="transport-actions">
+            <button type="button" class="button" id="btn-play" onclick="togglePlay()">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" id="icon-play">
+                <polygon points="3,2 14,8 3,14"></polygon>
+              </svg>
+              <span id="btn-play-label">Play Construction</span>
+            </button>
+            <button type="button" class="button button--secondary" id="btn-prev" onclick="prevStep()">
+              ← Prev Step
+            </button>
+            <button type="button" class="button button--secondary" id="btn-next" onclick="nextStep()">
+              Next Step →
+            </button>
+            <button type="button" class="button button--secondary" id="btn-replay" onclick="replayAll()">
+              Replay
+            </button>
+          </div>
+
+          <div class="speed-group" role="group" aria-label="Animation speed">
+            <span class="speed-label">Speed</span>
+            <button type="button" class="button button--secondary button--compact" id="speed-075" onclick="setSpeed(0.75)">0.75×</button>
+            <button type="button" class="button button--secondary button--compact button--active-chip" id="speed-100" onclick="setSpeed(1)">1×</button>
+            <button type="button" class="button button--secondary button--compact" id="speed-150" onclick="setSpeed(1.5)">1.5×</button>
+          </div>
+        </div>
+
+        <!-- Quick Step Pills -->
+        <div class="step-strip" id="step-strip" aria-label="Construction Steps"></div>
+
+        <!-- Instrument & Construction Legend -->
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-swatch swatch-base"></span> Base Segment (Ruler)</span>
+          <span class="legend-item"><span class="legend-swatch swatch-arc1"></span> First Arc (Compass)</span>
+          <span class="legend-item"><span class="legend-swatch swatch-arc2"></span> Second Arc (Compass)</span>
+          <span class="legend-item"><span class="legend-swatch swatch-ray"></span> Angle Ray / Joining Side</span>
+          <span class="legend-item" id="legend-alt-wrap" style="display:none;"><span class="legend-swatch swatch-alt"></span> Second Possible Triangle</span>
+        </div>
+
+        <!-- Live Geometric Diagnostic Inset -->
+        <div class="inset" id="diagnostic-box">
+          <p class="inset-title" id="diagnostic-title">Triangle Inequality Satisfied</p>
+          <p class="inset-body" id="diagnostic-body"></p>
+        </div>
+
+        <!-- Computed Triangle Figures -->
+        <div class="figures-row" id="figures-row"></div>
+      </div>
+
+      <!-- Right Column: Measurements, Presets & Step-by-Step Instructions -->
+      <aside class="panel-column" aria-label="Measurements and Step-by-Step Guide">
+        <div class="control-section">
+          <h3 class="section-subhead">Measurements &amp; Textbook Presets</h3>
+
+          <div class="field-group">
+            <label class="field-label" for="preset-select">Load Textbook Example or Exercise</label>
+            <select id="preset-select" class="select-input" onchange="loadPreset(this.value)"></select>
+            <div class="preset-prompt" id="preset-prompt"></div>
+          </div>
+
+          <div id="params-container"></div>
+
+          <label class="checkbox-row" id="full-circles-wrap" style="display:none;">
+            <input type="checkbox" id="chk-full-circles" class="checkbox-input" onchange="toggleFullCircles(this.checked)">
+            <span>
+              <strong class="field-label" style="display:block;">Draw full circles instead of arcs</strong>
+              <span class="field-hint">Exercise 9.1 Q6: See how full circles intersect at two opposite points, forming two congruent mirror triangles.</span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Step-by-step explanations -->
+        <div class="control-section">
+          <h3 class="section-subhead">Step-by-Step Instructions</h3>
+          <div class="steps-guide" id="steps-guide"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Chapter 9 Complete Exercise & Property Explorer -->
+    <section class="reference-section" aria-label="Chapter 9 Textbook Exercises">
+      <div class="reference-header">
+        <h2 class="case-heading">Chapter 9 Textbook Exercises &amp; Special Cases</h2>
+        <span class="field-hint">Select any exercise below to load its exact measurements and animate the construction.</span>
+      </div>
+      <div class="table-wrap">
+        <table class="handbook-table">
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Type</th>
+              <th>Triangle &amp; Measurements</th>
+              <th>Key Observation</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="exercises-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <div class="author-card">
+        <img
+          id="author-photo-img"
+          src="WhatsApp Image 2026-09-07 at 6.22.05 PM.jpeg"
+          alt="Ravi Kumar Agunoor"
+          class="author-photo"
+          onerror="this.onerror=null;this.src='https://placehold.co/128x128/162e51/ffffff?text=RK';"
+        >
+        <div class="author-meta">
+          <span class="author-kicker">Prepared by</span>
+          <span class="author-name">RAVI KUMAR AGUNOOR</span>
+          <span class="author-role">TGT MATHEMATICS · 8333966609</span>
+        </div>
+      </div>
+      <div>
+        Source material: Class 7 Mathematics, Chapter 9 — Construction of Triangles (Sections 9.0–9.5, Examples 1–5, Try This investigations, and Exercises 9.1–9.5). Every triangle requires three independent measurements matching congruence or SSA criteria.
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    /* =========================================================================
+       DATA DEFINITIONS — Grounded in Chapter 9: Construction of Triangles
+       ========================================================================= */
+    const CASE_INFO = {
+      sss: {
+        order: 1,
+        code: `Case 1 of 5 · Three Sides (SSS)`,
+        heading: `Three Sides Given (SSS)`,
+        instruments: `Ruler & Compass`,
+        params: [
+          { id: `p1`, label: `Base side (cm)`, min: 2, max: 11, step: 0.1, unit: `cm` },
+          { id: `p2`, label: `Left side (cm)`, min: 2, max: 11, step: 0.1, unit: `cm` },
+          { id: `p3`, label: `Right side (cm)`, min: 2, max: 11, step: 0.1, unit: `cm` }
+        ],
+        presets: [
+          {
+            id: `sss-ex1`,
+            name: `Example 1: ΔPQR (4 cm, 5 cm, 7 cm)`,
+            prompt: `Construct ΔPQR with sides PQ = 4 cm, QR = 5 cm, and RP = 7 cm.`,
+            labels: [`Q`, `R`, `P`],
+            values: [5.0, 4.0, 7.0]
+          },
+          {
+            id: `sss-q1`,
+            name: `Exercise 9.1 Q1: ΔABC (5.5, 6.5, 7.5 cm)`,
+            prompt: `Construct ΔABC in which AB = 5.5 cm, BC = 6.5 cm, and CA = 7.5 cm.`,
+            labels: [`B`, `C`, `A`],
+            values: [6.5, 5.5, 7.5]
+          },
+          {
+            id: `sss-q2`,
+            name: `Exercise 9.1 Q2: ΔNIB (Isosceles 5.6, 6, 6 cm)`,
+            prompt: `Construct ΔNIB in which NI = 5.6 cm, IB = 6 cm, and BN = 6 cm. (Isosceles triangle)`,
+            labels: [`N`, `I`, `B`],
+            values: [5.6, 6.0, 6.0]
+          },
+          {
+            id: `sss-q3`,
+            name: `Exercise 9.1 Q3: ΔAPE (Equilateral 6.5 cm)`,
+            prompt: `Construct an equilateral ΔAPE with each side equal to 6.5 cm.`,
+            labels: [`P`, `E`, `A`],
+            values: [6.5, 6.5, 6.5]
+          },
+          {
+            id: `sss-q4`,
+            name: `Exercise 9.1 Q4: ΔXYZ (Right 6, 8, 10 cm)`,
+            prompt: `Construct ΔXYZ in which XY = 6 cm, YZ = 8 cm, and ZX = 10 cm. Notice the angle at Y is 90°!`,
+            labels: [`Y`, `Z`, `X`],
+            values: [8.0, 6.0, 10.0]
+          },
+          {
+            id: `sss-q5`,
+            name: `Exercise 9.1 Q5: ΔABC (Degenerate 4, 7, 3 cm)`,
+            prompt: `Try constructing ΔABC where AB = 4 cm, BC = 7 cm, CA = 3 cm. Notice 4 + 3 = 7!`,
+            labels: [`B`, `C`, `A`],
+            values: [7.0, 4.0, 3.0]
+          },
+          {
+            id: `sss-q6`,
+            name: `Exercise 9.1 Q6: ΔPEN (4, 5, 3 cm — Circles vs Arcs)`,
+            prompt: `Construct ΔPEN with PE = 4 cm, EN = 5 cm, NP = 3 cm. Try toggling full circles below!`,
+            labels: [`E`, `N`, `P`],
+            values: [5.0, 4.0, 3.0]
+          },
+          {
+            id: `sss-try`,
+            name: `Try This (Sushanth & Srija): ΔXYZ (2, 8, 4 cm — Impossible)`,
+            prompt: `Sushanth tried XY = 2 cm, YZ = 8 cm, XZ = 4 cm. Srija said it is impossible because 2 + 4 < 8.`,
+            labels: [`Y`, `Z`, `X`],
+            values: [8.0, 2.0, 4.0]
+          },
+          {
+            id: `sss-table1`,
+            name: `Exercise 9.5 Table: ΔABC (6.5, 6.3, 4.8 cm)`,
+            prompt: `Construct ΔABC with BC = 6.5 cm, CA = 6.3 cm, and AB = 4.8 cm.`,
+            labels: [`B`, `C`, `A`],
+            values: [6.5, 4.8, 6.3]
+          },
+          {
+            id: `sss-table2`,
+            name: `Exercise 9.5 Table: ΔRKS (Equilateral 6.6 cm)`,
+            prompt: `Construct ΔRKS where RK = KS = SR = 6.6 cm.`,
+            labels: [`K`, `S`, `R`],
+            values: [6.6, 6.6, 6.6]
+          }
+        ]
+      },
+      sas: {
+        order: 2,
+        code: `Case 2 of 5 · Two Sides & Included Angle (SAS)`,
+        heading: `Two Sides & Included Angle (SAS)`,
+        instruments: `Ruler, Protractor & Compass`,
+        params: [
+          { id: `p1`, label: `Base side (cm)`, min: 2, max: 10, step: 0.1, unit: `cm` },
+          { id: `p2`, label: `Included angle (°)`, min: 15, max: 165, step: 1, unit: `°` },
+          { id: `p3`, label: `Second side (cm)`, min: 2, max: 10, step: 0.1, unit: `cm` }
+        ],
+        presets: [
+          {
+            id: `sas-ex2`,
+            name: `Example 2: ΔABC (AB = 4 cm, ∠B = 50°, BC = 5 cm)`,
+            prompt: `Construct ΔABC in which AB = 4 cm, BC = 5 cm, and the included angle ∠B = 50°.`,
+            labels: [`A`, `B`, `C`],
+            values: [4.0, 50, 5.0]
+          },
+          {
+            id: `sas-q1`,
+            name: `Exercise 9.2 Q1: ΔCAR (CA = 8, ∠A = 60°, AR = 8 cm)`,
+            prompt: `Draw ΔCAR in which CA = 8 cm, ∠A = 60°, and AR = 8 cm. (Forms an equilateral triangle!)`,
+            labels: [`C`, `A`, `R`],
+            values: [8.0, 60, 8.0]
+          },
+          {
+            id: `sas-q2`,
+            name: `Exercise 9.2 Q2: ΔABC (AB = 5, ∠B = 45°, BC = 6 cm)`,
+            prompt: `Construct ΔABC in which AB = 5 cm, ∠B = 45°, and BC = 6 cm.`,
+            labels: [`A`, `B`, `C`],
+            values: [5.0, 45, 6.0]
+          },
+          {
+            id: `sas-q3`,
+            name: `Exercise 9.2 Q3: ΔPQR (QR = 5.4, ∠R = 100°, RP = 5.4 cm)`,
+            prompt: `Construct ΔPQR such that ∠R = 100° and QR = RP = 5.4 cm. (Obtuse isosceles triangle)`,
+            labels: [`Q`, `R`, `P`],
+            values: [5.4, 100, 5.4]
+          },
+          {
+            id: `sas-q4`,
+            name: `Exercise 9.2 Q4: ΔTEN (TE = 3, ∠E = 90°, NE = 4 cm)`,
+            prompt: `Construct ΔTEN such that TE = 3 cm, ∠E = 90°, and NE = 4 cm.`,
+            labels: [`T`, `E`, `N`],
+            values: [3.0, 90, 4.0]
+          },
+          {
+            id: `sas-q4-ex`,
+            name: `Exercise 9.4 Q3: ΔXYZ (XY = 5, ∠Y = 90°, YZ = 5 cm)`,
+            prompt: `Construct an isosceles right-angled ΔXYZ in which ∠Y = 90° and the two legs are 5 cm each.`,
+            labels: [`X`, `Y`, `Z`],
+            values: [5.0, 90, 5.0]
+          },
+          {
+            id: `sas-table1`,
+            name: `Exercise 9.5 Table: ΔPQR (PQ = 8, ∠Q = 85°, QR = 7.5 cm)`,
+            prompt: `Construct ΔPQR with PQ = 8 cm, QR = 7.5 cm, and ∠PQR = 85°.`,
+            labels: [`P`, `Q`, `R`],
+            values: [8.0, 85, 7.5]
+          },
+          {
+            id: `sas-table2`,
+            name: `Exercise 9.5 Table: ΔPTR (PT = 5.7, ∠P = 65°, PR = 5.7 cm)`,
+            prompt: `Construct ΔPTR where ∠P = 65° and PT = PR = 5.7 cm.`,
+            labels: [`T`, `P`, `R`],
+            values: [5.7, 65, 5.7]
+          }
+        ]
+      },
+      asa: {
+        order: 3,
+        code: `Case 3 of 5 · Two Angles & Included Side (ASA)`,
+        heading: `Two Angles & Included Side (ASA)`,
+        instruments: `Ruler & Protractor`,
+        params: [
+          { id: `p1`, label: `Included base side (cm)`, min: 2.5, max: 10, step: 0.1, unit: `cm` },
+          { id: `p2`, label: `Left angle (°)`, min: 15, max: 150, step: 1, unit: `°` },
+          { id: `p3`, label: `Right angle (°)`, min: 15, max: 150, step: 1, unit: `°` }
+        ],
+        presets: [
+          {
+            id: `asa-ex3`,
+            name: `Example 3: ΔMAN (MA = 4 cm, ∠M = 45°, ∠A = 100°)`,
+            prompt: `Construct ΔMAN with MA = 4 cm, ∠M = 45°, and ∠A = 100°.`,
+            labels: [`M`, `A`, `N`],
+            values: [4.0, 45, 100]
+          },
+          {
+            id: `asa-q1`,
+            name: `Exercise 9.3 Q1: ΔNET (NE = 6.4 cm, ∠N = 50°, ∠E = 100°)`,
+            prompt: `Construct ΔNET with measurement NE = 6.4 cm, ∠N = 50°, and ∠E = 100°.`,
+            labels: [`N`, `E`, `T`],
+            values: [6.4, 50, 100]
+          },
+          {
+            id: `asa-q2`,
+            name: `Exercise 9.3 Q2: ΔPQR (QR = 6 cm, ∠Q = 60°, ∠R = 60°)`,
+            prompt: `Construct ΔPQR such that QR = 6 cm and ∠Q = ∠R = 60°. (Equilateral triangle)`,
+            labels: [`Q`, `R`, `P`],
+            values: [6.0, 60, 60]
+          },
+          {
+            id: `asa-q3`,
+            name: `Exercise 9.3 Q3: ΔRUN (RN = 5 cm, ∠R = 45°, ∠N = 45°)`,
+            prompt: `Construct ΔRUN in which RN = 5 cm and ∠R = ∠N = 45°. Notice ∠U = 90°!`,
+            labels: [`R`, `N`, `U`],
+            values: [5.0, 45, 45]
+          },
+          {
+            id: `asa-try`,
+            name: `Try This: Angles 105° & 95° (Impossible)`,
+            prompt: `Try constructing a triangle with angles 105° and 95°. Because 105° + 95° = 200° ≥ 180°, the rays diverge!`,
+            labels: [`M`, `A`, `N`],
+            values: [5.0, 105, 95]
+          },
+          {
+            id: `asa-table`,
+            name: `Exercise 9.5 Table: ΔXYZ (XY = 6.2, ∠Y = 130°, ∠Z = 70° — Impossible)`,
+            prompt: `Check ΔXYZ with XY = 6.2 cm, ∠Y = 130°, ∠Z = 70°. Since 130° + 70° = 200° > 180°, no triangle exists!`,
+            labels: [`Y`, `Z`, `X`],
+            values: [6.2, 130, 70]
+          }
+        ]
+      },
+      rhs: {
+        order: 4,
+        code: `Case 4 of 5 · Right-Angled Triangle (RHS)`,
+        heading: `Hypotenuse & Adjacent Side (RHS)`,
+        instruments: `Ruler, Protractor & Compass`,
+        params: [
+          { id: `p1`, label: `Adjacent base side (cm)`, min: 2, max: 10, step: 0.1, unit: `cm` },
+          { id: `p2`, label: `Hypotenuse opposite 90° (cm)`, min: 2.5, max: 12.5, step: 0.1, unit: `cm` }
+        ],
+        presets: [
+          {
+            id: `rhs-ex4`,
+            name: `Example 4: ΔABC (∠A = 90°, AB = 5 cm, BC = 6 cm)`,
+            prompt: `Construct ΔABC, right-angled at A, with adjacent side AB = 5 cm and hypotenuse BC = 6 cm.`,
+            labels: [`A`, `B`, `C`],
+            values: [5.0, 6.0]
+          },
+          {
+            id: `rhs-q1`,
+            name: `Exercise 9.4 Q1: ΔABC (∠B = 90°, AB = 8 cm, AC = 10 cm)`,
+            prompt: `Construct a right-angled ΔABC such that ∠B = 90°, AB = 8 cm, and hypotenuse AC = 10 cm.`,
+            labels: [`B`, `A`, `C`],
+            values: [8.0, 10.0]
+          },
+          {
+            id: `rhs-q2`,
+            name: `Exercise 9.4 Q2: ΔPQR (∠R = 90°, side = 4 cm, hyp = 5 cm)`,
+            prompt: `Construct ΔPQR, right-angled at R, with hypotenuse PQ = 5 cm and adjacent side RP = 4 cm.`,
+            labels: [`R`, `P`, `Q`],
+            values: [4.0, 5.0]
+          },
+          {
+            id: `rhs-table`,
+            name: `Exercise 9.5 Table: ΔMNP (∠N = 90°, MN = 7.3 cm, MP = 11.4 cm)`,
+            prompt: `Construct ΔMNP with ∠N = 90°, adjacent side MN = 7.3 cm, and hypotenuse MP = 11.4 cm.`,
+            labels: [`N`, `M`, `P`],
+            values: [7.3, 11.4]
+          },
+          {
+            id: `rhs-invalid`,
+            name: `Edge Case: Hypotenuse ≤ Side (AB = 6 cm, BC = 4.5 cm — Impossible)`,
+            prompt: `Test what happens when the hypotenuse (4.5 cm) is shorter than the adjacent side (6 cm).`,
+            labels: [`A`, `B`, `C`],
+            values: [6.0, 4.5]
+          }
+        ]
+      },
+      ssa: {
+        order: 5,
+        code: `Case 5 of 5 · Ambiguous Case (SSA)`,
+        heading: `Two Sides & Non-Included Angle (SSA)`,
+        instruments: `Ruler, Protractor & Compass`,
+        params: [
+          { id: `p1`, label: `Base side AB (cm)`, min: 2.5, max: 9, step: 0.1, unit: `cm` },
+          { id: `p2`, label: `Non-included angle at B (°)`, min: 15, max: 140, step: 1, unit: `°` },
+          { id: `p3`, label: `Opposite side AC (cm)`, min: 1.5, max: 9.5, step: 0.1, unit: `cm` }
+        ],
+        presets: [
+          {
+            id: `ssa-ex5`,
+            name: `Example 5: ΔABC (AB = 5, AC = 4, ∠B = 40° — 2 Triangles!)`,
+            prompt: `Construct ΔABC with AB = 5 cm, AC = 4 cm, and ∠B = 40°. The arc cuts ray BX twice at C and C'!`,
+            labels: [`A`, `B`, `C`],
+            values: [5.0, 40, 4.0]
+          },
+          {
+            id: `ssa-q1`,
+            name: `Exercise 9.5 Q1: ΔABC (AB = 4.5, AC = 4.5, ∠B = 50° — 1 Triangle)`,
+            prompt: `Construct ΔABC in which AB = 4.5 cm, AC = 4.5 cm, and ∠B = 50°. Check whether you get two triangles.`,
+            labels: [`A`, `B`, `C`],
+            values: [4.5, 50, 4.5]
+          },
+          {
+            id: `ssa-q2`,
+            name: `Exercise 9.5 Q2: ΔXYZ (XY = 4.5, XZ = 3.5, ∠Y = 70° — 0 Triangles)`,
+            prompt: `Construct ΔXYZ with XY = 4.5 cm, XZ = 3.5 cm, and ∠Y = 70°. Does the arc reach the ray?`,
+            labels: [`X`, `Y`, `Z`],
+            values: [4.5, 70, 3.5]
+          },
+          {
+            id: `ssa-q3`,
+            name: `Exercise 9.5 Q3: ΔANR (AN = 5, AR = 6, ∠N = 100° — 1 Triangle)`,
+            prompt: `Construct ΔANR with AN = 5 cm, AR = 6 cm, and obtuse ∠N = 100°. Check whether you get two triangles.`,
+            labels: [`A`, `N`, `R`],
+            values: [5.0, 100, 6.0]
+          },
+          {
+            id: `ssa-try`,
+            name: `Try This (Obtuse Angle): AB = 5, AC = 4, ∠B = 110° (0 Triangles)`,
+            prompt: `Try an obtuse non-included angle (110°) with opposite side shorter than adjacent side. Can you draw even one triangle?`,
+            labels: [`A`, `B`, `C`],
+            values: [5.0, 110, 4.0]
+          },
+          {
+            id: `ssa-table`,
+            name: `Exercise 9.5 Table: ΔABC (AB = 4.8, AC = 4.8, ∠B = 35° — 1 Triangle)`,
+            prompt: `Construct ΔABC with AB = 4.8 cm, AC = 4.8 cm, and ∠B = 35°.`,
+            labels: [`A`, `B`, `C`],
+            values: [4.8, 35, 4.8]
+          }
+        ]
+      }
+    };
+
+    /* =========================================================================
+       APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      activeCase: `sss`,
+      presetId: `sss-ex1`,
+      labels: [`Q`, `R`, `P`],
+      values: [5.0, 4.0, 7.0],
+      showFullCircles: false,
+      currentStep: 4,      // 0..4 (Step 1..5)
+      stepProgress: 1,     // 0..1 within current step
+      isPlaying: false,
+      speed: 1,
+      lastFrameTime: 0,
+      rafId: null
+    };
+
+    const STEP_DURATION_MS = 1450;
+    const SVG_NS = `http://www.w3.org/2000/svg`;
+    const CANVAS_W = 720;
+    const CANVAS_H = 470;
+    const STORAGE_KEY = `triangle-construction-studio-state-v1`;
+    const AUTHOR_PHOTO_KEY = `triangle-construction-studio-author-photo-v1`;
+
+    function restoreAuthorPhoto() {
+      try {
+        const savedPhoto = localStorage.getItem(AUTHOR_PHOTO_KEY);
+        if (savedPhoto) {
+          const img = document.getElementById(`author-photo-img`);
+          if (img) img.src = savedPhoto;
+        }
+      } catch (_err) {
+        // Ignore storage errors
+      }
+    }
+
+    function prefersReducedMotion() {
+      return window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+    }
+
+    function fmt(n, decimals = 1) {
+      if (!Number.isFinite(n)) return `—`;
+      return Number(n.toFixed(decimals)).toString();
+    }
+
+    function rad(deg) {
+      return (deg * Math.PI) / 180;
+    }
+
+    function deg(r) {
+      return (r * 180) / Math.PI;
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function easeInOutQuad(t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    /* =========================================================================
+       STATE PERSISTENCE (localStorage)
+       ========================================================================= */
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          activeCase: state.activeCase,
+          presetId: state.presetId,
+          labels: state.labels,
+          values: state.values,
+          showFullCircles: state.showFullCircles,
+          currentStep: state.currentStep,
+          speed: state.speed
+        }));
+      } catch (_err) {
+        // Ignore storage errors (private browsing, sandboxed iframes, etc.)
+      }
+    }
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_err) {
+        return null;
+      }
+    }
+
+    /* =========================================================================
+       GEOMETRY SOLVER FOR ALL 5 CASES
+       ========================================================================= */
+    function solveGeometry() {
+      const c = state.activeCase;
+      const [L1, L2, L3] = state.labels;
+      const v = state.values;
+
+      if (c === `sss`) {
+        const sBase = v[0], sLeft = v[1], sRight = v[2];
+        const eps = 1e-4;
+        const valid = (sBase + sLeft > sRight + eps) && (sBase + sRight > sLeft + eps) && (sLeft + sRight > sBase + eps);
+        const degenerate = !valid && (
+          Math.abs(sBase + sLeft - sRight) <= 0.05 ||
+          Math.abs(sBase + sRight - sLeft) <= 0.05 ||
+          Math.abs(sLeft + sRight - sBase) <= 0.05
+        );
+
+        let apex = null;
+        let apexMirror = null;
+        let angles = null;
+        if (valid) {
+          const x = (sBase * sBase + sLeft * sLeft - sRight * sRight) / (2 * sBase);
+          const y = Math.sqrt(Math.max(0, sLeft * sLeft - x * x));
+          apex = { x, y };
+          apexMirror = { x, y: -y };
+          const ang1 = deg(Math.acos(Math.max(-1, Math.min(1, (sBase * sBase + sLeft * sLeft - sRight * sRight) / (2 * sBase * sLeft)))));
+          const ang2 = deg(Math.acos(Math.max(-1, Math.min(1, (sBase * sBase + sRight * sRight - sLeft * sLeft) / (2 * sBase * sRight)))));
+          const ang3 = 180 - ang1 - ang2;
+          angles = [ang1, ang2, ang3];
+        } else if (degenerate) {
+          const x = (sBase * sBase + sLeft * sLeft - sRight * sRight) / (2 * sBase);
+          apex = { x, y: 0 };
+        }
+
+        let statusType = `positive`;
+        let statusTag = `Valid Triangle`;
+        let diagTitle = `Triangle Inequality Satisfied`;
+        let diagBody = `${fmt(sLeft)} + ${fmt(sRight)} = ${fmt(sLeft + sRight)} cm > ${fmt(sBase)} cm, and every pair of sides exceeds the third side. The two arcs intersect cleanly at ${L3}.`;
+        if (degenerate) {
+          statusType = `warning`;
+          statusTag = `Degenerate (Collinear)`;
+          diagTitle = `Degenerate Case: Arcs Meet on the Base Line`;
+          diagBody = `Here two sides add up to the third side (${fmt(sLeft)} + ${fmt(sRight)} = ${fmt(sLeft + sRight)} cm vs ${fmt(sBase)} cm). The intersection lies directly on segment ${L1}${L2}, forming a straight line rather than a triangle.`;
+        } else if (!valid) {
+          statusType = `error`;
+          statusTag = `Impossible Triangle`;
+          diagTitle = `Triangle Inequality Violated`;
+          const maxSide = Math.max(sBase, sLeft, sRight);
+          const sumOther = (sBase + sLeft + sRight) - maxSide;
+          diagBody = `Sum of the two shorter sides (${fmt(sumOther)} cm) is less than the longest side (${fmt(maxSide)} cm). The compass arcs do not intersect — no triangle can be formed.`;
+        }
+
+        return {
+          type: `sss`,
+          valid,
+          degenerate,
+          triangleCount: valid ? (state.showFullCircles ? 2 : 1) : 0,
+          baseLen: sBase,
+          leftLen: sLeft,
+          rightLen: sRight,
+          p1: { x: 0, y: 0 },
+          p2: { x: sBase, y: 0 },
+          p3: apex,
+          p3Mirror: apexMirror,
+          angles,
+          statusType,
+          statusTag,
+          diagTitle,
+          diagBody,
+          classification: valid ? classifyTriangle([sBase, sLeft, sRight], angles) : `Not a triangle`
+        };
+      }
+
+      if (c === `sas`) {
+        const sBase = v[0], angleDeg = v[1], sArm = v[2];
+        const theta = rad(angleDeg);
+        const p1 = { x: 0, y: 0 };
+        const p2 = { x: sBase, y: 0 };
+        const p3 = { x: sBase - sArm * Math.cos(theta), y: sArm * Math.sin(theta) };
+        const thirdSide = Math.hypot(p3.x - p1.x, p3.y - p1.y);
+        const ang1 = deg(Math.atan2(p3.y, p3.x));
+        const ang3 = 180 - angleDeg - ang1;
+        const angles = [ang1, angleDeg, ang3];
+
+        return {
+          type: `sas`,
+          valid: true,
+          triangleCount: 1,
+          baseLen: sBase,
+          angleDeg,
+          armLen: sArm,
+          thirdSide,
+          p1,
+          p2,
+          p3,
+          angles,
+          statusType: `positive`,
+          statusTag: `Unique Triangle (SAS)`,
+          diagTitle: `Unique Triangle Constructed`,
+          diagBody: `Any two sides (${fmt(sBase)} cm and ${fmt(sArm)} cm) with an included angle between 0° and 180° (${fmt(angleDeg, 0)}°) always determine one unique triangle. Third side ${L1}${L3} ≈ ${fmt(thirdSide, 2)} cm.`,
+          classification: classifyTriangle([sBase, thirdSide, sArm], angles)
+        };
+      }
+
+      if (c === `asa`) {
+        const sBase = v[0], ang1Deg = v[1], ang2Deg = v[2];
+        const sumAng = ang1Deg + ang2Deg;
+        const valid = sumAng < 179.5;
+        const p1 = { x: 0, y: 0 };
+        const p2 = { x: sBase, y: 0 };
+        let p3 = null, d1 = 0, d2 = 0, ang3Deg = 0;
+        if (valid) {
+          ang3Deg = 180 - sumAng;
+          d1 = sBase * Math.sin(rad(ang2Deg)) / Math.sin(rad(ang3Deg));
+          d2 = sBase * Math.sin(rad(ang1Deg)) / Math.sin(rad(ang3Deg));
+          p3 = { x: d1 * Math.cos(rad(ang1Deg)), y: d1 * Math.sin(rad(ang1Deg)) };
+        }
+
+        let statusType = `positive`;
+        let statusTag = `Unique Triangle (ASA)`;
+        let diagTitle = `Rays Intersect at ${L3}`;
+        let diagBody = `Since ${fmt(ang1Deg, 0)}° + ${fmt(ang2Deg, 0)}° = ${fmt(sumAng, 0)}° < 180°, the two rays converge and meet at ${L3}, making the third angle ∠${L3} = ${fmt(ang3Deg, 0)}°.`;
+        if (!valid) {
+          statusType = `error`;
+          statusTag = `Impossible (Angle Sum ≥ 180°)`;
+          diagTitle = `Angle Sum Property Violated`;
+          diagBody = `${fmt(ang1Deg, 0)}° + ${fmt(ang2Deg, 0)}° = ${fmt(sumAng, 0)}° ≥ 180°. Because the interior angles of a triangle must sum to 180°, the two rays diverge (or run parallel) and never intersect!`;
+        }
+
+        return {
+          type: `asa`,
+          valid,
+          triangleCount: valid ? 1 : 0,
+          baseLen: sBase,
+          ang1Deg,
+          ang2Deg,
+          ang3Deg,
+          d1,
+          d2,
+          p1,
+          p2,
+          p3,
+          angles: valid ? [ang1Deg, ang2Deg, ang3Deg] : null,
+          statusType,
+          statusTag,
+          diagTitle,
+          diagBody,
+          classification: valid ? classifyTriangle([sBase, d1, d2], [ang1Deg, ang2Deg, ang3Deg]) : `Not a triangle`
+        };
+      }
+
+      if (c === `rhs`) {
+        const sBase = v[0], hyp = v[1];
+        const valid = hyp > sBase + 0.05;
+        const p1 = { x: 0, y: 0 };
+        const p2 = { x: sBase, y: 0 };
+        let p3 = null, oppSide = 0, angles = null;
+        if (valid) {
+          oppSide = Math.sqrt(hyp * hyp - sBase * sBase);
+          p3 = { x: 0, y: oppSide };
+          const angB = deg(Math.acos(sBase / hyp));
+          const angC = 90 - angB;
+          angles = [90, angB, angC];
+        }
+
+        let statusType = `positive`;
+        let statusTag = `Valid Right Triangle`;
+        let diagTitle = `RHS Construction Valid`;
+        let diagBody = `Hypotenuse (${fmt(hyp)} cm) > adjacent side (${fmt(sBase)} cm). By Pythagoras' theorem, the perpendicular leg ${L1}${L3} = √(${fmt(hyp)}² − ${fmt(sBase)}²) ≈ ${fmt(oppSide, 2)} cm.`;
+        if (!valid) {
+          statusType = `error`;
+          statusTag = `Invalid Hypotenuse`;
+          diagTitle = `Hypotenuse Must Exceed Adjacent Side`;
+          diagBody = `The hypotenuse (${fmt(hyp)} cm) is not longer than the adjacent side (${fmt(sBase)} cm). Since the hypotenuse is opposite the 90° angle, it must be the longest side; otherwise the compass arc cannot reach the perpendicular ray.`;
+        }
+
+        return {
+          type: `rhs`,
+          valid,
+          triangleCount: valid ? 1 : 0,
+          baseLen: sBase,
+          hypLen: hyp,
+          oppSide,
+          p1,
+          p2,
+          p3,
+          angles,
+          statusType,
+          statusTag,
+          diagTitle,
+          diagBody,
+          classification: valid ? `Right-Angled Triangle` : `Not a triangle`
+        };
+      }
+
+      // Case 5: SSA (Ambiguous Case)
+      const cSide = v[0], angB = v[1], bSide = v[2];
+      const p1 = { x: 0, y: 0 };
+      const p2 = { x: cSide, y: 0 };
+      const theta = rad(angB);
+      const hPerp = cSide * Math.sin(theta);
+      const disc = bSide * bSide - hPerp * hPerp;
+      const eps = 1e-4;
+      const roots = [];
+
+      if (disc > eps) {
+        const sq = Math.sqrt(disc);
+        const t1 = cSide * Math.cos(theta) + sq;
+        const t2 = cSide * Math.cos(theta) - sq;
+        if (t1 > 0.05) roots.push(t1);
+        if (t2 > 0.05) roots.push(t2);
+      } else if (Math.abs(disc) <= 0.04) {
+        const tTan = cSide * Math.cos(theta);
+        if (tTan > 0.05) roots.push(tTan);
+      }
+
+      const ux = -Math.cos(theta);
+      const uy = Math.sin(theta);
+      const pts = roots.map((t) => ({ x: p2.x + t * ux, y: p2.y + t * uy, t }));
+      const count = pts.length;
+
+      let statusType = `positive`;
+      let statusTag = `1 Unique Triangle`;
+      let diagTitle = `One Unique Triangle Possible`;
+      let diagBody = ``;
+
+      if (count === 0) {
+        statusType = `error`;
+        statusTag = `0 Triangles (Impossible)`;
+        diagTitle = `Arc Does Not Cut Ray ${L2}X`;
+        if (angB >= 90) {
+          diagBody = `Because ∠${L2} = ${fmt(angB, 0)}° is obtuse or right, the opposite side (${fmt(bSide)} cm) must be strictly longer than ${L1}${L2} (${fmt(cSide)} cm) to reach ray ${L2}X.`;
+        } else {
+          diagBody = `The minimum perpendicular distance from ${L1} to ray ${L2}X is ${fmt(cSide)}·sin(${fmt(angB, 0)}°) ≈ ${fmt(hPerp, 2)} cm. Since opposite side ${L1}${L3} = ${fmt(bSide)} cm is shorter, the arc never meets ray ${L2}X.`;
+        }
+      } else if (count === 1) {
+        const t = pts[0].t;
+        statusType = `positive`;
+        statusTag = `1 Triangle Possible`;
+        diagTitle = `Exactly One Triangle (${L2}${L3} = ${fmt(t, 2)} cm)`;
+        if (angB >= 90) {
+          diagBody = `Because ∠${L2} = ${fmt(angB, 0)}° is obtuse/right and opposite side (${fmt(bSide)} cm) > adjacent side (${fmt(cSide)} cm), the arc cuts ray ${L2}X at only one point ${L3}.`;
+        } else if (Math.abs(disc) <= 0.04) {
+          diagBody = `Opposite side ${L1}${L3} (${fmt(bSide)} cm) equals the perpendicular height ≈ ${fmt(hPerp, 2)} cm, so the arc touches ray ${L2}X tangentially at one point, forming a right triangle!`;
+        } else {
+          diagBody = `Because opposite side (${fmt(bSide)} cm) ≥ adjacent side (${fmt(cSide)} cm), the second intersection lies behind ${L2}, leaving only one forward intersection ${L3} on ray ${L2}X.`;
+        }
+      } else {
+        statusType = `warning`;
+        statusTag = `2 Triangles (Ambiguous Case)`;
+        diagTitle = `Ambiguous Case: Two Triangles Δ${L1}${L2}${L3} and Δ${L1}${L2}${L3}'`;
+        diagBody = `Since ∠${L2} = ${fmt(angB, 0)}° is acute and ${fmt(hPerp, 2)} cm < ${fmt(bSide)} cm < ${fmt(cSide)} cm, the compass arc from ${L1} intersects ray ${L2}X twice — at ${L3} (${L2}${L3} ≈ ${fmt(pts[0].t, 2)} cm) and ${L3}' (${L2}${L3}' ≈ ${fmt(pts[1].t, 2)} cm).`;
+      }
+
+      return {
+        type: `ssa`,
+        valid: count > 0,
+        triangleCount: count,
+        baseLen: cSide,
+        angleDeg: angB,
+        oppLen: bSide,
+        hPerp,
+        p1,
+        p2,
+        p3: pts[0] || null,
+        p3Alt: pts[1] || null,
+        roots,
+        statusType,
+        statusTag,
+        diagTitle,
+        diagBody,
+        classification: count === 2 ? `2 Distinct Triangles` : (count === 1 ? `1 Triangle` : `0 Triangles`)
+      };
+    }
+
+    function classifyTriangle(sides, angles) {
+      const [a, b, c] = sides;
+      const eq = (x, y) => Math.abs(x - y) < 0.08;
+      let sideType = `Scalene`;
+      if (eq(a, b) && eq(b, c)) sideType = `Equilateral`;
+      else if (eq(a, b) || eq(b, c) || eq(a, c)) sideType = `Isosceles`;
+
+      let angType = `Acute`;
+      if (angles.some((ang) => Math.abs(ang - 90) < 0.6)) angType = `Right-Angled`;
+      else if (angles.some((ang) => ang > 90.6)) angType = `Obtuse`;
+
+      return sideType === `Equilateral` ? `Equilateral (60°–60°–60°)` : `${sideType} · ${angType}`;
+    }
+
+    /* =========================================================================
+       STEP DESCRIPTIONS (Dynamic with active values & labels)
+       ========================================================================= */
+    function buildSteps(geo) {
+      const [L1, L2, L3] = state.labels;
+      const v = state.values;
+
+      if (geo.type === `sss`) {
+        return [
+          {
+            title: `Draw a rough sketch`,
+            instrument: `Pencil`,
+            desc: `Sketch Δ${L1}${L2}${L3} freehand and label the base ${L1}${L2} = ${fmt(v[0])} cm, ${L1}${L3} = ${fmt(v[1])} cm, and ${L2}${L3} = ${fmt(v[2])} cm.`
+          },
+          {
+            title: `Draw base segment ${L1}${L2}`,
+            instrument: `Ruler`,
+            desc: `Place the ruler horizontally and draw line segment ${L1}${L2} of length ${fmt(v[0])} cm.`
+          },
+          {
+            title: `Draw first arc from ${L1}`,
+            instrument: `Compass`,
+            desc: `With centre ${L1}, open the compass to radius ${fmt(v[1])} cm and sweep ${state.showFullCircles ? `a full circle` : `an arc`} above ${L1}${L2}.`
+          },
+          {
+            title: `Draw second arc from ${L2}`,
+            instrument: `Compass`,
+            desc: geo.valid
+              ? `With centre ${L2} and radius ${fmt(v[2])} cm, sweep ${state.showFullCircles ? `a circle` : `an arc`} cutting the first arc. Mark the intersection as ${L3}.`
+              : `With centre ${L2} and radius ${fmt(v[2])} cm, sweep an arc. Notice whether the two arcs intersect!`
+          },
+          {
+            title: geo.valid ? `Join ${L1}${L3} and ${L2}${L3}` : `Check triangle validity`,
+            instrument: `Ruler`,
+            desc: geo.valid
+              ? `Use the ruler to join ${L1} to ${L3} and ${L2} to ${L3}. The required Δ${L1}${L2}${L3} is constructed.`
+              : `Because the two arcs do not meet above the base, Δ${L1}${L2}${L3} cannot be formed (Triangle Inequality fails).`
+          }
+        ];
+      }
+
+      if (geo.type === `sas`) {
+        return [
+          {
+            title: `Draw a rough sketch`,
+            instrument: `Pencil`,
+            desc: `Sketch Δ${L1}${L2}${L3} and mark the two sides ${L1}${L2} = ${fmt(v[0])} cm, ${L2}${L3} = ${fmt(v[2])} cm, and included angle ∠${L2} = ${fmt(v[1], 0)}°.`
+          },
+          {
+            title: `Draw base segment ${L1}${L2}`,
+            instrument: `Ruler`,
+            desc: `Use the ruler to draw base segment ${L1}${L2} of length ${fmt(v[0])} cm.`
+          },
+          {
+            title: `Measure ∠${L2} = ${fmt(v[1], 0)}°`,
+            instrument: `Protractor`,
+            desc: `Align the protractor centre at ${L2} along ${L2}${L1}, mark ${fmt(v[1], 0)}°, and draw ray ${L2}X.`
+          },
+          {
+            title: `Cut off ${L2}${L3} = ${fmt(v[2])} cm`,
+            instrument: `Compass`,
+            desc: `Open the compass to ${fmt(v[2])} cm, place the needle at ${L2}, and draw an arc cutting ray ${L2}X at ${L3}.`
+          },
+          {
+            title: `Join ${L3} and ${L1}`,
+            instrument: `Ruler`,
+            desc: `Align the ruler between ${L3} and ${L1} and draw segment ${L3}${L1} to complete Δ${L1}${L2}${L3}.`
+          }
+        ];
+      }
+
+      if (geo.type === `asa`) {
+        return [
+          {
+            title: `Draw a rough sketch`,
+            instrument: `Pencil`,
+            desc: `Sketch Δ${L1}${L2}${L3} and mark the included side ${L1}${L2} = ${fmt(v[0])} cm with angles ∠${L1} = ${fmt(v[1], 0)}° and ∠${L2} = ${fmt(v[2], 0)}°.`
+          },
+          {
+            title: `Draw base segment ${L1}${L2}`,
+            instrument: `Ruler`,
+            desc: `Use the ruler to draw the included side ${L1}${L2} of length ${fmt(v[0])} cm.`
+          },
+          {
+            title: `Draw ray at ∠${L1} = ${fmt(v[1], 0)}°`,
+            instrument: `Protractor`,
+            desc: `Place the protractor at ${L1}, measure ${fmt(v[1], 0)}° from ${L1}${L2}, and draw ray ${L1}X.`
+          },
+          {
+            title: `Draw ray at ∠${L2} = ${fmt(v[2], 0)}°`,
+            instrument: `Protractor`,
+            desc: `Place the protractor at ${L2}, measure ${fmt(v[2], 0)}° from ${L2}${L1}, and draw ray ${L2}Y.`
+          },
+          {
+            title: geo.valid ? `Mark intersection ${L3}` : `Check ray intersection`,
+            instrument: `Pencil`,
+            desc: geo.valid
+              ? `Extend rays ${L1}X and ${L2}Y until they intersect. Mark the meeting point as ${L3} to complete Δ${L1}${L2}${L3}.`
+              : `The rays diverge because ${fmt(v[1], 0)}° + ${fmt(v[2], 0)}° ≥ 180°. No intersection exists!`
+          }
+        ];
+      }
+
+      if (geo.type === `rhs`) {
+        return [
+          {
+            title: `Draw a rough sketch`,
+            instrument: `Pencil`,
+            desc: `Sketch right-angled Δ${L1}${L2}${L3} with ∠${L1} = 90°, adjacent side ${L1}${L2} = ${fmt(v[0])} cm, and hypotenuse ${L2}${L3} = ${fmt(v[1])} cm.`
+          },
+          {
+            title: `Draw adjacent side ${L1}${L2}`,
+            instrument: `Ruler`,
+            desc: `Use the ruler to draw line segment ${L1}${L2} of length ${fmt(v[0])} cm.`
+          },
+          {
+            title: `Construct 90° perpendicular at ${L1}`,
+            instrument: `Protractor`,
+            desc: `Place the protractor at ${L1}, mark 90°, and draw perpendicular ray ${L1}X.`
+          },
+          {
+            title: `Swing hypotenuse arc (${fmt(v[1])} cm)`,
+            instrument: `Compass`,
+            desc: geo.valid
+              ? `Open the compass to hypotenuse length ${fmt(v[1])} cm, place the needle at ${L2}, and cut ray ${L1}X at ${L3}.`
+              : `With needle at ${L2} and radius ${fmt(v[1])} cm, sweep an arc toward ray ${L1}X. Notice it falls short!`
+          },
+          {
+            title: geo.valid ? `Join ${L2} and ${L3}` : `Check RHS requirement`,
+            instrument: `Ruler`,
+            desc: geo.valid
+              ? `Use the ruler to join ${L2} and ${L3}. The required right-angled Δ${L1}${L2}${L3} is complete.`
+              : `The hypotenuse (${fmt(v[1])} cm) must be strictly longer than side ${L1}${L2} (${fmt(v[0])} cm).`
+          }
+        ];
+      }
+
+      // SSA
+      return [
+        {
+          title: `Draw a rough sketch`,
+          instrument: `Pencil`,
+          desc: `Sketch Δ${L1}${L2}${L3} with base ${L1}${L2} = ${fmt(v[0])} cm, non-included angle ∠${L2} = ${fmt(v[1], 0)}°, and opposite side ${L1}${L3} = ${fmt(v[2])} cm.`
+        },
+        {
+          title: `Draw base segment ${L1}${L2}`,
+          instrument: `Ruler`,
+          desc: `Use the ruler to draw line segment ${L1}${L2} of length ${fmt(v[0])} cm.`
+        },
+        {
+          title: `Draw ray ${L2}X at ∠${L2} = ${fmt(v[1], 0)}°`,
+          instrument: `Protractor`,
+          desc: `Place the protractor at ${L2}, measure ${fmt(v[1], 0)}° from ${L2}${L1}, and draw a long ray ${L2}X.`
+        },
+        {
+          title: `Sweep arc of radius ${fmt(v[2])} cm from ${L1}`,
+          instrument: `Compass`,
+          desc: geo.triangleCount === 2
+            ? `With centre ${L1} and radius ${fmt(v[2])} cm, draw an arc. It cuts ray ${L2}X at TWO points: ${L3} and ${L3}'!`
+            : geo.triangleCount === 1
+              ? `With centre ${L1} and radius ${fmt(v[2])} cm, draw an arc cutting ray ${L2}X at one point ${L3}.`
+              : `With centre ${L1} and radius ${fmt(v[2])} cm, draw an arc. Notice it fails to intersect ray ${L2}X!`
+        },
+        {
+          title: geo.triangleCount === 2 ? `Join ${L1}${L3} and ${L1}${L3}'` : (geo.triangleCount === 1 ? `Join ${L1} and ${L3}` : `Analyze 0-triangle result`),
+          instrument: `Ruler`,
+          desc: geo.triangleCount === 2
+            ? `Join ${L1} to ${L3} and ${L1} to ${L3}' with the ruler. Both Δ${L1}${L2}${L3} and Δ${L1}${L2}${L3}' satisfy the measurements!`
+            : geo.triangleCount === 1
+              ? `Use the ruler to join ${L1} and ${L3}, completing the unique Δ${L1}${L2}${L3}.`
+              : `Since the arc cannot meet ray ${L2}X, zero triangles can be constructed.`
+        }
+      ];
+    }
+
+    /* =========================================================================
+       COORDINATE TRANSFORM & AUTO-FIT SCALE
+       ========================================================================= */
+    function computeViewportTransform(geo) {
+      const pts = [geo.p1, geo.p2];
+      if (geo.p3) pts.push(geo.p3);
+      if (geo.p3Alt) pts.push(geo.p3Alt);
+      if (geo.type === `sss` && state.showFullCircles && geo.p3Mirror) {
+        pts.push(geo.p3Mirror);
+      }
+      if (!geo.valid) {
+        const estH = Math.max(3.5, geo.baseLen * 0.75);
+        pts.push({ x: geo.baseLen * 0.5, y: estH });
+        if (geo.type === `sss` && state.showFullCircles) {
+          pts.push({ x: geo.baseLen * 0.5, y: -estH });
+        }
+      }
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      pts.forEach((p) => {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      });
+
+      const padX = 1.6;
+      const padTop = 1.8;
+      const padBot = (geo.type === `sss` && state.showFullCircles) ? 1.8 : 1.5;
+      minX -= padX;
+      maxX += padX;
+      minY -= padBot;
+      maxY += padTop;
+
+      const spanX = Math.max(6, maxX - minX);
+      const spanY = Math.max(4.5, maxY - minY);
+
+      const availW = CANVAS_W - 140;
+      const availH = CANVAS_H - 56;
+      const pxPerCm = Math.max(22, Math.min(54, Math.min(availW / spanX, availH / spanY)));
+
+      const contentW = (maxX - minX) * pxPerCm;
+      const contentH = (maxY - minY) * pxPerCm;
+      const originX = (CANVAS_W - 90 - contentW) / 2 + (0 - minX) * pxPerCm + 20;
+      const originY = (CANVAS_H + contentH) / 2 - (0 - minY) * pxPerCm;
+
+      return {
+        pxPerCm,
+        originX,
+        originY,
+        toSvg: (pt) => ({
+          x: originX + pt.x * pxPerCm,
+          y: originY - pt.y * pxPerCm
+        })
+      };
+    }
+
+    /* =========================================================================
+       SVG HELPER BUILDERS
+       ========================================================================= */
+    function svgEl(tag, attrs = {}, text = null) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const key in attrs) {
+        if (Object.prototype.hasOwnProperty.call(attrs, key)) {
+          el.setAttribute(key, String(attrs[key]));
+        }
+      }
+      if (text !== null) el.textContent = text;
+      return el;
+    }
+
+    function clearEl(el) {
+      if (!el) return;
+      while (el.firstChild) el.removeChild(el.firstChild);
+    }
+
+    function arcPath(cx, cy, r, startDeg, endDeg) {
+      const s = rad(startDeg);
+      const e = rad(endDeg);
+      const x1 = cx + r * Math.cos(s);
+      const y1 = cy + r * Math.sin(s);
+      const x2 = cx + r * Math.cos(e);
+      const y2 = cy + r * Math.sin(e);
+      const diff = Math.abs(endDeg - startDeg);
+      if (diff >= 359.5) {
+        const mx = cx - r * Math.cos(s);
+        const my = cy - r * Math.sin(s);
+        return `M ${x1} ${y1} A ${r} ${r} 0 1 1 ${mx} ${my} A ${r} ${r} 0 1 1 ${x1} ${y1}`;
+      }
+      const largeArc = diff > 180 ? 1 : 0;
+      const sweep = endDeg > startDeg ? 1 : 0;
+      return `M ${x1} ${y1} A ${r} ${r} 0 ${largeArc} ${sweep} ${x2} ${y2}`;
+    }
+
+    /* =========================================================================
+       INSTRUMENT RENDERERS (Ruler, Protractor, Compass, Pencil)
+       ========================================================================= */
+    function drawRuler(parent, x, y, angleDeg, lenCm, pxPerCm, opacity = 1) {
+      const maxCm = Math.max(10, Math.ceil(lenCm + 1.5));
+      const w = maxCm * pxPerCm + 28;
+      const h = 38;
+      const g = svgEl(`g`, {
+        transform: `translate(${x}, ${y}) rotate(${angleDeg})`,
+        opacity: opacity
+      });
+
+      g.appendChild(svgEl(`rect`, {
+        x: -14, y: 0, width: w, height: h,
+        class: `inst-ruler-body`
+      }));
+
+      for (let mm = 0; mm <= maxCm * 5; mm++) {
+        const cm = mm / 5;
+        const tx = cm * pxPerCm;
+        const isMajor = mm % 5 === 0;
+        const tickH = isMajor ? 13 : 6;
+        g.appendChild(svgEl(`line`, {
+          x1: tx, y1: 0, x2: tx, y2: tickH,
+          class: `inst-ruler-tick`
+        }));
+        if (isMajor) {
+          g.appendChild(svgEl(`text`, {
+            x: tx, y: 26,
+            class: `inst-ruler-num`
+          }, String(Math.round(cm))));
+        }
+      }
+      parent.appendChild(g);
+    }
+
+    function drawPencil(parent, tipX, tipY, opacity = 1) {
+      const g = svgEl(`g`, {
+        transform: `translate(${tipX}, ${tipY}) rotate(-38)`,
+        opacity: opacity
+      });
+      g.appendChild(svgEl(`polygon`, { points: `0,0 7,-16 -7,-16`, class: `inst-pencil-tip` }));
+      g.appendChild(svgEl(`polygon`, { points: `0,0 2.5,-6 -2.5,-6`, class: `inst-pencil-lead` }));
+      g.appendChild(svgEl(`rect`, { x: -7, y: -74, width: 14, height: 58, class: `inst-pencil-body` }));
+      g.appendChild(svgEl(`rect`, { x: -7, y: -84, width: 14, height: 10, class: `inst-compass-hinge` }));
+      parent.appendChild(g);
+    }
+
+    function drawProtractor(parent, cx, cy, targetAngleDeg, measureFromRight = true, opacity = 1) {
+      const R = 112;
+      const g = svgEl(`g`, {
+        transform: `translate(${cx}, ${cy})`,
+        opacity: opacity
+      });
+
+      g.appendChild(svgEl(`path`, {
+        d: `M ${-R} 0 A ${R} ${R} 0 0 1 ${R} 0 L ${R} 12 L ${-R} 12 Z`,
+        class: `inst-protractor-body`
+      }));
+      const rIn = 46;
+      g.appendChild(svgEl(`path`, {
+        d: `M ${-rIn} 0 A ${rIn} ${rIn} 0 0 1 ${rIn} 0 Z`,
+        class: `inst-protractor-cutout`
+      }));
+
+      for (let d = 0; d <= 180; d += 5) {
+        const a = rad(-d);
+        const isMajor = d % 10 === 0;
+        const isLabel = d % 30 === 0;
+        const rStart = R;
+        const rEnd = isMajor ? R - 13 : R - 7;
+        g.appendChild(svgEl(`line`, {
+          x1: rStart * Math.cos(a), y1: rStart * Math.sin(a),
+          x2: rEnd * Math.cos(a), y2: rEnd * Math.sin(a),
+          class: `inst-protractor-tick`
+        }));
+        if (isLabel) {
+          const disp = measureFromRight ? d : 180 - d;
+          const rTxt = R - 23;
+          g.appendChild(svgEl(`text`, {
+            x: rTxt * Math.cos(a),
+            y: rTxt * Math.sin(a) + 3,
+            class: `inst-protractor-num`
+          }, `${disp}°`));
+        }
+      }
+
+      g.appendChild(svgEl(`line`, { x1: -8, y1: 0, x2: 8, y2: 0, class: `inst-protractor-tick` }));
+      g.appendChild(svgEl(`line`, { x1: 0, y1: -8, x2: 0, y2: 8, class: `inst-protractor-tick` }));
+
+      if (targetAngleDeg !== null) {
+        const svgAngle = measureFromRight ? -targetAngleDeg : -(180 - targetAngleDeg);
+        const ar = rad(svgAngle);
+        const mx = R * Math.cos(ar);
+        const my = R * Math.sin(ar);
+        g.appendChild(svgEl(`line`, {
+          x1: 0, y1: 0, x2: mx, y2: my,
+          class: `inst-protractor-ray`
+        }));
+        g.appendChild(svgEl(`circle`, {
+          cx: mx, cy: my, r: 4.5,
+          class: `inst-protractor-dot`
+        }));
+      }
+
+      parent.appendChild(g);
+    }
+
+    function drawCompass(parent, cx, cy, radiusPx, angleDeg, radiusLabelCm, opacity = 1) {
+      const g = svgEl(`g`, {
+        transform: `translate(${cx}, ${cy})`,
+        opacity: opacity
+      });
+
+      const tipX = radiusPx * Math.cos(rad(angleDeg));
+      const tipY = radiusPx * Math.sin(rad(angleDeg));
+
+      const midX = tipX / 2;
+      const midY = tipY / 2;
+      const armLen = Math.max(125, radiusPx * 0.72);
+      const halfSpan = radiusPx / 2;
+      const perpLen = Math.sqrt(Math.max(900, armLen * armLen - halfSpan * halfSpan));
+
+      let nx = tipY;
+      let ny = -tipX;
+      const nMag = Math.hypot(nx, ny) || 1;
+      nx /= nMag;
+      ny /= nMag;
+      if (ny > 0) {
+        nx = -nx;
+        ny = -ny;
+      }
+      const hingeX = midX + nx * perpLen * 0.45;
+      const hingeY = Math.min(0, midY) - Math.max(88, perpLen * 0.85);
+
+      g.appendChild(svgEl(`line`, { x1: 0, y1: -8, x2: hingeX, y2: hingeY, class: `inst-compass-leg` }));
+      g.appendChild(svgEl(`line`, { x1: 0, y1: -8, x2: hingeX, y2: hingeY, class: `inst-compass-leg-inner` }));
+      g.appendChild(svgEl(`line`, { x1: 0, y1: 0, x2: 0, y2: -10, class: `inst-compass-needle` }));
+
+      g.appendChild(svgEl(`line`, { x1: tipX, y1: tipY - 8, x2: hingeX, y2: hingeY, class: `inst-compass-leg` }));
+      g.appendChild(svgEl(`line`, { x1: tipX, y1: tipY - 8, x2: hingeX, y2: hingeY, class: `inst-compass-leg-inner` }));
+      g.appendChild(svgEl(`line`, { x1: tipX, y1: tipY, x2: tipX, y2: tipY - 10, class: `inst-compass-needle` }));
+
+      g.appendChild(svgEl(`rect`, { x: hingeX - 4, y: hingeY - 22, width: 8, height: 18, class: `inst-compass-handle` }));
+      g.appendChild(svgEl(`circle`, { cx: hingeX, cy: hingeY, r: 7, class: `inst-compass-hinge` }));
+
+      if (radiusLabelCm !== null) {
+        const bx = hingeX + 14;
+        const by = hingeY - 10;
+        g.appendChild(svgEl(`rect`, { x: bx, y: by - 13, width: 68, height: 18, class: `inst-radius-badge` }));
+        g.appendChild(svgEl(`text`, { x: bx + 6, y: by, class: `inst-radius-text` }, `r = ${fmt(radiusLabelCm)} cm`));
+      }
+
+      parent.appendChild(g);
+    }
+
+    /* =========================================================================
+       ROUGH SKETCH RENDERER (Step 1 center & corner thumbnail)
+       ========================================================================= */
+    function drawRoughSketch(parent, geo, isStepOne, progress) {
+      const [L1, L2, L3] = state.labels;
+      const v = state.values;
+
+      const box = isStepOne
+        ? { x: 145, y: 55, w: 430, h: 340 }
+        : { x: 548, y: 14, w: 158, h: 120 };
+
+      const g = svgEl(`g`, { opacity: isStepOne ? easeOutCubic(Math.min(1, progress * 2.2)) : 0.92 });
+      g.appendChild(svgEl(`rect`, { x: box.x, y: box.y, width: box.w, height: box.h, class: `svg-sketch-box` }));
+      g.appendChild(svgEl(`text`, {
+        x: box.x + 10,
+        y: box.y + (isStepOne ? 22 : 15),
+        class: `svg-sketch-title`
+      }, isStepOne ? `STEP 1 · ROUGH SKETCH (PLANNING)` : `ROUGH SKETCH`));
+
+      const ax = box.x + box.w * 0.22;
+      const ay = box.y + box.h * 0.78;
+      const bx = box.x + box.w * 0.78;
+      const by = ay;
+      let cx = box.x + box.w * 0.48;
+      const cy = box.y + box.h * 0.28;
+      if (geo.type === `rhs`) cx = ax;
+      else if (geo.type === `sas` && v[1] > 95) cx = box.x + box.w * 0.86;
+      else if (geo.type === `asa` && v[2] > 95) cx = box.x + box.w * 0.80;
+
+      const drawT = isStepOne ? Math.min(1, progress * 1.4) : 1;
+      const triD = `M ${ax} ${ay} L ${bx} ${by} L ${cx} ${cy} Z`;
+      const pathEl = svgEl(`path`, { d: triD, class: `svg-sketch-line` });
+      if (isStepOne && drawT < 1) {
+        pathEl.setAttribute(`stroke-dasharray`, `1200`);
+        pathEl.setAttribute(`stroke-dashoffset`, String(1200 * (1 - drawT)));
+      }
+      g.appendChild(pathEl);
+
+      if (geo.type === `rhs`) {
+        const s = isStepOne ? 16 : 8;
+        g.appendChild(svgEl(`polyline`, {
+          points: `${ax},${ay - s} ${ax + s},${ay - s} ${ax + s},${ay}`,
+          class: `geo-right-mark`
+        }));
+      }
+
+      if (!isStepOne || progress > 0.45) {
+        const fs = isStepOne ? 15 : 10;
+        const lbl = (x, y, txt, cls = `svg-sketch-label`) => {
+          const t = svgEl(`text`, { x, y, class: cls, 'text-anchor': `middle` }, txt);
+          t.style.fontSize = `${fs}px`;
+          return t;
+        };
+        g.appendChild(lbl(ax - 12 * (isStepOne ? 1 : 0.6), ay + 14 * (isStepOne ? 1 : 0.7), L1));
+        g.appendChild(lbl(bx + 12 * (isStepOne ? 1 : 0.6), by + 14 * (isStepOne ? 1 : 0.7), L2));
+        g.appendChild(lbl(cx, cy - 10 * (isStepOne ? 1 : 0.6), L3));
+
+        const mfs = isStepOne ? 13 : 8.5;
+        const mLbl = (x, y, txt) => {
+          const t = svgEl(`text`, { x, y, class: `svg-sketch-measure`, 'text-anchor': `middle` }, txt);
+          t.style.fontSize = `${mfs}px`;
+          return t;
+        };
+        g.appendChild(mLbl((ax + bx) / 2, ay + (isStepOne ? 22 : 12), `${fmt(v[0])} cm`));
+        if (geo.type === `sss`) {
+          g.appendChild(mLbl((ax + cx) / 2 - (isStepOne ? 28 : 14), (ay + cy) / 2, `${fmt(v[1])} cm`));
+          g.appendChild(mLbl((bx + cx) / 2 + (isStepOne ? 28 : 14), (by + cy) / 2, `${fmt(v[2])} cm`));
+        } else if (geo.type === `sas`) {
+          g.appendChild(mLbl(bx - (isStepOne ? 26 : 12), by - (isStepOne ? 12 : 6), `${fmt(v[1], 0)}°`));
+          g.appendChild(mLbl((bx + cx) / 2 + (isStepOne ? 28 : 14), (by + cy) / 2, `${fmt(v[2])} cm`));
+        } else if (geo.type === `asa`) {
+          g.appendChild(mLbl(ax + (isStepOne ? 28 : 12), ay - (isStepOne ? 12 : 5), `${fmt(v[1], 0)}°`));
+          g.appendChild(mLbl(bx - (isStepOne ? 28 : 12), by - (isStepOne ? 12 : 5), `${fmt(v[2], 0)}°`));
+        } else if (geo.type === `rhs`) {
+          g.appendChild(mLbl(ax + (isStepOne ? 26 : 13), ay - (isStepOne ? 18 : 9), `90°`));
+          g.appendChild(mLbl((bx + cx) / 2 + (isStepOne ? 30 : 14), (by + cy) / 2, `${fmt(v[1])} cm`));
+        } else if (geo.type === `ssa`) {
+          g.appendChild(mLbl(bx - (isStepOne ? 28 : 12), by - (isStepOne ? 12 : 6), `${fmt(v[1], 0)}°`));
+          g.appendChild(mLbl((ax + cx) / 2 - (isStepOne ? 28 : 14), (ay + cy) / 2, `${fmt(v[2])} cm`));
+        }
+      }
+      parent.appendChild(g);
+    }
+
+    /* =========================================================================
+       MAIN CANVAS RENDERER
+       ========================================================================= */
+    function renderCanvas() {
+      const geo = solveGeometry();
+      const vp = computeViewportTransform(geo);
+      const step = state.currentStep;
+      const t = state.stepProgress;
+
+      const gGrid = document.getElementById(`layer-grid`);
+      const gConst = document.getElementById(`layer-constructions`);
+      const gTri = document.getElementById(`layer-triangle`);
+      const gLbl = document.getElementById(`layer-labels`);
+      const gSketch = document.getElementById(`layer-rough-sketch`);
+      const gInst = document.getElementById(`layer-instruments`);
+
+      clearEl(gGrid);
+      clearEl(gConst);
+      clearEl(gTri);
+      clearEl(gLbl);
+      clearEl(gSketch);
+      clearEl(gInst);
+
+      const stepPx = vp.pxPerCm;
+      const halfStep = stepPx / 2;
+      for (let x = vp.originX % halfStep; x < CANVAS_W; x += halfStep) {
+        const isMajor = Math.abs(((x - vp.originX) / stepPx) - Math.round((x - vp.originX) / stepPx)) < 0.05;
+        gGrid.appendChild(svgEl(`line`, {
+          x1: x, y1: 0, x2: x, y2: CANVAS_H,
+          class: isMajor ? `svg-grid-major` : `svg-grid-minor`
+        }));
+      }
+      for (let y = vp.originY % halfStep; y < CANVAS_H; y += halfStep) {
+        const isMajor = Math.abs(((y - vp.originY) / stepPx) - Math.round((y - vp.originY) / stepPx)) < 0.05;
+        gGrid.appendChild(svgEl(`line`, {
+          x1: 0, y1: y, x2: CANVAS_W, y2: y,
+          class: isMajor ? `svg-grid-major` : `svg-grid-minor`
+        }));
+      }
+
+      drawRoughSketch(gSketch, geo, step === 0, t);
+      if (step === 0) return;
+
+      const [L1, L2, L3] = state.labels;
+      const S1 = vp.toSvg(geo.p1);
+      const S2 = vp.toSvg(geo.p2);
+      const S3 = geo.p3 ? vp.toSvg(geo.p3) : null;
+      const S3Alt = geo.p3Alt ? vp.toSvg(geo.p3Alt) : null;
+      const S3Mir = geo.p3Mirror ? vp.toSvg(geo.p3Mirror) : null;
+
+      const drawVertex = (pt, name, dx = 0, dy = 20, cls = `geo-vertex`) => {
+        gLbl.appendChild(svgEl(`circle`, { cx: pt.x, cy: pt.y, r: 4.5, class: cls }));
+        gLbl.appendChild(svgEl(`text`, { x: pt.x + dx, y: pt.y + dy, class: `geo-label`, 'text-anchor': `middle` }, name));
+      };
+
+      const baseT = step === 1 ? easeInOutQuad(Math.min(1, t / 0.85)) : 1;
+      const baseEndX = S1.x + (S2.x - S1.x) * baseT;
+      gTri.appendChild(svgEl(`line`, { x1: S1.x, y1: S1.y, x2: baseEndX, y2: S2.y, class: `geo-base` }));
+
+      drawVertex(S1, L1, -10, 22);
+      if (baseT > 0.92 || step > 1) {
+        drawVertex(S2, L2, 10, 22);
+        gLbl.appendChild(svgEl(`text`, {
+          x: (S1.x + S2.x) / 2,
+          y: S1.y + 22,
+          class: `geo-measure`,
+          'text-anchor': `middle`
+        }, `${fmt(geo.baseLen)} cm`));
+      }
+      if (step === 1) {
+        const rulerOp = t < 0.88 ? 1 : 1 - (t - 0.88) / 0.12;
+        drawRuler(gInst, S1.x, S1.y, 0, geo.baseLen, vp.pxPerCm, Math.max(0, rulerOp));
+        if (t < 0.92) drawPencil(gInst, baseEndX, S1.y);
+        return;
+      }
+
+      if (geo.type === `sss`) {
+        const r1Px = geo.leftLen * vp.pxPerCm;
+        const r2Px = geo.rightLen * vp.pxPerCm;
+        const full = state.showFullCircles;
+
+        let targetAngle1 = -55;
+        let targetAngle2 = -125;
+        if (S3) {
+          targetAngle1 = deg(Math.atan2(S3.y - S1.y, S3.x - S1.x));
+          targetAngle2 = deg(Math.atan2(S3.y - S2.y, S3.x - S2.x));
+        }
+        const arc1Start = full ? -90 : targetAngle1 - 36;
+        const arc1End = full ? 270 : targetAngle1 + 36;
+        const arc2Start = full ? -90 : targetAngle2 - 36;
+        const arc2End = full ? 270 : targetAngle2 + 36;
+
+        const a1T = step === 2 ? easeInOutQuad(Math.min(1, t / 0.85)) : 1;
+        const curAng1 = arc1Start + (arc1End - arc1Start) * a1T;
+        gConst.appendChild(svgEl(`path`, {
+          d: arcPath(S1.x, S1.y, r1Px, arc1Start, curAng1),
+          class: `geo-arc-1`
+        }));
+        if (step === 2) {
+          const compOp = t < 0.88 ? 1 : 1 - (t - 0.88) / 0.12;
+          drawCompass(gInst, S1.x, S1.y, r1Px, curAng1, geo.leftLen, Math.max(0, compOp));
+          return;
+        }
+
+        const a2T = step === 3 ? easeInOutQuad(Math.min(1, t / 0.85)) : 1;
+        const curAng2 = arc2Start + (arc2End - arc2Start) * a2T;
+        gConst.appendChild(svgEl(`path`, {
+          d: arcPath(S2.x, S2.y, r2Px, arc2Start, curAng2),
+          class: `geo-arc-2`
+        }));
+        if (step === 3) {
+          const compOp = t < 0.88 ? 1 : 1 - (t - 0.88) / 0.12;
+          drawCompass(gInst, S2.x, S2.y, r2Px, curAng2, geo.rightLen, Math.max(0, compOp));
+          if (t > 0.78 && S3) drawVertex(S3, L3, 0, -14, `geo-vertex-hit`);
+          return;
+        }
+
+        if (geo.valid && S3) {
+          const leg1T = easeInOutQuad(Math.min(1, t * 2));
+          const leg2T = easeInOutQuad(Math.max(0, Math.min(1, (t - 0.5) * 2)));
+
+          if (t > 0.85) {
+            gTri.insertBefore(svgEl(`polygon`, {
+              points: `${S1.x},${S1.y} ${S2.x},${S2.y} ${S3.x},${S3.y}`,
+              class: `geo-tri-fill`
+            }), gTri.firstChild);
+            if (full && S3Mir) {
+              gTri.insertBefore(svgEl(`polygon`, {
+                points: `${S1.x},${S1.y} ${S2.x},${S2.y} ${S3Mir.x},${S3Mir.y}`,
+                class: `geo-tri-fill-alt`
+              }), gTri.firstChild);
+              gTri.appendChild(svgEl(`line`, { x1: S1.x, y1: S1.y, x2: S3Mir.x, y2: S3Mir.y, class: `geo-edge-alt` }));
+              gTri.appendChild(svgEl(`line`, { x1: S2.x, y1: S2.y, x2: S3Mir.x, y2: S3Mir.y, class: `geo-edge-alt` }));
+              drawVertex(S3Mir, `${L3}'`, 0, 22, `geo-vertex-alt`);
+            }
+          }
+
+          const e1x = S1.x + (S3.x - S1.x) * leg1T;
+          const e1y = S1.y + (S3.y - S1.y) * leg1T;
+          gTri.appendChild(svgEl(`line`, { x1: S1.x, y1: S1.y, x2: e1x, y2: e1y, class: `geo-edge` }));
+          if (leg2T > 0) {
+            const e2x = S2.x + (S3.x - S2.x) * leg2T;
+            const e2y = S2.y + (S3.y - S2.y) * leg2T;
+            gTri.appendChild(svgEl(`line`, { x1: S2.x, y1: S2.y, x2: e2x, y2: e2y, class: `geo-edge` }));
+          }
+
+          drawVertex(S3, L3, 0, -14, `geo-vertex-hit`);
+          if (leg1T > 0.7) {
+            gLbl.appendChild(svgEl(`text`, {
+              x: (S1.x + S3.x) / 2 - 22, y: (S1.y + S3.y) / 2 - 4,
+              class: `geo-measure geo-measure-arc1`, 'text-anchor': `middle`
+            }, `${fmt(geo.leftLen)} cm`));
+          }
+          if (leg2T > 0.7) {
+            gLbl.appendChild(svgEl(`text`, {
+              x: (S2.x + S3.x) / 2 + 22, y: (S2.y + S3.y) / 2 - 4,
+              class: `geo-measure geo-measure-arc2`, 'text-anchor': `middle`
+            }, `${fmt(geo.rightLen)} cm`));
+          }
+
+          if (t < 0.5) {
+            const ang1 = deg(Math.atan2(S3.y - S1.y, S3.x - S1.x));
+            drawRuler(gInst, S1.x, S1.y, ang1, geo.leftLen, vp.pxPerCm, 0.95);
+            drawPencil(gInst, e1x, e1y);
+          } else if (t < 0.96) {
+            const ang2 = deg(Math.atan2(S3.y - S2.y, S3.x - S2.x));
+            drawRuler(gInst, S2.x, S2.y, ang2, geo.rightLen, vp.pxPerCm, 0.95);
+            drawPencil(gInst, S2.x + (S3.x - S2.x) * leg2T, S2.y + (S3.y - S2.y) * leg2T);
+          }
+        } else {
+          if (S3) drawVertex(S3, L3, 0, -14, `geo-vertex-hit`);
+          gLbl.appendChild(svgEl(`text`, {
+            x: (S1.x + S2.x) / 2,
+            y: S1.y - 46,
+            class: `geo-measure geo-measure-error`,
+            'text-anchor': `middle`
+          }, geo.degenerate ? `Arcs touch on base (${fmt(geo.leftLen)} + ${fmt(geo.rightLen)} = ${fmt(geo.baseLen)} cm)` : `Arcs never intersect — impossible triangle!`));
+        }
+        return;
+      }
+
+      if (geo.type === `sas`) {
+        const rayAngleDeg = -(180 - geo.angleDeg);
+        const rayLenPx = Math.max(geo.armLen + 2.0, 5.5) * vp.pxPerCm;
+        const rayEndX = S2.x + rayLenPx * Math.cos(rad(rayAngleDeg));
+        const rayEndY = S2.y + rayLenPx * Math.sin(rad(rayAngleDeg));
+
+        const sectorR = 32;
+        gConst.appendChild(svgEl(`path`, {
+          d: `M ${S2.x - sectorR} ${S2.y} A ${sectorR} ${sectorR} 0 0 1 ${S2.x + sectorR * Math.cos(rad(rayAngleDeg))} ${S2.y + sectorR * Math.sin(rad(rayAngleDeg))} L ${S2.x} ${S2.y} Z`,
+          class: `geo-angle-sector`
+        }));
+        gLbl.appendChild(svgEl(`text`, {
+          x: S2.x - 42 * Math.cos(rad(geo.angleDeg / 2)),
+          y: S2.y - 42 * Math.sin(rad(geo.angleDeg / 2)) + 4,
+          class: `geo-measure geo-measure-ray`,
+          'text-anchor': `middle`
+        }, `${fmt(geo.angleDeg, 0)}°`));
+
+        const rayT = step === 2 ? easeInOutQuad(Math.max(0, Math.min(1, (t - 0.35) / 0.55))) : 1;
+        const curRx = S2.x + (rayEndX - S2.x) * rayT;
+        const curRy = S2.y + (rayEndY - S2.y) * rayT;
+        gConst.appendChild(svgEl(`line`, { x1: S2.x, y1: S2.y, x2: curRx, y2: curRy, class: `geo-ray` }));
+        if (rayT > 0.7) {
+          gLbl.appendChild(svgEl(`text`, { x: rayEndX, y: rayEndY - 8, class: `geo-label` }, `X`));
+        }
+        if (step === 2) {
+          const protOp = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
+          drawProtractor(gInst, S2.x, S2.y, geo.angleDeg, false, Math.max(0, protOp));
+          if (t >= 0.35 && t < 0.92) drawPencil(gInst, curRx, curRy);
+          return;
+        }
+
+        const rPx = geo.armLen * vp.pxPerCm;
+        const aStart = rayAngleDeg - 28;
+        const aEnd = rayAngleDeg + 28;
+        const arcT = step === 3 ? easeInOutQuad(Math.min(1, t / 0.85)) : 1;
+        const curA = aStart + (aEnd - aStart) * arcT;
+        gConst.appendChild(svgEl(`path`, { d: arcPath(S2.x, S2.y, rPx, aStart, curA), class: `geo-arc-1` }));
+        if (step === 3) {
+          const compOp = t < 0.88 ? 1 : 1 - (t - 0.88) / 0.12;
+          drawCompass(gInst, S2.x, S2.y, rPx, curA, geo.armLen, Math.max(0, compOp));
+          if (t > 0.75) drawVertex(S3, L3, 0, -14, `geo-vertex-hit`);
+          return;
+        }
+
+        const closeT = easeInOutQuad(Math.min(1, t / 0.85));
+        if (t > 0.85) {
+          gTri.insertBefore(svgEl(`polygon`, {
+            points: `${S1.x},${S1.y} ${S2.x},${S2.y} ${S3.x},${S3.y}`,
+            class: `geo-tri-fill`
+          }), gTri.firstChild);
+        }
+        gTri.appendChild(svgEl(`line`, { x1: S2.x, y1: S2.y, x2: S3.x, y2: S3.y, class: `geo-edge` }));
+        const cx = S3.x + (S1.x - S3.x) * closeT;
+        const cy = S3.y + (S1.y - S3.y) * closeT;
+        gTri.appendChild(svgEl(`line`, { x1: S3.x, y1: S3.y, x2: cx, y2: cy, class: `geo-edge` }));
+        drawVertex(S3, L3, 0, -14, `geo-vertex-hit`);
+        gLbl.appendChild(svgEl(`text`, {
+          x: (S2.x + S3.x) / 2 + 22, y: (S2.y + S3.y) / 2 - 4,
+          class: `geo-measure geo-measure-arc1`, 'text-anchor': `middle`
+        }, `${fmt(geo.armLen)} cm`));
+        if (closeT > 0.7) {
+          gLbl.appendChild(svgEl(`text`, {
+            x: (S1.x + S3.x) / 2 - 22, y: (S1.y + S3.y) / 2 - 4,
+            class: `geo-measure geo-measure-ray`, 'text-anchor': `middle`
+          }, `${fmt(geo.thirdSide, 1)} cm`));
+        }
+
+        if (t < 0.92) {
+          const rAng = deg(Math.atan2(S1.y - S3.y, S1.x - S3.x));
+          drawRuler(gInst, S3.x, S3.y, rAng, geo.thirdSide, vp.pxPerCm, 0.95);
+          drawPencil(gInst, cx, cy);
+        }
+        return;
+      }
+
+      if (geo.type === `asa`) {
+        const ray1Deg = -geo.ang1Deg;
+        const ray2Deg = -(180 - geo.ang2Deg);
+        const ray1LenPx = geo.valid ? Math.max(geo.d1 + 1.6, 5.5) * vp.pxPerCm : 7.5 * vp.pxPerCm;
+        const ray2LenPx = geo.valid ? Math.max(geo.d2 + 1.6, 5.5) * vp.pxPerCm : 7.5 * vp.pxPerCm;
+
+        const sr = 30;
+        gConst.appendChild(svgEl(`path`, {
+          d: `M ${S1.x + sr} ${S1.y} A ${sr} ${sr} 0 0 0 ${S1.x + sr * Math.cos(rad(ray1Deg))} ${S1.y + sr * Math.sin(rad(ray1Deg))} L ${S1.x} ${S1.y} Z`,
+          class: `geo-angle-sector`
+        }));
+        gLbl.appendChild(svgEl(`text`, {
+          x: S1.x + 42 * Math.cos(rad(geo.ang1Deg / 2)),
+          y: S1.y - 42 * Math.sin(rad(geo.ang1Deg / 2)) + 4,
+          class: `geo-measure geo-measure-ray`, 'text-anchor': `middle`
+        }, `${fmt(geo.ang1Deg, 0)}°`));
+
+        const r1T = step === 2 ? easeInOutQuad(Math.max(0, Math.min(1, (t - 0.35) / 0.55))) : 1;
+        const r1EndX = S1.x + ray1LenPx * Math.cos(rad(ray1Deg)) * r1T;
+        const r1EndY = S1.y + ray1LenPx * Math.sin(rad(ray1Deg)) * r1T;
+        gConst.appendChild(svgEl(`line`, { x1: S1.x, y1: S1.y, x2: r1EndX, y2: r1EndY, class: `geo-ray` }));
+        if (r1T > 0.75) {
+          gLbl.appendChild(svgEl(`text`, {
+            x: S1.x + ray1LenPx * Math.cos(rad(ray1Deg)),
+            y: S1.y + ray1LenPx * Math.sin(rad(ray1Deg)) - 8,
+            class: `geo-label`
+          }, `X`));
+        }
+        if (step === 2) {
+          const op = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
+          drawProtractor(gInst, S1.x, S1.y, geo.ang1Deg, true, Math.max(0, op));
+          if (t >= 0.35 && t < 0.92) drawPencil(gInst, r1EndX, r1EndY);
+          return;
+        }
+
+        gConst.appendChild(svgEl(`path`, {
+          d: `M ${S2.x - sr} ${S2.y} A ${sr} ${sr} 0 0 1 ${S2.x + sr * Math.cos(rad(ray2Deg))} ${S2.y + sr * Math.sin(rad(ray2Deg))} L ${S2.x} ${S2.y} Z`,
+          class: `geo-angle-sector-2`
+        }));
+        gLbl.appendChild(svgEl(`text`, {
+          x: S2.x - 42 * Math.cos(rad(geo.ang2Deg / 2)),
+          y: S2.y - 42 * Math.sin(rad(geo.ang2Deg / 2)) + 4,
+          class: `geo-measure`, 'text-anchor': `middle`
+        }, `${fmt(geo.ang2Deg, 0)}°`));
+
+        const r2T = step === 3 ? easeInOutQuad(Math.max(0, Math.min(1, (t - 0.35) / 0.55))) : 1;
+        const r2EndX = S2.x + ray2LenPx * Math.cos(rad(ray2Deg)) * r2T;
+        const r2EndY = S2.y + ray2LenPx * Math.sin(rad(ray2Deg)) * r2T;
+        gConst.appendChild(svgEl(`line`, { x1: S2.x, y1: S2.y, x2: r2EndX, y2: r2EndY, class: `geo-ray-2` }));
+        if (r2T > 0.75) {
+          gLbl.appendChild(svgEl(`text`, {
+            x: S2.x + ray2LenPx * Math.cos(rad(ray2Deg)),
+            y: S2.y + ray2LenPx * Math.sin(rad(ray2Deg)) - 8,
+            class: `geo-label`
+          }, `Y`));
+        }
+        if (step === 3) {
+          const op = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
+          drawProtractor(gInst, S2.x, S2.y, geo.ang2Deg, false, Math.max(0, op));
+          if (t >= 0.35 && t < 0.92) drawPencil(gInst, r2EndX, r2EndY);
+          return;
+        }
+
+        if (geo.valid && S3) {
+          const fillT = easeOutCubic(t);
+          gTri.insertBefore(svgEl(`polygon`, {
+            points: `${S1.x},${S1.y} ${S2.x},${S2.y} ${S3.x},${S3.y}`,
+            class: `geo-tri-fill`,
+            opacity: fillT
+          }), gTri.firstChild);
+          gTri.appendChild(svgEl(`line`, { x1: S1.x, y1: S1.y, x2: S3.x, y2: S3.y, class: `geo-edge` }));
+          gTri.appendChild(svgEl(`line`, { x1: S2.x, y1: S2.y, x2: S3.x, y2: S3.y, class: `geo-edge` }));
+          drawVertex(S3, L3, 0, -14, `geo-vertex-hit`);
+          gLbl.appendChild(svgEl(`text`, {
+            x: S3.x, y: S3.y + 24,
+            class: `geo-measure geo-measure-ray`, 'text-anchor': `middle`
+          }, `${fmt(geo.ang3Deg, 0)}°`));
+        } else {
+          gLbl.appendChild(svgEl(`text`, {
+            x: (S1.x + S2.x) / 2, y: 76,
+            class: `geo-measure geo-measure-error`, 'text-anchor': `middle`
+          }, `Rays diverge (${fmt(geo.ang1Deg, 0)}° + ${fmt(geo.ang2Deg, 0)}° = ${fmt(geo.ang1Deg + geo.ang2Deg, 0)}° ≥ 180°)`));
+        }
+        return;
+      }
+
+      if (geo.type === `rhs`) {
+        const rayLenPx = Math.max(geo.oppSide || 5, 5.5) * vp.pxPerCm + 42;
+        const sq = 14;
+        gConst.appendChild(svgEl(`polyline`, {
+          points: `${S1.x},${S1.y - sq} ${S1.x + sq},${S1.y - sq} ${S1.x + sq},${S1.y}`,
+          class: `geo-right-mark`
+        }));
+        gLbl.appendChild(svgEl(`text`, { x: S1.x + 26, y: S1.y - 16, class: `geo-measure geo-measure-ray` }, `90°`));
+
+        const rT = step === 2 ? easeInOutQuad(Math.max(0, Math.min(1, (t - 0.35) / 0.55))) : 1;
+        const ry = S1.y - rayLenPx * rT;
+        gConst.appendChild(svgEl(`line`, { x1: S1.x, y1: S1.y, x2: S1.x, y2: ry, class: `geo-ray` }));
+        if (rT > 0.75) gLbl.appendChild(svgEl(`text`, { x: S1.x - 14, y: S1.y - rayLenPx + 6, class: `geo-label` }, `X`));
+        if (step === 2) {
+          const op = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
+          drawProtractor(gInst, S1.x, S1.y, 90, true, Math.max(0, op));
+          if (t >= 0.35 && t < 0.92) drawPencil(gInst, S1.x, ry);
+          return;
+        }
+
+        const hypPx = geo.hypLen * vp.pxPerCm;
+        const targetDeg = S3 ? deg(Math.atan2(S3.y - S2.y, S3.x - S2.x)) : -140;
+        const aStart = targetDeg - 28;
+        const aEnd = targetDeg + 28;
+        const aT = step === 3 ? easeInOutQuad(Math.min(1, t / 0.85)) : 1;
+        const curA = aStart + (aEnd - aStart) * aT;
+        gConst.appendChild(svgEl(`path`, { d: arcPath(S2.x, S2.y, hypPx, aStart, curA), class: `geo-arc-1` }));
+        if (step === 3) {
+          const op = t < 0.88 ? 1 : 1 - (t - 0.88) / 0.12;
+          drawCompass(gInst, S2.x, S2.y, hypPx, curA, geo.hypLen, Math.max(0, op));
+          if (t > 0.78 && S3) drawVertex(S3, L3, -14, 0, `geo-vertex-hit`);
+          return;
+        }
+
+        if (geo.valid && S3) {
+          const hT = easeInOutQuad(Math.min(1, t / 0.85));
+          if (t > 0.85) {
+            gTri.insertBefore(svgEl(`polygon`, {
+              points: `${S1.x},${S1.y} ${S2.x},${S2.y} ${S3.x},${S3.y}`,
+              class: `geo-tri-fill`
+            }), gTri.firstChild);
+          }
+          gTri.appendChild(svgEl(`line`, { x1: S1.x, y1: S1.y, x2: S3.x, y2: S3.y, class: `geo-edge` }));
+          const hx = S2.x + (S3.x - S2.x) * hT;
+          const hy = S2.y + (S3.y - S2.y) * hT;
+          gTri.appendChild(svgEl(`line`, { x1: S2.x, y1: S2.y, x2: hx, y2: hy, class: `geo-edge` }));
+          drawVertex(S3, L3, -14, 0, `geo-vertex-hit`);
+          gLbl.appendChild(svgEl(`text`, {
+            x: S1.x - 26, y: (S1.y + S3.y) / 2,
+            class: `geo-measure geo-measure-ray`, 'text-anchor': `middle`
+          }, `${fmt(geo.oppSide, 1)} cm`));
+          if (hT > 0.65) {
+            gLbl.appendChild(svgEl(`text`, {
+              x: (S2.x + S3.x) / 2 + 24, y: (S2.y + S3.y) / 2 - 6,
+              class: `geo-measure geo-measure-arc1`, 'text-anchor': `middle`
+            }, `${fmt(geo.hypLen)} cm`));
+          }
+          if (t < 0.92) {
+            const rAng = deg(Math.atan2(S3.y - S2.y, S3.x - S2.x));
+            drawRuler(gInst, S2.x, S2.y, rAng, geo.hypLen, vp.pxPerCm, 0.95);
+            drawPencil(gInst, hx, hy);
+          }
+        } else {
+          gLbl.appendChild(svgEl(`text`, {
+            x: (S1.x + S2.x) / 2, y: S1.y - 60,
+            class: `geo-measure geo-measure-error`, 'text-anchor': `middle`
+          }, `Arc falls short of perpendicular ray (${fmt(geo.hypLen)} cm ≤ ${fmt(geo.baseLen)} cm)`));
+        }
+        return;
+      }
+
+      // Case 5: SSA (Ambiguous Case)
+      const rayDeg = -(180 - geo.angleDeg);
+      const maxRayCm = Math.max(geo.roots[0] || 6, geo.baseLen + 2.2, 6.5);
+      const rayPx = maxRayCm * vp.pxPerCm;
+      const rEndX = S2.x + rayPx * Math.cos(rad(rayDeg));
+      const rEndY = S2.y + rayPx * Math.sin(rad(rayDeg));
+
+      const sr = 30;
+      gConst.appendChild(svgEl(`path`, {
+        d: `M ${S2.x - sr} ${S2.y} A ${sr} ${sr} 0 0 1 ${S2.x + sr * Math.cos(rad(rayDeg))} ${S2.y + sr * Math.sin(rad(rayDeg))} L ${S2.x} ${S2.y} Z`,
+        class: `geo-angle-sector`
+      }));
+      gLbl.appendChild(svgEl(`text`, {
+        x: S2.x - 42 * Math.cos(rad(geo.angleDeg / 2)),
+        y: S2.y - 42 * Math.sin(rad(geo.angleDeg / 2)) + 4,
+        class: `geo-measure geo-measure-ray`, 'text-anchor': `middle`
+      }, `${fmt(geo.angleDeg, 0)}°`));
+
+      const rT = step === 2 ? easeInOutQuad(Math.max(0, Math.min(1, (t - 0.35) / 0.55))) : 1;
+      const curRx = S2.x + (rEndX - S2.x) * rT;
+      const curRy = S2.y + (rEndY - S2.y) * rT;
+      gConst.appendChild(svgEl(`line`, { x1: S2.x, y1: S2.y, x2: curRx, y2: curRy, class: `geo-ray` }));
+      if (rT > 0.75) gLbl.appendChild(svgEl(`text`, { x: rEndX - 10, y: rEndY - 8, class: `geo-label` }, `X`));
+      if (step === 2) {
+        const op = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
+        drawProtractor(gInst, S2.x, S2.y, geo.angleDeg, false, Math.max(0, op));
+        if (t >= 0.35 && t < 0.92) drawPencil(gInst, curRx, curRy);
+        return;
+      }
+
+      const oppPx = geo.oppLen * vp.pxPerCm;
+      let aStart = -125, aEnd = -15;
+      if (S3 && S3Alt) {
+        const d1 = deg(Math.atan2(S3.y - S1.y, S3.x - S1.x));
+        const d2 = deg(Math.atan2(S3Alt.y - S1.y, S3Alt.x - S1.x));
+        aStart = Math.min(d1, d2) - 22;
+        aEnd = Math.max(d1, d2) + 22;
+      } else if (S3) {
+        const d1 = deg(Math.atan2(S3.y - S1.y, S3.x - S1.x));
+        aStart = d1 - 35;
+        aEnd = d1 + 35;
+      } else {
+        aStart = -110;
+        aEnd = -10;
+      }
+      const aT = step === 3 ? easeInOutQuad(Math.min(1, t / 0.85)) : 1;
+      const curA = aStart + (aEnd - aStart) * aT;
+      gConst.appendChild(svgEl(`path`, { d: arcPath(S1.x, S1.y, oppPx, aStart, curA), class: `geo-arc-1` }));
+      if (step === 3) {
+        const op = t < 0.88 ? 1 : 1 - (t - 0.88) / 0.12;
+        drawCompass(gInst, S1.x, S1.y, oppPx, curA, geo.oppLen, Math.max(0, op));
+        if (t > 0.78) {
+          if (S3) drawVertex(S3, L3, 0, -14, `geo-vertex-hit`);
+          if (S3Alt) drawVertex(S3Alt, `${L3}'`, 0, -14, `geo-vertex-alt`);
+        }
+        return;
+      }
+
+      if (geo.triangleCount === 0) {
+        gLbl.appendChild(svgEl(`text`, {
+          x: (S1.x + S2.x) / 2, y: S1.y - 68,
+          class: `geo-measure geo-measure-error`, 'text-anchor': `middle`
+        }, `Arc never intersects ray ${L2}X (0 triangles)`));
+        return;
+      }
+
+      const j1T = geo.triangleCount === 2 ? easeInOutQuad(Math.min(1, t * 2)) : easeInOutQuad(Math.min(1, t / 0.85));
+      const j2T = geo.triangleCount === 2 ? easeInOutQuad(Math.max(0, Math.min(1, (t - 0.5) * 2))) : 0;
+
+      if (t > 0.85 && S3) {
+        gTri.insertBefore(svgEl(`polygon`, {
+          points: `${S1.x},${S1.y} ${S2.x},${S2.y} ${S3.x},${S3.y}`,
+          class: `geo-tri-fill`
+        }), gTri.firstChild);
+      }
+
+      gTri.appendChild(svgEl(`line`, { x1: S2.x, y1: S2.y, x2: S3.x, y2: S3.y, class: `geo-edge` }));
+      const j1x = S1.x + (S3.x - S1.x) * j1T;
+      const j1y = S1.y + (S3.y - S1.y) * j1T;
+      gTri.appendChild(svgEl(`line`, { x1: S1.x, y1: S1.y, x2: j1x, y2: j1y, class: `geo-edge` }));
+      drawVertex(S3, L3, 0, -14, `geo-vertex-hit`);
+      if (j1T > 0.6) {
+        gLbl.appendChild(svgEl(`text`, {
+          x: (S1.x + S3.x) / 2 - 22, y: (S1.y + S3.y) / 2 - 6,
+          class: `geo-measure geo-measure-arc1`, 'text-anchor': `middle`
+        }, `${fmt(geo.oppLen)} cm`));
+      }
+
+      if (geo.triangleCount === 2 && S3Alt) {
+        if (j2T > 0) {
+          const j2x = S1.x + (S3Alt.x - S1.x) * j2T;
+          const j2y = S1.y + (S3Alt.y - S1.y) * j2T;
+          gTri.appendChild(svgEl(`line`, { x1: S1.x, y1: S1.y, x2: j2x, y2: j2y, class: `geo-edge-alt` }));
+          if (j2T > 0.6) {
+            gLbl.appendChild(svgEl(`text`, {
+              x: (S1.x + S3Alt.x) / 2 + 22, y: (S1.y + S3Alt.y) / 2 - 6,
+              class: `geo-measure`, 'text-anchor': `middle`
+            }, `${fmt(geo.oppLen)} cm`));
+          }
+        }
+        drawVertex(S3Alt, `${L3}'`, 12, -12, `geo-vertex-alt`);
+        if (t < 0.5) {
+          const a1 = deg(Math.atan2(S3.y - S1.y, S3.x - S1.x));
+          drawRuler(gInst, S1.x, S1.y, a1, geo.oppLen, vp.pxPerCm, 0.95);
+          drawPencil(gInst, j1x, j1y);
+        } else if (t < 0.96) {
+          const a2 = deg(Math.atan2(S3Alt.y - S1.y, S3Alt.x - S1.x));
+          drawRuler(gInst, S1.x, S1.y, a2, geo.oppLen, vp.pxPerCm, 0.95);
+          drawPencil(gInst, S1.x + (S3Alt.x - S1.x) * j2T, S1.y + (S3Alt.y - S1.y) * j2T);
+        }
+      } else if (t < 0.92) {
+        const a1 = deg(Math.atan2(S3.y - S1.y, S3.x - S1.x));
+        drawRuler(gInst, S1.x, S1.y, a1, geo.oppLen, vp.pxPerCm, 0.95);
+        drawPencil(gInst, j1x, j1y);
+      }
+    }
+
+    /* =========================================================================
+       UI SYNCHRONIZATION & CONTROLS
+       ========================================================================= */
+    function renderUI() {
+      const info = CASE_INFO[state.activeCase];
+      const geo = solveGeometry();
+      const steps = buildSteps(geo);
+
+      Object.keys(CASE_INFO).forEach((key) => {
+        const tab = document.getElementById(`tab-${key}`);
+        if (tab) tab.setAttribute(`aria-selected`, String(key === state.activeCase));
+      });
+
+      const badge = document.getElementById(`header-case-badge`);
+      if (badge) badge.textContent = info.code;
+
+      const heading = document.getElementById(`case-heading`);
+      if (heading) heading.textContent = info.heading;
+
+      const vTag = document.getElementById(`validity-tag`);
+      if (vTag) {
+        vTag.textContent = geo.statusTag;
+        vTag.className = `status-tag status-tag--${geo.statusType}`;
+      }
+
+      const altWrap = document.getElementById(`legend-alt-wrap`);
+      if (altWrap) {
+        const showAlt = (geo.type === `ssa` && geo.triangleCount === 2) || (geo.type === `sss` && state.showFullCircles && geo.valid);
+        altWrap.style.display = showAlt ? `inline-flex` : `none`;
+      }
+
+      const diagBox = document.getElementById(`diagnostic-box`);
+      const diagTitle = document.getElementById(`diagnostic-title`);
+      const diagBody = document.getElementById(`diagnostic-body`);
+      if (diagBox && diagTitle && diagBody) {
+        diagBox.className = geo.statusType === `error` ? `inset inset--error`
+          : geo.statusType === `warning` ? `inset inset--warning`
+            : `inset inset--positive`;
+        diagTitle.textContent = geo.diagTitle;
+        diagBody.textContent = geo.diagBody;
+      }
+
+      const figRow = document.getElementById(`figures-row`);
+      if (figRow) {
+        const [L1, L2, L3] = state.labels;
+        const tiles = [];
+        tiles.push({ label: `Instruments`, value: info.instruments, sub: `Three measurements` });
+        if (geo.type === `ssa`) {
+          tiles.push({ label: `Outcome`, value: `${geo.triangleCount} ${geo.triangleCount === 1 ? `Triangle` : `Triangles`}`, sub: geo.classification });
+          tiles.push({ label: `Perp. Height`, value: `${fmt(geo.hPerp, 2)} cm`, sub: `${L1} to ray ${L2}X` });
+          if (geo.triangleCount >= 1) {
+            tiles.push({ label: `Side ${L2}${L3}`, value: `${fmt(geo.roots[0], 2)} cm`, sub: geo.triangleCount === 2 ? `Alt ${L2}${L3}' = ${fmt(geo.roots[1], 2)} cm` : `Unique ray cut` });
+          }
+        } else {
+          tiles.push({ label: `Classification`, value: geo.classification, sub: geo.valid ? `Constructible` : `Invalid inputs` });
+          if (geo.valid && geo.angles) {
+            tiles.push({ label: `Angles`, value: `${fmt(geo.angles[0], 0)}° · ${fmt(geo.angles[1], 0)}° · ${fmt(geo.angles[2], 0)}°`, sub: `Sum = 180°` });
+          }
+          if (geo.type === `rhs` && geo.valid) {
+            tiles.push({ label: `3rd Side (${L1}${L3})`, value: `${fmt(geo.oppSide, 2)} cm`, sub: `√(${fmt(geo.hypLen)}² − ${fmt(geo.baseLen)}²)` });
+          } else if (geo.type === `sas`) {
+            tiles.push({ label: `3rd Side (${L1}${L3})`, value: `${fmt(geo.thirdSide, 2)} cm`, sub: `Law of Cosines` });
+          }
+        }
+        figRow.innerHTML = tiles.map((tile) => `
+          <div class="figure-tile">
+            <div class="figure-label">${tile.label}</div>
+            <div class="figure-value">${tile.value}</div>
+            <div class="figure-sub">${tile.sub}</div>
+          </div>
+        `).join(``);
+      }
+
+      const strip = document.getElementById(`step-strip`);
+      if (strip) {
+        strip.innerHTML = steps.map((st, idx) => `
+          <button type="button" class="step-pill"
+            aria-current="${idx === state.currentStep ? `step` : `false`}"
+            data-done="${idx < state.currentStep ? `true` : `false`}"
+            onclick="jumpToStep(${idx})">
+            <span class="step-badge">${idx + 1}</span>
+            <span class="step-pill-label">${st.instrument}</span>
+          </button>
+        `).join(``);
+      }
+
+      const guide = document.getElementById(`steps-guide`);
+      if (guide) {
+        guide.innerHTML = steps.map((st, idx) => `
+          <button type="button" class="step-card" data-active="${idx === state.currentStep}" onclick="jumpToStep(${idx})">
+            <div class="step-card-header">
+              <div class="step-card-title-wrap">
+                <span class="step-badge">${idx + 1}</span>
+                <span class="step-card-title">${st.title}</span>
+              </div>
+              <span class="instrument-tag">${st.instrument}</span>
+            </div>
+            <p class="step-card-desc">${st.desc}</p>
+          </button>
+        `).join(``);
+      }
+
+      const btnPrev = document.getElementById(`btn-prev`);
+      const btnNext = document.getElementById(`btn-next`);
+      const btnPlayLbl = document.getElementById(`btn-play-label`);
+      const iconPlay = document.getElementById(`icon-play`);
+      if (btnPrev) btnPrev.disabled = state.currentStep === 0 && !state.isPlaying;
+      if (btnNext) btnNext.disabled = state.currentStep === 4 && state.stepProgress >= 1;
+      if (btnPlayLbl) btnPlayLbl.textContent = state.isPlaying ? `Pause` : (state.currentStep === 4 && state.stepProgress >= 1 ? `Replay All` : `Play Construction`);
+      if (iconPlay) {
+        iconPlay.innerHTML = state.isPlaying
+          ? `<rect x="3" y="2" width="4" height="12"></rect><rect x="9" y="2" width="4" height="12"></rect>`
+          : `<polygon points="3,2 14,8 3,14"></polygon>`;
+      }
+
+      const fullWrap = document.getElementById(`full-circles-wrap`);
+      const fullChk = document.getElementById(`chk-full-circles`);
+      if (fullWrap) fullWrap.style.display = state.activeCase === `sss` ? `flex` : `none`;
+      if (fullChk) fullChk.checked = state.showFullCircles;
+
+      renderCanvas();
+    }
+
+    function renderControlsForCase() {
+      const info = CASE_INFO[state.activeCase];
+      const sel = document.getElementById(`preset-select`);
+      const promptEl = document.getElementById(`preset-prompt`);
+      const paramsEl = document.getElementById(`params-container`);
+
+      if (sel) {
+        const opts = info.presets.map((p) => `<option value="${p.id}">${p.name}</option>`).join(``);
+        sel.innerHTML = opts + `<option value="custom">Custom Triangle Measurements</option>`;
+        sel.value = state.presetId;
+      }
+
+      const activePreset = info.presets.find((p) => p.id === state.presetId);
+      if (promptEl) {
+        promptEl.textContent = activePreset
+          ? activePreset.prompt
+          : `Custom measurements active — adjust sliders below to test any triangle.`;
+      }
+
+      if (paramsEl) {
+        paramsEl.innerHTML = info.params.map((pm, idx) => `
+          <div class="param-row">
+            <label class="field-label" for="num-${pm.id}">${pm.label}</label>
+            <div class="param-inputs">
+              <input type="range" id="range-${pm.id}" class="range-input"
+                min="${pm.min}" max="${pm.max}" step="${pm.step}" value="${state.values[idx]}"
+                aria-label="${pm.label} slider"
+                oninput="syncFromSlider(${idx}, this.value)">
+              <input type="number" id="num-${pm.id}" class="number-input"
+                min="${pm.min}" max="${pm.max}" step="${pm.step}" value="${state.values[idx]}"
+                oninput="syncFromNumber(${idx}, this.value)">
+            </div>
+          </div>
+        `).join(``);
+      }
+    }
+
+    function renderExerciseTable() {
+      const tbody = document.getElementById(`exercises-tbody`);
+      if (!tbody) return;
+      const rows = [];
+      const typeNames = {
+        sss: `SSS (§ 9.1)`,
+        sas: `SAS (§ 9.2)`,
+        asa: `ASA (§ 9.3)`,
+        rhs: `RHS (§ 9.4)`,
+        ssa: `SSA (§ 9.5)`
+      };
+      Object.keys(CASE_INFO).forEach((caseKey) => {
+        CASE_INFO[caseKey].presets.forEach((p) => {
+          rows.push(`
+            <tr>
+              <td><strong>${p.name.split(`:`)[0]}</strong></td>
+              <td>${typeNames[caseKey]}</td>
+              <td>${p.name.split(`:`).slice(1).join(`:`).trim()}</td>
+              <td>${p.prompt}</td>
+              <td>
+                <button type="button" class="button button--secondary button--compact"
+                  onclick="loadExerciseFromTable('${caseKey}', '${p.id}')">
+                  Load &amp; Animate
+                </button>
+              </td>
+            </tr>
+          `);
+        });
+      });
+      tbody.innerHTML = rows.join(``);
+    }
+
+    /* =========================================================================
+       ANIMATION LOOP
+       ========================================================================= */
+    function stopAnimation() {
+      state.isPlaying = false;
+      if (state.rafId !== null) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+    }
+
+    function startStepAnimation(continuous = false) {
+      if (state.rafId !== null) cancelAnimationFrame(state.rafId);
+
+      if (prefersReducedMotion()) {
+        state.isPlaying = false;
+        state.stepProgress = 1;
+        if (continuous) state.currentStep = 4;
+        renderUI();
+        return;
+      }
+
+      state.isPlaying = true;
+      state.lastFrameTime = performance.now();
+      const singleStepOnly = !continuous;
+
+      function tick(now) {
+        const dt = Math.min(80, now - state.lastFrameTime);
+        state.lastFrameTime = now;
+        const duration = STEP_DURATION_MS / state.speed;
+        state.stepProgress += dt / duration;
+
+        if (state.stepProgress >= 1) {
+          if (singleStepOnly || state.currentStep >= 4) {
+            state.stepProgress = 1;
+            state.isPlaying = false;
+            state.rafId = null;
+            renderUI();
+            return;
+          }
+          state.currentStep += 1;
+          state.stepProgress = 0;
+          renderUI();
+        } else {
+          renderCanvas();
+        }
+
+        if (state.isPlaying) {
+          state.rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      renderUI();
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    /* =========================================================================
+       EVENT HANDLERS
+       ========================================================================= */
+    function selectCase(caseKey) {
+      if (!CASE_INFO[caseKey]) return;
+      stopAnimation();
+      state.activeCase = caseKey;
+      const firstPreset = CASE_INFO[caseKey].presets[0];
+      state.presetId = firstPreset.id;
+      state.labels = firstPreset.labels.slice();
+      state.values = firstPreset.values.slice();
+      state.currentStep = 0;
+      state.stepProgress = 0;
+      renderControlsForCase();
+      startStepAnimation(true);
+      saveAppState();
+    }
+
+    function loadPreset(presetId) {
+      const info = CASE_INFO[state.activeCase];
+      const found = info.presets.find((p) => p.id === presetId);
+      if (!found) return;
+      stopAnimation();
+      state.presetId = found.id;
+      state.labels = found.labels.slice();
+      state.values = found.values.slice();
+      state.currentStep = 0;
+      state.stepProgress = 0;
+      renderControlsForCase();
+      startStepAnimation(true);
+      saveAppState();
+    }
+
+    function loadExerciseFromTable(caseKey, presetId) {
+      if (!CASE_INFO[caseKey]) return;
+      const found = CASE_INFO[caseKey].presets.find((p) => p.id === presetId);
+      if (!found) return;
+      stopAnimation();
+      state.activeCase = caseKey;
+      state.presetId = found.id;
+      state.labels = found.labels.slice();
+      state.values = found.values.slice();
+      state.currentStep = 0;
+      state.stepProgress = 0;
+      renderControlsForCase();
+      startStepAnimation(true);
+      saveAppState();
+      const topEl = document.querySelector(`.tabs-nav`);
+      if (topEl) topEl.scrollIntoView({ behavior: prefersReducedMotion() ? `auto` : `smooth`, block: `start` });
+    }
+
+    function syncFromSlider(idx, rawVal) {
+      const numVal = parseFloat(rawVal);
+      if (!Number.isFinite(numVal)) return;
+      stopAnimation();
+      state.values[idx] = numVal;
+      state.presetId = `custom`;
+      const pm = CASE_INFO[state.activeCase].params[idx];
+      const numInput = document.getElementById(`num-${pm.id}`);
+      if (numInput) numInput.value = numVal;
+      const sel = document.getElementById(`preset-select`);
+      if (sel) sel.value = `custom`;
+      const promptEl = document.getElementById(`preset-prompt`);
+      if (promptEl) promptEl.textContent = `Custom measurements active — adjust sliders below to test any triangle.`;
+      state.stepProgress = 1;
+      renderUI();
+      saveAppState();
+    }
+
+    function syncFromNumber(idx, rawVal) {
+      const pm = CASE_INFO[state.activeCase].params[idx];
+      let numVal = parseFloat(rawVal);
+      if (!Number.isFinite(numVal)) return;
+      numVal = Math.max(pm.min, Math.min(pm.max, numVal));
+      stopAnimation();
+      state.values[idx] = numVal;
+      state.presetId = `custom`;
+      const rangeInput = document.getElementById(`range-${pm.id}`);
+      if (rangeInput) rangeInput.value = numVal;
+      const sel = document.getElementById(`preset-select`);
+      if (sel) sel.value = `custom`;
+      const promptEl = document.getElementById(`preset-prompt`);
+      if (promptEl) promptEl.textContent = `Custom measurements active — adjust sliders below to test any triangle.`;
+      state.stepProgress = 1;
+      renderUI();
+      saveAppState();
+    }
+
+    function toggleFullCircles(checked) {
+      state.showFullCircles = Boolean(checked);
+      stopAnimation();
+      state.currentStep = 2;
+      state.stepProgress = 0;
+      startStepAnimation(true);
+      saveAppState();
+    }
+
+    function togglePlay() {
+      if (state.isPlaying) {
+        stopAnimation();
+        renderUI();
+        return;
+      }
+      if (state.currentStep >= 4 && state.stepProgress >= 1) {
+        state.currentStep = 0;
+        state.stepProgress = 0;
+      } else if (state.stepProgress >= 1) {
+        state.currentStep = Math.min(4, state.currentStep + 1);
+        state.stepProgress = 0;
+      }
+      startStepAnimation(true);
+    }
+
+    function prevStep() {
+      stopAnimation();
+      if (state.currentStep > 0) {
+        state.currentStep -= 1;
+      }
+      state.stepProgress = 0;
+      startStepAnimation(false);
+    }
+
+    function nextStep() {
+      stopAnimation();
+      if (state.currentStep < 4) {
+        state.currentStep += 1;
+      }
+      state.stepProgress = 0;
+      startStepAnimation(false);
+    }
+
+    function replayAll() {
+      stopAnimation();
+      state.currentStep = 0;
+      state.stepProgress = 0;
+      startStepAnimation(true);
+    }
+
+    function jumpToStep(idx) {
+      if (idx < 0 || idx > 4) return;
+      stopAnimation();
+      state.currentStep = idx;
+      state.stepProgress = 0;
+      startStepAnimation(false);
+    }
+
+    function setSpeed(spd) {
+      state.speed = spd;
+      const map = { 0.75: `speed-075`, 1: `speed-100`, 1.5: `speed-150` };
+      Object.keys(map).forEach((k) => {
+        const btn = document.getElementById(map[k]);
+        if (btn) {
+          if (Number(k) === spd) btn.classList.add(`button--active-chip`);
+          else btn.classList.remove(`button--active-chip`);
+        }
+      });
+      saveAppState();
+    }
+
+    /* =========================================================================
+       INITIALIZATION
+       ========================================================================= */
+    function initApp() {
+      restoreAuthorPhoto();
+      const saved = loadAppState();
+      if (saved && saved.activeCase && CASE_INFO[saved.activeCase]) {
+        state.activeCase = saved.activeCase;
+        state.presetId = saved.presetId || CASE_INFO[saved.activeCase].presets[0].id;
+        if (Array.isArray(saved.labels) && saved.labels.length === 3) state.labels = saved.labels;
+        if (Array.isArray(saved.values) && saved.values.length >= 2) state.values = saved.values;
+        if (typeof saved.showFullCircles === `boolean`) state.showFullCircles = saved.showFullCircles;
+        if (typeof saved.speed === `number`) state.speed = saved.speed;
+      }
+
+      renderExerciseTable();
+      renderControlsForCase();
+      setSpeed(state.speed);
+      state.currentStep = 0;
+      state.stepProgress = 0;
+      startStepAnimation(true);
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
