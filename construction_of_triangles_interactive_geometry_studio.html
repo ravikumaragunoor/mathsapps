@@ -973,6 +973,9 @@
             <button type="button" class="button button--secondary button--compact" id="speed-075" onclick="setSpeed(0.75)">0.75×</button>
             <button type="button" class="button button--secondary button--compact button--active-chip" id="speed-100" onclick="setSpeed(1)">1×</button>
             <button type="button" class="button button--secondary button--compact" id="speed-150" onclick="setSpeed(1.5)">1.5×</button>
+            <button type="button" class="button button--secondary button--compact button--active-chip" id="btn-voice" onclick="toggleVoice()" title="Toggle spoken step explanations">
+              <span id="btn-voice-label">Voice: On</span>
+            </button>
           </div>
         </div>
 
@@ -1400,6 +1403,8 @@
       stepProgress: 1,     // 0..1 within current step
       isPlaying: false,
       speed: 1,
+      voiceEnabled: true,
+      lastSpokenKey: ``,
       lastFrameTime: 0,
       rafId: null
     };
@@ -1449,6 +1454,83 @@
     }
 
     /* =========================================================================
+       VOICEOVER (Web Speech API)
+       ========================================================================= */
+    function formatSpeechText(text) {
+      return text
+        .replace(/Δ/g, `triangle `)
+        .replace(/∠/g, `angle `)
+        .replace(/°/g, ` degrees`)
+        .replace(/\bcm\b/g, `centimetres`)
+        .replace(/≈/g, `approximately `)
+        .replace(/≥/g, `greater than or equal to `)
+        .replace(/≤/g, `less than or equal to `)
+        .replace(/√/g, `square root of `)
+        .replace(/−/g, `minus `)
+        .replace(/!/g, `.`);
+    }
+
+    function stopSpeech() {
+      try {
+        if (`speechSynthesis` in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (_err) {
+        // Safe ignore
+      }
+    }
+
+    function speakStep(stepIdx, force = false) {
+      if (!state.voiceEnabled || !(`speechSynthesis` in window)) return;
+      const key = `${state.activeCase}|${state.presetId}|${state.values.join(`,`)}|${stepIdx}`;
+      if (!force && state.lastSpokenKey === key) return;
+      state.lastSpokenKey = key;
+
+      try {
+        const geo = solveGeometry();
+        const steps = buildSteps(geo);
+        const st = steps[stepIdx];
+        if (!st) return;
+
+        window.speechSynthesis.cancel();
+        const spoken = `Step ${stepIdx + 1}. ${formatSpeechText(st.title)}. ${formatSpeechText(st.desc)}`;
+        const utter = new SpeechSynthesisUtterance(spoken);
+        utter.lang = `en-IN`;
+        utter.rate = Math.max(0.8, Math.min(1.25, state.speed * 0.95));
+        utter.pitch = 1.0;
+
+        // Prefer a clear English voice if available
+        const voices = window.speechSynthesis.getVoices();
+        const preferred = voices.find((v) => v.lang === `en-IN`)
+          || voices.find((v) => v.lang.startsWith(`en-GB`))
+          || voices.find((v) => v.lang.startsWith(`en-US`))
+          || voices.find((v) => v.lang.startsWith(`en`));
+        if (preferred) utter.voice = preferred;
+
+        window.speechSynthesis.speak(utter);
+      } catch (_err) {
+        // Safe ignore if browser blocks speech
+      }
+    }
+
+    function toggleVoice() {
+      state.voiceEnabled = !state.voiceEnabled;
+      const btn = document.getElementById(`btn-voice`);
+      const lbl = document.getElementById(`btn-voice-label`);
+      if (lbl) lbl.textContent = state.voiceEnabled ? `Voice: On` : `Voice: Off`;
+      if (btn) {
+        if (state.voiceEnabled) {
+          btn.classList.add(`button--active-chip`);
+          speakStep(state.currentStep, true);
+        } else {
+          btn.classList.remove(`button--active-chip`);
+          stopSpeech();
+        }
+      }
+      saveAppState();
+    }
+
+    /* =========================================================================
        STATE PERSISTENCE (localStorage)
        ========================================================================= */
     function saveAppState() {
@@ -1460,7 +1542,8 @@
           values: state.values,
           showFullCircles: state.showFullCircles,
           currentStep: state.currentStep,
-          speed: state.speed
+          speed: state.speed,
+          voiceEnabled: state.voiceEnabled
         }));
       } catch (_err) {
         // Ignore storage errors (private browsing, sandboxed iframes, etc.)
@@ -3007,6 +3090,7 @@
         cancelAnimationFrame(state.rafId);
         state.rafId = null;
       }
+      stopSpeech();
     }
 
     function startStepAnimation(continuous = false) {
@@ -3017,12 +3101,15 @@
         state.stepProgress = 1;
         if (continuous) state.currentStep = 4;
         renderUI();
+        speakStep(state.currentStep, true);
         return;
       }
 
       state.isPlaying = true;
       state.lastFrameTime = performance.now();
       const singleStepOnly = !continuous;
+
+      speakStep(state.currentStep, true);
 
       function tick(now) {
         const dt = Math.min(80, now - state.lastFrameTime);
@@ -3041,6 +3128,7 @@
           state.currentStep += 1;
           state.stepProgress = 0;
           renderUI();
+          speakStep(state.currentStep, true);
         } else {
           renderCanvas();
         }
@@ -3226,6 +3314,15 @@
         if (Array.isArray(saved.values) && saved.values.length >= 2) state.values = saved.values;
         if (typeof saved.showFullCircles === `boolean`) state.showFullCircles = saved.showFullCircles;
         if (typeof saved.speed === `number`) state.speed = saved.speed;
+        if (typeof saved.voiceEnabled === `boolean`) state.voiceEnabled = saved.voiceEnabled;
+      }
+
+      const vBtn = document.getElementById(`btn-voice`);
+      const vLbl = document.getElementById(`btn-voice-label`);
+      if (vLbl) vLbl.textContent = state.voiceEnabled ? `Voice: On` : `Voice: Off`;
+      if (vBtn) {
+        if (state.voiceEnabled) vBtn.classList.add(`button--active-chip`);
+        else vBtn.classList.remove(`button--active-chip`);
       }
 
       renderExerciseTable();
