@@ -1,0 +1,3239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="bauhaus">
+  <title>Construction of Quadrilaterals — Interactive Drafting Workshop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Bauhaus) */
+      --background: #f5f0e8;
+      --surface-container-low: #f2ede5;
+      --surface-container: #eee9e0;
+      --surface-container-high: #e8e3da;
+      --paper-white: #faf7f2;
+
+      /* Ink */
+      --on-surface: #1a1a1a;
+      --on-surface-variant: #4a4a4a;
+
+      /* Lines */
+      --outline: #1a1a1a;
+      --outline-variant: #d0cbc3;
+
+      /* Accents */
+      --primary: #1a1a1a;
+      --on-primary: #ffffff;
+      --primary-container: #ffcc00;
+      --on-primary-container: #1a1a1a;
+      --secondary: #e63b2e;
+      --tertiary: #0055ff;
+      --error: #cc0000;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #136f45;
+      --positive-bg: #dff2e8;
+      --warning: #9a7300;
+      --warning-bg: #fff3cc;
+      --error-bg: #fde8e8;
+
+      /* Instrument & Geometry tokens */
+      --ruler-fill: rgba(255, 224, 102, 0.88);
+      --protractor-fill: rgba(214, 232, 255, 0.78);
+      --compass-metal: #3a3f45;
+      --compass-accent: #0055ff;
+      --arc-primary: #0055ff;
+      --arc-secondary: #e63b2e;
+      --edge-final: #1a1a1a;
+      --edge-guide: #6e6a64;
+
+      /* Data series */
+      --data-1: #e63b2e;
+      --data-2: #0055ff;
+      --data-3: #1a1a1a;
+      --data-4: #9a7300;
+      --data-context: #b5afa5;
+
+      /* Focus */
+      --focus: #0055ff;
+
+      /* Fonts */
+      --font-headline: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Grotesk', sans-serif;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(2rem, 1.5rem + 2.2vw, 3.1rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --border-thick: 3px solid var(--outline);
+      --border-medium: 2px solid var(--outline);
+      --offset-shadow: 5px 5px 0 var(--outline);
+      --offset-shadow-sm: 3px 3px 0 var(--outline);
+      --rule-heavy: 6px solid var(--outline);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+    }
+    header { position: static !important; }
+    button, input, select { font-family: inherit; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Author Credit Badge (Prepared by Ravi Kumar Agunoor) */
+    .author-card {
+      border: var(--border-thick);
+      background: var(--paper-white);
+      box-shadow: var(--offset-shadow-sm);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex-wrap: nowrap;
+    }
+    .author-photo-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .author-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .author-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      line-height: 1.2;
+    }
+    .author-kicker {
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+    }
+    .author-name {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--on-surface);
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+    }
+    .author-role {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .author-phone {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-label);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--secondary);
+      text-decoration: none;
+      margin-top: 2px;
+    }
+    .author-phone:hover {
+      text-decoration: underline;
+    }
+
+    /* Masthead */
+    .masthead {
+      border-top: var(--rule-heavy);
+      border-bottom: var(--border-thick);
+      padding-block: var(--space-lg) var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .masthead-right {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      align-items: stretch;
+    }
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .masthead h1 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .masthead h1 mark {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding-inline: var(--space-xs);
+      box-decoration-break: clone;
+    }
+    .masthead-lede {
+      margin: 0;
+      max-width: 66ch;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+    .masthead-stat {
+      border: var(--border-thick);
+      background: var(--surface-container-low);
+      box-shadow: var(--offset-shadow-sm);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-md);
+    }
+    .masthead-stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .masthead-stat-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    /* Navigation Tabs */
+    .tab-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: stretch;
+    }
+    .tab-btn {
+      appearance: none;
+      cursor: pointer;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--offset-shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      text-align: left;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-2px, -2px);
+      box-shadow: var(--offset-shadow);
+    }
+    .tab-btn.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      transform: translate(0, 0);
+      box-shadow: var(--offset-shadow-sm);
+    }
+    .tab-btn.active:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tab-code {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .tab-name {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.84rem;
+      line-height: 1.2;
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .block {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+    }
+    .block--accent-blue {
+      border-top: var(--space-sm) solid var(--tertiary);
+    }
+    .block--accent-red {
+      border-top: var(--space-sm) solid var(--secondary);
+    }
+
+    /* Stage Header */
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--border-medium);
+      margin-bottom: var(--space-md);
+    }
+    .stage-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .stage-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .tag {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px var(--space-sm);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+    }
+    .tag--blue {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .tag--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag--black {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .stage-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .stage-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      cursor: pointer;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--background);
+      color: var(--on-surface);
+      box-shadow: var(--offset-shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-1px, -1px);
+    }
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn--primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn--primary:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn--toggle-on {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .btn--compact {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    /* SVG Drafting Board */
+    .canvas-frame {
+      position: relative;
+      border: var(--border-thick);
+      background: var(--paper-white);
+      min-height: 460px;
+      width: 100%;
+      overflow: hidden;
+    }
+    .drafting-svg {
+      display: block;
+      width: 100%;
+      height: 480px;
+      user-select: none;
+    }
+    .grid-line {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+    }
+    .grid-line-major {
+      stroke: var(--data-context);
+      stroke-width: 1.2;
+    }
+    .geom-ray {
+      stroke: var(--edge-guide);
+      stroke-width: 1.75;
+      stroke-dasharray: 6 5;
+      fill: none;
+    }
+    .geom-arc-primary {
+      stroke: var(--arc-primary);
+      stroke-width: 2.25;
+      stroke-dasharray: 6 4;
+      fill: none;
+    }
+    .geom-arc-secondary {
+      stroke: var(--arc-secondary);
+      stroke-width: 2.25;
+      stroke-dasharray: 6 4;
+      fill: none;
+    }
+    .geom-diagonal {
+      stroke: var(--tertiary);
+      stroke-width: 2.25;
+      stroke-dasharray: 8 5;
+      fill: none;
+    }
+    .geom-edge {
+      stroke: var(--edge-final);
+      stroke-width: 3.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+    .geom-quad-fill {
+      fill: var(--primary-container);
+      fill-opacity: 0.16;
+      stroke: none;
+    }
+    .geom-angle-wedge {
+      fill: var(--secondary);
+      fill-opacity: 0.16;
+      stroke: var(--secondary);
+      stroke-width: 2;
+    }
+    .vertex-dot {
+      fill: var(--background);
+      stroke: var(--on-surface);
+      stroke-width: 2.75;
+    }
+    .vertex-dot-active {
+      fill: var(--primary-container);
+      stroke: var(--on-surface);
+      stroke-width: 3;
+    }
+    .vertex-label {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 16px;
+      fill: var(--on-surface);
+    }
+    .dim-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 12px;
+      fill: var(--on-surface);
+    }
+    .dim-pill-bg {
+      fill: var(--paper-white);
+      fill-opacity: 0.92;
+      stroke: var(--outline);
+      stroke-width: 1.5;
+    }
+    .rough-box-bg {
+      fill: var(--background);
+      stroke: var(--outline);
+      stroke-width: 2;
+    }
+    .rough-title {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      fill: var(--on-surface);
+    }
+    .rough-line {
+      stroke: var(--on-surface);
+      stroke-width: 1.8;
+      fill: none;
+    }
+    .rough-diag {
+      stroke: var(--tertiary);
+      stroke-width: 1.4;
+      stroke-dasharray: 4 3;
+      fill: none;
+    }
+    .rough-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 10px;
+      fill: var(--on-surface);
+    }
+
+    /* Instrument SVG styles */
+    .inst-ruler-body {
+      fill: var(--ruler-fill);
+      stroke: var(--outline);
+      stroke-width: 2;
+    }
+    .inst-ruler-tick {
+      stroke: var(--outline);
+      stroke-width: 1.3;
+    }
+    .inst-ruler-num {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 9px;
+      fill: var(--on-surface);
+      text-anchor: middle;
+    }
+    .inst-protractor-body {
+      fill: var(--protractor-fill);
+      stroke: var(--outline);
+      stroke-width: 2;
+    }
+    .inst-protractor-inner {
+      fill: var(--paper-white);
+      fill-opacity: 0.65;
+      stroke: var(--outline);
+      stroke-width: 1.25;
+    }
+    .inst-protractor-tick {
+      stroke: var(--outline);
+      stroke-width: 1.2;
+    }
+    .inst-protractor-num {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 8.5px;
+      fill: var(--on-surface);
+      text-anchor: middle;
+    }
+    .inst-compass-leg {
+      stroke: var(--compass-metal);
+      stroke-width: 5.5;
+      stroke-linecap: round;
+    }
+    .inst-compass-leg-inner {
+      stroke: var(--surface-container-high);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+    }
+    .inst-compass-hinge {
+      fill: var(--primary-container);
+      stroke: var(--outline);
+      stroke-width: 2.5;
+    }
+    .inst-compass-needle {
+      stroke: var(--secondary);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+    }
+    .inst-compass-pencil {
+      stroke: var(--tertiary);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+    }
+    .inst-pencil-dot {
+      fill: var(--tertiary);
+      stroke: var(--outline);
+      stroke-width: 1.5;
+    }
+
+    /* Instrument Readout Bar & Transport Controls */
+    .instrument-readout {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-medium);
+      background: var(--background);
+    }
+    .readout-text {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border: var(--border-medium);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--tertiary);
+      width: 0%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .transport-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .transport-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .speed-group {
+      display: inline-flex;
+      border: var(--border-medium);
+      background: var(--background);
+    }
+    .speed-btn {
+      appearance: none;
+      cursor: pointer;
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      border: 0;
+      border-right: var(--border-medium);
+      background: transparent;
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+    }
+    .speed-btn:last-child { border-right: 0; }
+    .speed-btn.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Right Column: Steps & Controls */
+    .side-stack {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .panel-heading {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 var(--space-sm) 0;
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--border-thick);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Presets */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .preset-btn {
+      appearance: none;
+      cursor: pointer;
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .preset-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .preset-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Steps List */
+    .steps-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .step-item {
+      border: var(--border-medium);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: start;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .step-item:hover {
+      transform: translate(-2px, -1px);
+      box-shadow: var(--offset-shadow-sm);
+    }
+    .step-item.active {
+      background: var(--primary-container);
+      box-shadow: var(--offset-shadow-sm);
+    }
+    .step-item.done .step-num {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .step-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      margin-bottom: 3px;
+    }
+    .step-inst-tag {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 1px 6px;
+      border: 1.5px solid var(--outline);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .step-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .step-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--on-surface);
+      line-height: 1.45;
+    }
+
+    /* Parameter Controls */
+    .params-grid {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .param-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 82px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .param-label-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .param-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--tertiary);
+      height: 28px;
+      cursor: pointer;
+    }
+    .num-input {
+      width: 100%;
+      height: 40px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 0;
+      border-bottom: var(--border-thick);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .num-input:focus {
+      border-bottom-color: var(--tertiary);
+    }
+
+    /* Alert / Validity Banner */
+    .validity-box {
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-thick);
+      margin-bottom: var(--space-md);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .validity-box--ok {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .validity-box--error {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+    .validity-box--warn {
+      background: var(--warning-bg);
+      color: var(--on-surface);
+    }
+
+    /* Uniqueness Lab & Classification Cards */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .family-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .family-card {
+      border: var(--border-thick);
+      background: var(--background);
+      padding: var(--space-md);
+      box-shadow: var(--offset-shadow-sm);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .family-card h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin: 0;
+    }
+    .family-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Property Key-Value Strip */
+    .prop-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: var(--space-sm);
+    }
+    .prop-table th, .prop-table td {
+      padding: var(--space-xs) var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      text-align: left;
+      font-size: 0.85rem;
+    }
+    .prop-table th {
+      font-family: var(--font-label);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: var(--border-thick);
+      background: var(--surface-container-high);
+    }
+    .prop-table td:last-child {
+      font-family: var(--font-label);
+      font-weight: 700;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Footer source note */
+    .source-footer {
+      border-top: var(--rule-heavy);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 960px) {
+      .workspace, .lab-grid {
+        grid-template-columns: 1fr;
+      }
+      .masthead {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .author-card {
+        flex-wrap: wrap;
+      }
+      .drafting-svg {
+        height: 360px;
+      }
+      .canvas-frame {
+        min-height: 360px;
+      }
+      .block {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Masthead -->
+    <header class="masthead">
+      <div>
+        <span class="kicker">Class VIII Geometry · Interactive Drafting Workshop</span>
+        <h1>Construction of <mark>Quadrilaterals</mark></h1>
+        <p class="masthead-lede">
+          Step-by-step animated geometric constructions using a ruler, protractor, and compass. Select any of the six construction cases from Chapter 3, adjust side lengths and angles, and watch each instrument construct a unique quadrilateral from five independent measurements.
+        </p>
+      </div>
+
+      <div class="masthead-right">
+        <!-- Prepared By Author Card -->
+        <div class="author-card" aria-label="Prepared by Ravi Kumar Agunoor">
+          <div class="author-photo-wrap">
+            <img id="author-photo-img" src="https://placehold.co/136x136/ffcc00/1a1a1a?text=RKA" alt="Ravi Kumar Agunoor" onerror="this.src='https://placehold.co/136x136/ffcc00/1a1a1a?text=RKA'">
+          </div>
+          <div class="author-info">
+            <span class="author-kicker">Prepared By</span>
+            <span class="author-name">Ravi Kumar Agunoor</span>
+            <span class="author-role">TGT Mathematics</span>
+            <a class="author-phone" href="tel:8333966609">8333966609</a>
+          </div>
+        </div>
+
+        <div class="masthead-stat">
+          <div>
+            <span class="masthead-stat-label">Rule of Uniqueness</span>
+            <div class="masthead-stat-label" style="font-size:0.65rem; text-transform:none;">Required for congruence</div>
+          </div>
+          <span class="masthead-stat-value">5 Measures</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tab Bar: One tab per construction type + Uniqueness Lab -->
+    <nav class="tab-strip" role="tablist" aria-label="Quadrilateral construction types" id="tab-strip"></nav>
+
+    <!-- Main Construction Workspace (Tabs 0..5) -->
+    <main id="construction-workspace" class="workspace">
+      <!-- Left: Animated Drafting Stage -->
+      <section class="block block--accent-blue" aria-label="Interactive drafting canvas">
+        <div class="stage-header">
+          <div class="stage-title-group">
+            <div class="stage-badge-row">
+              <span class="tag tag--blue" id="stage-code">3.2.1 · S.S.S.S.A</span>
+              <span class="tag tag--yellow" id="stage-step-badge">Step 1 of 6</span>
+            </div>
+            <h2 class="stage-title" id="stage-title">Quadrilateral PQRS</h2>
+          </div>
+          <div class="stage-toggles">
+            <button type="button" class="btn btn--compact btn--toggle-on" id="btn-toggle-instruments" onclick="toggleInstruments()">
+              <i data-lucide="compass" aria-hidden="true"></i>
+              <span>Instruments: ON</span>
+            </button>
+            <button type="button" class="btn btn--compact btn--toggle-on" id="btn-toggle-rough" onclick="toggleRoughSketch()">
+              <i data-lucide="pencil-ruler" aria-hidden="true"></i>
+              <span>Rough Sketch: ON</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-frame">
+          <svg id="drafting-svg" class="drafting-svg" viewBox="0 0 760 500" role="img" aria-label="Animated geometric construction canvas">
+            <g id="layer-grid"></g>
+            <g id="layer-fill"></g>
+            <g id="layer-guides"></g>
+            <g id="layer-arcs"></g>
+            <g id="layer-angles"></g>
+            <g id="layer-edges"></g>
+            <g id="layer-labels"></g>
+            <g id="layer-vertices"></g>
+            <g id="layer-instruments"></g>
+            <g id="layer-rough"></g>
+          </svg>
+        </div>
+
+        <div class="instrument-readout" aria-live="polite">
+          <span class="readout-text" id="instrument-readout">ROUGH SKETCH · Reviewing 5 given measurements</span>
+          <span class="tag tag--black" id="instrument-pill">SKETCH</span>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="step-progress-fill"></div>
+        </div>
+
+        <div class="transport-bar">
+          <div class="transport-group">
+            <button type="button" class="btn" id="btn-prev" onclick="prevStep()" aria-label="Previous step">
+              <i data-lucide="chevron-left" aria-hidden="true"></i>
+              <span>Prev</span>
+            </button>
+            <button type="button" class="btn btn--primary" id="btn-play" onclick="togglePlayAll()" aria-label="Play all steps">
+              <i data-lucide="play" aria-hidden="true"></i>
+              <span>Play All</span>
+            </button>
+            <button type="button" class="btn" id="btn-next" onclick="nextStep()" aria-label="Next step">
+              <span>Next</span>
+              <i data-lucide="chevron-right" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn" id="btn-replay" onclick="replayCurrentStep()" aria-label="Replay current step">
+              <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+              <span>Replay Step</span>
+            </button>
+          </div>
+          <div class="speed-group" role="group" aria-label="Animation speed">
+            <button type="button" class="speed-btn" id="spd-075" onclick="setSpeed(0.75)">0.75×</button>
+            <button type="button" class="speed-btn active" id="spd-100" onclick="setSpeed(1)">1×</button>
+            <button type="button" class="speed-btn" id="spd-175" onclick="setSpeed(1.75)">1.75×</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Steps & Interactive Parameters -->
+      <aside class="side-stack">
+        <section class="block block--accent-red">
+          <h2 class="panel-heading">
+            <span>Steps of Construction</span>
+            <span class="tag tag--black" id="preset-label">Example</span>
+          </h2>
+          <div class="preset-row" id="preset-row" role="group" aria-label="Textbook examples and exercises"></div>
+          <div id="validity-banner" class="validity-box validity-box--ok"></div>
+          <ol class="steps-list" id="steps-list"></ol>
+        </section>
+
+        <section class="block">
+          <h2 class="panel-heading">
+            <span>Adjust Measurements</span>
+            <button type="button" class="btn btn--compact" onclick="resetPresetParams()">Reset</button>
+          </h2>
+          <div class="params-grid" id="params-grid"></div>
+          <table class="prop-table" aria-label="Constructed figure summary">
+            <thead>
+              <tr>
+                <th>Verified Property</th>
+                <th>Value</th>
+              </tr>
+            </thead>
+            <tbody id="verified-tbody"></tbody>
+          </table>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Tab 7: Why 5 Measurements? Uniqueness Lab & Quadrilateral Family -->
+    <section id="uniqueness-workspace" class="hidden">
+      <div class="lab-grid">
+        <div class="block block--accent-blue">
+          <div class="stage-header">
+            <div class="stage-title-group">
+              <div class="stage-badge-row">
+                <span class="tag tag--blue">3.0 · Sticks Activity</span>
+                <span class="tag tag--yellow" id="lab-status-tag">4 Measurements (Flexible)</span>
+              </div>
+              <h2 class="stage-title">Kamal &amp; Joseph's 8 cm × 6 cm Frame</h2>
+            </div>
+            <button type="button" class="btn btn--primary" id="btn-toggle-stick" onclick="toggleFifthStick()">
+              <i data-lucide="lock" aria-hidden="true"></i>
+              <span>Insert 5th Stick (BD)</span>
+            </button>
+          </div>
+
+          <div class="canvas-frame">
+            <svg id="lab-svg" class="drafting-svg" viewBox="0 0 700 420" role="img" aria-label="Interactive four-stick linkage and fifth-stick locking simulation"></svg>
+          </div>
+
+          <div class="instrument-readout">
+            <span class="readout-text" id="lab-readout">Tilt Angle = 90° · Sides remain 8 cm, 6 cm, 8 cm, 6 cm</span>
+            <span class="tag tag--black" id="lab-shape-pill">Rectangle</span>
+          </div>
+        </div>
+
+        <div class="side-stack">
+          <div class="block block--accent-red">
+            <h2 class="panel-heading"><span>Push Along the Breadth</span></h2>
+            <p id="lab-explanation">
+              With only four sticks (8 cm, 6 cm, 8 cm, 6 cm), pushing the top edge tilts the frame into infinitely many different parallelograms without changing any stick length. Four measurements do <strong>not</strong> make a unique quadrilateral.
+            </p>
+            <div class="param-row" style="margin-top: var(--space-md);">
+              <div class="param-label-wrap">
+                <label class="param-label" for="lab-angle-slider">Frame Tilt Angle ∠A (45° – 135°)</label>
+                <input type="range" id="lab-angle-slider" min="45" max="135" step="1" value="90" oninput="syncLabAngleFromSlider(this.value)">
+              </div>
+              <input type="number" id="lab-angle-num" class="num-input" min="45" max="135" step="1" value="90" oninput="syncLabAngleFromNumber(this.value)">
+            </div>
+            <table class="prop-table" style="margin-top: var(--space-md);">
+              <thead>
+                <tr>
+                  <th>Measurement</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="lab-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="block">
+            <h2 class="panel-heading"><span>Why 5 Measurements Work</span></h2>
+            <p style="margin:0;">
+              Adding the 5th stick along diagonal <strong>BD</strong> splits the quadrilateral into two rigid triangles (<strong>△ABD</strong> and <strong>△BCD</strong>). Because a triangle is uniquely fixed by its three sides (SSS), the entire quadrilateral locks and cannot deform.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <section class="block" style="margin-top: var(--space-lg);">
+        <h2 class="panel-heading"><span>3.1 Quadrilateral Classification Hierarchy</span></h2>
+        <div class="family-grid" id="family-grid"></div>
+      </section>
+    </section>
+
+    <footer class="source-footer">
+      <span><strong>Source Basis:</strong> Chapter 3 — Construction of Quadrilaterals (Class VIII Mathematics: Sections 3.0–3.2.6, Examples 1–9, Exercises 3.1–3.6).</span>
+      <span><strong>Prepared By:</strong> RAVI KUMAR AGUNOOR, TGT Mathematics · <strong>8333966609</strong></span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       DATA & CONSTRUCTION DEFINITIONS (backtick literals for safety)
+       ========================================================================= */
+    const TABS = [
+      {
+        id: `ssssa`,
+        code: `3.2.1 · S.S.S.S.A`,
+        shortName: `4 Sides, 1 Angle`,
+        presets: [
+          {
+            label: `Example 1: PQRS`,
+            title: `Quadrilateral PQRS`,
+            vertices: [`P`, `Q`, `R`, `S`],
+            params: { pq: 4.5, qr: 5.2, rs: 5.5, ps: 4.0, angQ: 120 },
+            paramMeta: [
+              { key: `pq`, label: `Base PQ (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `qr`, label: `Side QR (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `rs`, label: `Side RS (cm)`, min: 2.5, max: 8.0, step: 0.1 },
+              { key: `ps`, label: `Side PS (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `angQ`, label: `Angle ∠RQP (°)`, min: 35, max: 145, step: 1 }
+            ]
+          },
+          {
+            label: `Example 2: Parallelogram ABCD`,
+            title: `Parallelogram ABCD`,
+            vertices: [`B`, `A`, `D`, `C`],
+            params: { pq: 5.0, qr: 3.5, rs: 5.0, ps: 3.5, angQ: 60 },
+            note: `Using parallelogram property: opposite sides are equal (CD = AB = 5 cm, BC = AD = 3.5 cm), giving 5 measurements.`,
+            paramMeta: [
+              { key: `pq`, label: `Side AB (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `qr`, label: `Side AD (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `rs`, label: `Opposite CD (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `ps`, label: `Opposite BC (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `angQ`, label: `Angle ∠A (°)`, min: 35, max: 145, step: 1 }
+            ]
+          },
+          {
+            label: `Ex 3.1(a): ABCD`,
+            title: `Quadrilateral ABCD`,
+            vertices: [`B`, `A`, `D`, `C`],
+            params: { pq: 5.5, qr: 5.0, rs: 4.0, ps: 3.5, angQ: 45 },
+            paramMeta: [
+              { key: `pq`, label: `Side AB (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `qr`, label: `Side AD (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `rs`, label: `Side CD (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `ps`, label: `Side BC (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `angQ`, label: `Angle ∠A (°)`, min: 30, max: 145, step: 1 }
+            ]
+          }
+        ]
+      },
+      {
+        id: `ssssd`,
+        code: `3.2.2 · S.S.S.S.D`,
+        shortName: `4 Sides, 1 Diagonal`,
+        presets: [
+          {
+            label: `Example 3: ABCD`,
+            title: `Quadrilateral ABCD`,
+            vertices: [`A`, `B`, `C`, `D`],
+            params: { ab: 4.0, bc: 3.6, cd: 4.2, ad: 4.8, ac: 5.0 },
+            paramMeta: [
+              { key: `ab`, label: `Side AB (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `bc`, label: `Side BC (cm)`, min: 2.0, max: 7.5, step: 0.1 },
+              { key: `cd`, label: `Side CD (cm)`, min: 2.0, max: 7.5, step: 0.1 },
+              { key: `ad`, label: `Side AD (cm)`, min: 2.0, max: 7.5, step: 0.1 },
+              { key: `ac`, label: `Diagonal AC (cm)`, min: 2.5, max: 8.5, step: 0.1 }
+            ]
+          },
+          {
+            label: `Example 4: Rhombus BEST`,
+            title: `Rhombus BEST`,
+            vertices: [`B`, `E`, `S`, `T`],
+            params: { ab: 4.5, bc: 4.5, cd: 4.5, ad: 4.5, ac: 5.0 },
+            note: `In a rhombus all four sides are equal (BE = ES = ST = BT = 4.5 cm) with diagonal ET = 5 cm.`,
+            paramMeta: [
+              { key: `ab`, label: `Side BE (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `bc`, label: `Side ES (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `cd`, label: `Side ST (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `ad`, label: `Side BT (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `ac`, label: `Diagonal BS / ET (cm)`, min: 2.5, max: 8.5, step: 0.1 }
+            ]
+          },
+          {
+            label: `Try These: Invalid PLAY`,
+            title: `Impossible Quad PLAY`,
+            vertices: [`P`, `L`, `A`, `Y`],
+            params: { ab: 3.0, bc: 4.0, cd: 4.5, ad: 2.0, ac: 6.0 },
+            note: `Textbook Check: PL = 3, LA = 4, AY = 4.5, PY = 2, LY = 6. Can △PLY exist when PL + PY = 5 ≤ 6?`,
+            paramMeta: [
+              { key: `ab`, label: `Side PL (cm)`, min: 2.0, max: 7.5, step: 0.1 },
+              { key: `bc`, label: `Side LA (cm)`, min: 2.0, max: 7.5, step: 0.1 },
+              { key: `cd`, label: `Side AY (cm)`, min: 2.0, max: 7.5, step: 0.1 },
+              { key: `ad`, label: `Side PY (cm)`, min: 1.5, max: 7.5, step: 0.1 },
+              { key: `ac`, label: `Diagonal PA / LY (cm)`, min: 2.5, max: 8.5, step: 0.1 }
+            ]
+          }
+        ]
+      },
+      {
+        id: `sssdd`,
+        code: `3.2.3 · S.S.S.D.D`,
+        shortName: `3 Sides, 2 Diagonals`,
+        presets: [
+          {
+            label: `Example 5: ABCD`,
+            title: `Quadrilateral ABCD`,
+            vertices: [`A`, `B`, `C`, `D`],
+            params: { ab: 4.5, bc: 5.2, cd: 4.8, ac: 5.0, bd: 5.4 },
+            paramMeta: [
+              { key: `ab`, label: `Side AB (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `bc`, label: `Side BC (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `cd`, label: `Side CD (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `ac`, label: `Diagonal AC (cm)`, min: 2.5, max: 8.5, step: 0.1 },
+              { key: `bd`, label: `Diagonal BD (cm)`, min: 2.5, max: 8.5, step: 0.1 }
+            ]
+          },
+          {
+            label: `Ex 3.3(a): GOLD`,
+            title: `Quadrilateral GOLD`,
+            vertices: [`G`, `O`, `L`, `D`],
+            params: { ab: 7.5, bc: 5.0, cd: 5.5, ac: 10.0, bd: 6.0 },
+            paramMeta: [
+              { key: `ab`, label: `Side OL (cm)`, min: 2.5, max: 9.0, step: 0.1 },
+              { key: `bc`, label: `Side LD (cm)`, min: 2.5, max: 8.0, step: 0.1 },
+              { key: `cd`, label: `Side DG (cm)`, min: 2.5, max: 8.0, step: 0.1 },
+              { key: `ac`, label: `Diagonal OD (cm)`, min: 3.5, max: 11.0, step: 0.1 },
+              { key: `bd`, label: `Diagonal GL (cm)`, min: 3.0, max: 10.0, step: 0.1 }
+            ]
+          }
+        ]
+      },
+      {
+        id: `sasaa`,
+        code: `3.2.4 · S.A.S.A.A`,
+        shortName: `2 Sides, 3 Angles`,
+        presets: [
+          {
+            label: `Example 6: PQRS`,
+            title: `Quadrilateral PQRS`,
+            vertices: [`P`, `Q`, `R`, `S`],
+            params: { pq: 4.0, qr: 4.8, angP: 75, angQ: 100, angR: 120 },
+            paramMeta: [
+              { key: `pq`, label: `Side PQ (cm)`, min: 2.5, max: 7.0, step: 0.1 },
+              { key: `qr`, label: `Side QR (cm)`, min: 2.5, max: 7.0, step: 0.1 },
+              { key: `angP`, label: `Angle ∠P (°)`, min: 35, max: 135, step: 1 },
+              { key: `angQ`, label: `Angle ∠Q (°)`, min: 45, max: 145, step: 1 },
+              { key: `angR`, label: `Angle ∠R (°)`, min: 40, max: 145, step: 1 }
+            ]
+          },
+          {
+            label: `Example 7: Parallelogram BELT`,
+            title: `Parallelogram BELT`,
+            vertices: [`B`, `E`, `L`, `T`],
+            params: { pq: 4.2, qr: 5.0, angP: 135, angQ: 45, angR: 135 },
+            note: `Using parallelogram angle properties: ∠E = ∠T = 45°, and consecutive angles ∠B = ∠L = 180° − 45° = 135°.`,
+            paramMeta: [
+              { key: `pq`, label: `Side BE (cm)`, min: 2.5, max: 7.0, step: 0.1 },
+              { key: `qr`, label: `Side EL (cm)`, min: 2.5, max: 7.0, step: 0.1 },
+              { key: `angP`, label: `Angle ∠B (°)`, min: 35, max: 145, step: 1 },
+              { key: `angQ`, label: `Angle ∠E (°)`, min: 35, max: 145, step: 1 },
+              { key: `angR`, label: `Angle ∠L (°)`, min: 35, max: 145, step: 1 }
+            ]
+          },
+          {
+            label: `Ex 3.4(c): Rectangle FLAG`,
+            title: `Rectangle FLAG`,
+            vertices: [`F`, `L`, `A`, `G`],
+            params: { pq: 6.0, qr: 4.2, angP: 90, angQ: 90, angR: 90 },
+            note: `All four angles of a rectangle are 90° (FL = 6 cm, LA = 4.2 cm).`,
+            paramMeta: [
+              { key: `pq`, label: `Side FL (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `qr`, label: `Side LA (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `angP`, label: `Angle ∠F (°)`, min: 45, max: 135, step: 1 },
+              { key: `angQ`, label: `Angle ∠L (°)`, min: 45, max: 135, step: 1 },
+              { key: `angR`, label: `Angle ∠A (°)`, min: 45, max: 135, step: 1 }
+            ]
+          }
+        ]
+      },
+      {
+        id: `sasas`,
+        code: `3.2.5 · S.A.S.A.S`,
+        shortName: `3 Sides, 2 Included Angles`,
+        presets: [
+          {
+            label: `Example 8: ABCD`,
+            title: `Quadrilateral ABCD`,
+            vertices: [`A`, `B`, `C`, `D`],
+            params: { ab: 5.0, bc: 4.5, cd: 6.0, angB: 100, angC: 75 },
+            paramMeta: [
+              { key: `ab`, label: `Side AB (cm)`, min: 2.5, max: 8.0, step: 0.1 },
+              { key: `bc`, label: `Side BC (cm)`, min: 2.5, max: 7.0, step: 0.1 },
+              { key: `cd`, label: `Side CD (cm)`, min: 2.5, max: 8.0, step: 0.1 },
+              { key: `angB`, label: `Included ∠B (°)`, min: 40, max: 145, step: 1 },
+              { key: `angC`, label: `Included ∠C (°)`, min: 40, max: 145, step: 1 }
+            ]
+          },
+          {
+            label: `Ex 3.5(c): Trapezium ABCD`,
+            title: `Trapezium ABCD (AB ∥ CD)`,
+            vertices: [`A`, `B`, `C`, `D`],
+            params: { ab: 8.0, bc: 6.0, cd: 4.0, angB: 60, angC: 120 },
+            note: `Since AB ∥ CD, co-interior angles are supplementary: ∠B = 60° ⇒ ∠C = 180° − 60° = 120°.`,
+            paramMeta: [
+              { key: `ab`, label: `Base AB (cm)`, min: 3.0, max: 9.0, step: 0.1 },
+              { key: `bc`, label: `Side BC (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `cd`, label: `Top CD (cm)`, min: 2.0, max: 7.5, step: 0.1 },
+              { key: `angB`, label: `Angle ∠B (°)`, min: 40, max: 140, step: 1 },
+              { key: `angC`, label: `Angle ∠C (°)`, min: 40, max: 140, step: 1 }
+            ]
+          },
+          {
+            label: `Ex 3.5(a): PQRS`,
+            title: `Quadrilateral PQRS`,
+            vertices: [`P`, `Q`, `R`, `S`],
+            params: { ab: 3.6, bc: 4.5, cd: 5.6, angB: 135, angC: 60 },
+            paramMeta: [
+              { key: `ab`, label: `Side PQ (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `bc`, label: `Side QR (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `cd`, label: `Side RS (cm)`, min: 2.5, max: 7.5, step: 0.1 },
+              { key: `angB`, label: `Angle ∠Q (°)`, min: 40, max: 145, step: 1 },
+              { key: `angC`, label: `Angle ∠R (°)`, min: 40, max: 145, step: 1 }
+            ]
+          }
+        ]
+      },
+      {
+        id: `rhombus_diag`,
+        code: `3.2.6 · Rhombus (D₁, D₂)`,
+        shortName: `2 Diagonals`,
+        presets: [
+          {
+            label: `Example 9: Rhombus ABCD`,
+            title: `Rhombus ABCD`,
+            vertices: [`A`, `B`, `C`, `D`],
+            params: { ac: 4.5, bd: 6.0 },
+            note: `Diagonals of a rhombus bisect each other perpendicularly at O (OB = OD = BD / 2).`,
+            paramMeta: [
+              { key: `ac`, label: `Diagonal AC (cm)`, min: 2.5, max: 8.5, step: 0.1 },
+              { key: `bd`, label: `Diagonal BD (cm)`, min: 2.5, max: 8.5, step: 0.1 }
+            ]
+          },
+          {
+            label: `Ex 3.6(c): Square JUMP`,
+            title: `Square JUMP`,
+            vertices: [`J`, `U`, `M`, `P`],
+            params: { ac: 4.2, bd: 4.2 },
+            note: `A square is a rhombus with equal diagonals bisecting at 90° (JM = UP = 4.2 cm).`,
+            paramMeta: [
+              { key: `ac`, label: `Diagonal JM (cm)`, min: 2.5, max: 8.0, step: 0.1 },
+              { key: `bd`, label: `Diagonal UP (cm)`, min: 2.5, max: 8.0, step: 0.1 }
+            ]
+          },
+          {
+            label: `Ex 3.6(a): Rhombus CART`,
+            title: `Rhombus CART`,
+            vertices: [`C`, `A`, `R`, `T`],
+            params: { ac: 6.0, bd: 4.8 },
+            paramMeta: [
+              { key: `ac`, label: `Diagonal CR (cm)`, min: 2.5, max: 8.5, step: 0.1 },
+              { key: `bd`, label: `Diagonal AT (cm)`, min: 2.5, max: 8.5, step: 0.1 }
+            ]
+          }
+        ]
+      },
+      {
+        id: `uniqueness`,
+        code: `3.0–3.1 · Why 5?`,
+        shortName: `Uniqueness Lab`,
+        presets: []
+      }
+    ];
+
+    const FAMILY_CARDS = [
+      {
+        name: `Trapezium`,
+        rule: `At least 1 pair of opposite sides is parallel.`,
+        points: `18,62 82,62 66,22 34,22`
+      },
+      {
+        name: `Parallelogram`,
+        rule: `2 pairs of opposite sides are parallel and equal; opposite angles are equal.`,
+        points: `16,62 70,62 84,22 30,22`
+      },
+      {
+        name: `Rectangle`,
+        rule: `A parallelogram with four right angles (90°) and equal diagonals.`,
+        points: `18,62 82,62 82,22 18,22`
+      },
+      {
+        name: `Rhombus`,
+        rule: `A parallelogram with all 4 sides equal; diagonals bisect each other at 90°.`,
+        points: `50,14 82,42 50,70 18,42`
+      },
+      {
+        name: `Square`,
+        rule: `A rhombus with four right angles (90°) and equal perpendicular diagonals.`,
+        points: `26,16 74,16 74,64 26,64`
+      },
+      {
+        name: `Kite`,
+        rule: `2 pairs of adjacent sides are equal; diagonals intersect at right angles.`,
+        points: `50,12 78,34 50,74 22,34`
+      }
+    ];
+
+    /* =========================================================================
+       APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      activeTabIdx: 0,
+      presetIdx: 0,
+      params: {},
+      currentStep: 0,
+      stepProgress: 1,
+      isPlayingAll: false,
+      animSpeed: 1,
+      showInstruments: true,
+      showRoughSketch: true,
+      labAngle: 90,
+      labLocked: false,
+      animFrameId: null,
+      lastTimestamp: 0
+    };
+
+    const SVG_NS = `http://www.w3.org/2000/svg`;
+    const prefersReducedMotion = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+
+    /* =========================================================================
+       GEOMETRY HELPERS (cm-space, +x right, +y up)
+       ========================================================================= */
+    function rad(deg) { return (deg * Math.PI) / 180; }
+    function deg(r) { return (r * 180) / Math.PI; }
+    function dist(a, b) { return Math.hypot(b.x - a.x, b.y - a.y); }
+    function angleOf(a, b) { return Math.atan2(b.y - a.y, b.x - a.x); }
+    function cross(o, a, b) { return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x); }
+
+    function circleIntersect(c1, r1, c2, r2, signPreference) {
+      const d = dist(c1, c2);
+      if (d < 1e-6) return null;
+      if (r1 + r2 <= d + 1e-4) return null;
+      if (Math.abs(r1 - r2) >= d - 1e-4) return null;
+      const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d);
+      const h = Math.sqrt(Math.max(0, r1 * r1 - a * a));
+      const mx = c1.x + (a * (c2.x - c1.x)) / d;
+      const my = c1.y + (a * (c2.y - c1.y)) / d;
+      const ux = -(c2.y - c1.y) / d;
+      const uy = (c2.x - c1.x) / d;
+      const p1 = { x: mx + h * ux, y: my + h * uy };
+      const p2 = { x: mx - h * ux, y: my - h * uy };
+      const c1Val = cross(c1, c2, p1);
+      if (signPreference >= 0) {
+        return c1Val >= 0 ? p1 : p2;
+      }
+      return c1Val < 0 ? p1 : p2;
+    }
+
+    function rayIntersect(p1, ang1, p2, ang2) {
+      const dx1 = Math.cos(ang1), dy1 = Math.sin(ang1);
+      const dx2 = Math.cos(ang2), dy2 = Math.sin(ang2);
+      const denom = dx1 * dy2 - dy1 * dx2;
+      if (Math.abs(denom) < 1e-5) return null;
+      const rx = p2.x - p1.x, ry = p2.y - p1.y;
+      const t = (rx * dy2 - ry * dx2) / denom;
+      const s = (rx * dy1 - ry * dx1) / denom;
+      if (t <= 0.1 || s <= 0.1) return null;
+      if (t > 25 || s > 25) return null;
+      return { x: p1.x + t * dx1, y: p1.y + t * dy1, t, s };
+    }
+
+    function interiorAngleDeg(prev, curr, next) {
+      const a1 = angleOf(curr, prev);
+      const a2 = angleOf(curr, next);
+      let diff = Math.abs(deg(a2 - a1));
+      if (diff > 180) diff = 360 - diff;
+      return diff;
+    }
+
+    /* =========================================================================
+       CONSTRUCTION SOLVERS (Returns steps, geometry, validity, summary)
+       ========================================================================= */
+    function buildConstructionModel(tabId, preset, p) {
+      const v = preset.vertices;
+      if (tabId === `ssssa`) {
+        const P = { x: 0, y: 0 };
+        const Q = { x: p.pq, y: 0 };
+        const dirQR = rad(180 - p.angQ);
+        const R = { x: Q.x + p.qr * Math.cos(dirQR), y: Q.y + p.qr * Math.sin(dirQR) };
+        const dPR = dist(P, R);
+        const S = circleIntersect(P, p.ps, R, p.rs, 1);
+        const valid = !!S;
+        const reason = valid
+          ? `Valid quadrilateral: PR = ${dPR.toFixed(2)} cm satisfies |${p.ps.toFixed(1)} − ${p.rs.toFixed(1)}| < PR < ${p.ps.toFixed(1)} + ${p.rs.toFixed(1)}.`
+          : `Cannot locate vertex ${v[3]}: diagonal ${v[0]}${v[2]} = ${dPR.toFixed(2)} cm cannot form a triangle with sides ${p.ps.toFixed(1)} cm and ${p.rs.toFixed(1)} cm.`;
+        const rayEnd = { x: Q.x + (p.qr + 1.4) * Math.cos(dirQR), y: Q.y + (p.qr + 1.4) * Math.sin(dirQR) };
+        const steps = [
+          {
+            inst: `SKETCH`,
+            title: `Rough Sketch & Plan`,
+            desc: `Sketch ${v.join(``)} and label the 5 given values: ${v[0]}${v[1]} = ${p.pq.toFixed(1)} cm, ${v[1]}${v[2]} = ${p.qr.toFixed(1)} cm, ${v[2]}${v[3]} = ${p.rs.toFixed(1)} cm, ${v[0]}${v[3]} = ${p.ps.toFixed(1)} cm, and ∠${v[1]} = ${p.angQ}°.`,
+            readout: `ROUGH SKETCH · Reviewing 5 given measurements`,
+            ops: []
+          },
+          {
+            inst: `RULER`,
+            title: `Draw Base ${v[0]}${v[1]}`,
+            desc: `Place the ruler horizontally and draw segment ${v[0]}${v[1]} = ${p.pq.toFixed(1)} cm.`,
+            readout: `RULER · Drawing base ${v[0]}${v[1]} = ${p.pq.toFixed(1)} cm`,
+            ops: [{ type: `seg`, a: P, b: Q, label: `${p.pq.toFixed(1)} cm`, kind: `edge` }]
+          },
+          {
+            inst: `PROTRACTOR`,
+            title: `Construct ∠${v[2]}${v[1]}${v[0]} = ${p.angQ}°`,
+            desc: `Center the protractor at ${v[1]} along ${v[1]}${v[0]}, mark ${p.angQ}°, and draw ray ${v[1]}X.`,
+            readout: `PROTRACTOR · Measuring ∠${v[2]}${v[1]}${v[0]} = ${p.angQ}° at ${v[1]}`,
+            ops: [
+              { type: `angle`, vertex: Q, fromAng: Math.PI, toAng: dirQR, label: `${p.angQ}°` },
+              { type: `ray`, a: Q, b: rayEnd }
+            ]
+          },
+          {
+            inst: `COMPASS`,
+            title: `Cut ${v[1]}${v[2]} = ${p.qr.toFixed(1)} cm`,
+            desc: `Set compass radius to ${p.qr.toFixed(1)} cm, place needle at ${v[1]}, and cut ray ${v[1]}X at ${v[2]}. Join ${v[1]}${v[2]}.`,
+            readout: `COMPASS · Center ${v[1]}, radius ${p.qr.toFixed(1)} cm to mark ${v[2]}`,
+            ops: [
+              { type: `arc`, c: Q, r: p.qr, start: dirQR - 0.35, end: dirQR + 0.35, cls: `primary` },
+              { type: `seg`, a: Q, b: R, label: `${p.qr.toFixed(1)} cm`, kind: `edge` }
+            ]
+          },
+          {
+            inst: `COMPASS`,
+            title: `Locate ${v[3]} by Two Arcs`,
+            desc: `With center ${v[0]} and radius ${p.ps.toFixed(1)} cm draw an arc. With center ${v[2]} and radius ${p.rs.toFixed(1)} cm draw a second arc cutting it at ${v[3]}.`,
+            readout: `COMPASS · Intersecting arcs from ${v[0]} (${p.ps.toFixed(1)} cm) & ${v[2]} (${p.rs.toFixed(1)} cm)`,
+            ops: valid ? [
+              { type: `arc`, c: P, r: p.ps, start: angleOf(P, S) - 0.45, end: angleOf(P, S) + 0.45, cls: `primary` },
+              { type: `arc`, c: R, r: p.rs, start: angleOf(R, S) - 0.45, end: angleOf(R, S) + 0.45, cls: `secondary` }
+            ] : []
+          },
+          {
+            inst: `RULER`,
+            title: `Join ${v[0]}${v[3]} and ${v[2]}${v[3]}`,
+            desc: `Use the ruler to join ${v[0]}${v[3]} and ${v[2]}${v[3]} to complete the unique quadrilateral ${v.join(``)}.`,
+            readout: `RULER · Completing ${v.join(``)} by joining ${v[0]}${v[3]} and ${v[2]}${v[3]}`,
+            ops: valid ? [
+              { type: `seg`, a: P, b: S, label: `${p.ps.toFixed(1)} cm`, kind: `edge` },
+              { type: `seg`, a: R, b: S, label: `${p.rs.toFixed(1)} cm`, kind: `edge` }
+            ] : []
+          }
+        ];
+        return { valid, reason, pts: valid ? [P, Q, R, S] : [P, Q, R], v, steps, diag: [] };
+      }
+
+      if (tabId === `ssssd`) {
+        const A = { x: 0, y: 0 };
+        const B = { x: p.ab, y: 0 };
+        const C = circleIntersect(A, p.ac, B, p.bc, 1);
+        let D = null;
+        if (C) {
+          const signB = cross(A, C, B);
+          D = circleIntersect(A, p.ad, C, p.cd, signB >= 0 ? -1 : 1);
+        }
+        const valid = !!(C && D);
+        let reason = ``;
+        if (!C) {
+          reason = `Triangle △${v[0]}${v[1]}${v[2]} is impossible: ${v[0]}${v[1]} + ${v[1]}${v[2]} = ${(p.ab + p.bc).toFixed(1)} cm vs diagonal ${v[0]}${v[2]} = ${p.ac.toFixed(1)} cm (violates Triangle Inequality).`;
+        } else if (!D) {
+          reason = `Triangle △${v[0]}${v[2]}${v[3]} is impossible: sides ${p.ad.toFixed(1)} cm and ${p.cd.toFixed(1)} cm cannot close on diagonal ${v[0]}${v[2]} = ${p.ac.toFixed(1)} cm.`;
+        } else {
+          reason = `Both triangles △${v[0]}${v[1]}${v[2]} and △${v[0]}${v[2]}${v[3]} satisfy the Triangle Inequality.`;
+        }
+        const steps = [
+          {
+            inst: `SKETCH`,
+            title: `Rough Sketch & Triangle Check`,
+            desc: `Diagonal ${v[0]}${v[2]} = ${p.ac.toFixed(1)} cm splits ${v.join(``)} into △${v[0]}${v[1]}${v[2]} and △${v[0]}${v[2]}${v[3]}. Check if both triangles satisfy the Triangle Inequality.`,
+            readout: `ROUGH SKETCH · Splitting into △${v[0]}${v[1]}${v[2]} and △${v[0]}${v[2]}${v[3]}`,
+            ops: []
+          },
+          {
+            inst: `RULER`,
+            title: `Draw Base ${v[0]}${v[1]}`,
+            desc: `Draw segment ${v[0]}${v[1]} = ${p.ab.toFixed(1)} cm using the ruler.`,
+            readout: `RULER · Drawing ${v[0]}${v[1]} = ${p.ab.toFixed(1)} cm`,
+            ops: [{ type: `seg`, a: A, b: B, label: `${p.ab.toFixed(1)} cm`, kind: `edge` }]
+          },
+          {
+            inst: `COMPASS`,
+            title: `Locate ${v[2]} via SSS Arcs`,
+            desc: `From ${v[0]} swing an arc of radius ${p.ac.toFixed(1)} cm (${v[0]}${v[2]}). From ${v[1]} swing an arc of radius ${p.bc.toFixed(1)} cm (${v[1]}${v[2]}) to intersect at ${v[2]}.`,
+            readout: `COMPASS · Intersecting arcs from ${v[0]} (${p.ac.toFixed(1)} cm) & ${v[1]} (${p.bc.toFixed(1)} cm)`,
+            ops: C ? [
+              { type: `arc`, c: A, r: p.ac, start: angleOf(A, C) - 0.42, end: angleOf(A, C) + 0.42, cls: `primary` },
+              { type: `arc`, c: B, r: p.bc, start: angleOf(B, C) - 0.42, end: angleOf(B, C) + 0.42, cls: `secondary` }
+            ] : []
+          },
+          {
+            inst: `RULER`,
+            title: `Join ${v[1]}${v[2]} & Diagonal ${v[0]}${v[2]}`,
+            desc: `Join ${v[1]}${v[2]} and diagonal ${v[0]}${v[2]} to complete △${v[0]}${v[1]}${v[2]}.`,
+            readout: `RULER · Completing △${v[0]}${v[1]}${v[2]}`,
+            ops: C ? [
+              { type: `seg`, a: B, b: C, label: `${p.bc.toFixed(1)} cm`, kind: `edge` },
+              { type: `seg`, a: A, b: C, label: `${p.ac.toFixed(1)} cm`, kind: `diag` }
+            ] : []
+          },
+          {
+            inst: `COMPASS`,
+            title: `Locate ${v[3]} on Opposite Side`,
+            desc: `On the opposite side of ${v[0]}${v[2]}, swing an arc from ${v[0]} (radius ${p.ad.toFixed(1)} cm) and from ${v[2]} (radius ${p.cd.toFixed(1)} cm) to intersect at ${v[3]}.`,
+            readout: `COMPASS · Swinging arcs from ${v[0]} (${p.ad.toFixed(1)} cm) & ${v[2]} (${p.cd.toFixed(1)} cm)`,
+            ops: valid ? [
+              { type: `arc`, c: A, r: p.ad, start: angleOf(A, D) - 0.42, end: angleOf(A, D) + 0.42, cls: `primary` },
+              { type: `arc`, c: C, r: p.cd, start: angleOf(C, D) - 0.42, end: angleOf(C, D) + 0.42, cls: `secondary` }
+            ] : []
+          },
+          {
+            inst: `RULER`,
+            title: `Join ${v[0]}${v[3]} and ${v[2]}${v[3]}`,
+            desc: `Draw ${v[0]}${v[3]} and ${v[2]}${v[3]} with the ruler to complete ${v.join(``)}.`,
+            readout: `RULER · Joining ${v[0]}${v[3]} and ${v[2]}${v[3]}`,
+            ops: valid ? [
+              { type: `seg`, a: A, b: D, label: `${p.ad.toFixed(1)} cm`, kind: `edge` },
+              { type: `seg`, a: C, b: D, label: `${p.cd.toFixed(1)} cm`, kind: `edge` }
+            ] : []
+          }
+        ];
+        return { valid, reason, pts: valid ? [A, B, C, D] : (C ? [A, B, C] : [A, B]), v, steps, diag: C ? [[A, C]] : [] };
+      }
+
+      if (tabId === `sssdd`) {
+        const A = { x: 0, y: 0 };
+        const B = { x: p.ab, y: 0 };
+        const C = circleIntersect(A, p.ac, B, p.bc, 1);
+        let D = null;
+        if (C) {
+          const signA = cross(B, C, A);
+          D = circleIntersect(B, p.bd, C, p.cd, signA >= 0 ? 1 : -1);
+        }
+        const valid = !!(C && D);
+        let reason = ``;
+        if (!C) {
+          reason = `Cannot form △${v[0]}${v[1]}${v[2]}: ${v[0]}${v[1]} (${p.ab.toFixed(1)}), ${v[1]}${v[2]} (${p.bc.toFixed(1)}), and ${v[0]}${v[2]} (${p.ac.toFixed(1)}) violate the Triangle Inequality.`;
+        } else if (!D) {
+          reason = `Cannot locate ${v[3]}: diagonal ${v[1]}${v[3]} (${p.bd.toFixed(1)}) and side ${v[2]}${v[3]} (${p.cd.toFixed(1)}) cannot form a triangle on ${v[1]}${v[2]} (${p.bc.toFixed(1)}).`;
+        } else {
+          reason = `Valid construction: △${v[0]}${v[1]}${v[2]} and △${v[1]}${v[2]}${v[3]} both close cleanly.`;
+        }
+        const steps = [
+          {
+            inst: `SKETCH`,
+            title: `Rough Sketch & Strategy`,
+            desc: `Identify △${v[0]}${v[1]}${v[2]} with three known lengths (${v[0]}${v[1]} = ${p.ab.toFixed(1)}, ${v[1]}${v[2]} = ${p.bc.toFixed(1)}, ${v[0]}${v[2]} = ${p.ac.toFixed(1)} cm) to build first.`,
+            readout: `ROUGH SKETCH · Identifying SSS triangle △${v[0]}${v[1]}${v[2]}`,
+            ops: []
+          },
+          {
+            inst: `RULER`,
+            title: `Draw Base ${v[0]}${v[1]}`,
+            desc: `Draw ${v[0]}${v[1]} = ${p.ab.toFixed(1)} cm with the ruler.`,
+            readout: `RULER · Drawing ${v[0]}${v[1]} = ${p.ab.toFixed(1)} cm`,
+            ops: [{ type: `seg`, a: A, b: B, label: `${p.ab.toFixed(1)} cm`, kind: `edge` }]
+          },
+          {
+            inst: `COMPASS`,
+            title: `Construct ${v[2]} (SSS)`,
+            desc: `Draw an arc from ${v[0]} of radius ${p.ac.toFixed(1)} cm and an arc from ${v[1]} of radius ${p.bc.toFixed(1)} cm intersecting at ${v[2]}.`,
+            readout: `COMPASS · Intersecting arcs from ${v[0]} (${p.ac.toFixed(1)} cm) & ${v[1]} (${p.bc.toFixed(1)} cm)`,
+            ops: C ? [
+              { type: `arc`, c: A, r: p.ac, start: angleOf(A, C) - 0.42, end: angleOf(A, C) + 0.42, cls: `primary` },
+              { type: `arc`, c: B, r: p.bc, start: angleOf(B, C) - 0.42, end: angleOf(B, C) + 0.42, cls: `secondary` }
+            ] : []
+          },
+          {
+            inst: `RULER`,
+            title: `Join ${v[1]}${v[2]} and Diagonal ${v[0]}${v[2]}`,
+            desc: `Join ${v[1]}${v[2]} and diagonal ${v[0]}${v[2]} to fix △${v[0]}${v[1]}${v[2]}.`,
+            readout: `RULER · Joining ${v[1]}${v[2]} and diagonal ${v[0]}${v[2]}`,
+            ops: C ? [
+              { type: `seg`, a: B, b: C, label: `${p.bc.toFixed(1)} cm`, kind: `edge` },
+              { type: `seg`, a: A, b: C, label: `${p.ac.toFixed(1)} cm`, kind: `diag` }
+            ] : []
+          },
+          {
+            inst: `COMPASS`,
+            title: `Locate ${v[3]} Using Diagonal ${v[1]}${v[3]}`,
+            desc: `From ${v[1]} draw an arc of radius ${p.bd.toFixed(1)} cm (${v[1]}${v[3]}), and from ${v[2]} draw an arc of radius ${p.cd.toFixed(1)} cm (${v[2]}${v[3]}) to intersect at ${v[3]}.`,
+            readout: `COMPASS · Arcs from ${v[1]} (${p.bd.toFixed(1)} cm) & ${v[2]} (${p.cd.toFixed(1)} cm)`,
+            ops: valid ? [
+              { type: `arc`, c: B, r: p.bd, start: angleOf(B, D) - 0.42, end: angleOf(B, D) + 0.42, cls: `primary` },
+              { type: `arc`, c: C, r: p.cd, start: angleOf(C, D) - 0.42, end: angleOf(C, D) + 0.42, cls: `secondary` }
+            ] : []
+          },
+          {
+            inst: `RULER`,
+            title: `Join ${v[2]}${v[3]}, ${v[0]}${v[3]}, and ${v[1]}${v[3]}`,
+            desc: `Join ${v[2]}${v[3]}, ${v[0]}${v[3]}, and diagonal ${v[1]}${v[3]} to complete ${v.join(``)}.`,
+            readout: `RULER · Completing ${v.join(``)}`,
+            ops: valid ? [
+              { type: `seg`, a: C, b: D, label: `${p.cd.toFixed(1)} cm`, kind: `edge` },
+              { type: `seg`, a: A, b: D, label: `${dist(A, D).toFixed(1)} cm`, kind: `edge` },
+              { type: `seg`, a: B, b: D, label: `${p.bd.toFixed(1)} cm`, kind: `diag` }
+            ] : []
+          }
+        ];
+        return { valid, reason, pts: valid ? [A, B, C, D] : (C ? [A, B, C] : [A, B]), v, steps, diag: valid ? [[A, C], [B, D]] : [] };
+      }
+
+      if (tabId === `sasaa`) {
+        const P = { x: 0, y: 0 };
+        const Q = { x: p.pq, y: 0 };
+        const dirQR = rad(180 - p.angQ);
+        const R = { x: Q.x + p.qr * Math.cos(dirQR), y: Q.y + p.qr * Math.sin(dirQR) };
+        const dirPY = rad(p.angP);
+        const dirRQ = dirQR + Math.PI;
+        const dirRZ = dirRQ - rad(p.angR);
+        const sum3 = p.angP + p.angQ + p.angR;
+        const Sres = sum3 < 360 ? rayIntersect(P, dirPY, R, dirRZ) : null;
+        const valid = !!Sres;
+        const S = Sres ? { x: Sres.x, y: Sres.y } : null;
+        let reason = ``;
+        if (sum3 >= 360) {
+          reason = `Impossible angle sum: ∠${v[0]} + ∠${v[1]} + ∠${v[2]} = ${sum3}° ≥ 360°, leaving no positive 4th angle!`;
+        } else if (!S) {
+          reason = `Rays from ${v[0]} and ${v[2]} diverge or intersect too far away. Adjust the angles so they converge.`;
+        } else {
+          reason = `Fourth angle ∠${v[3]} = ${(360 - sum3).toFixed(0)}° (total = 360°). Rays converge cleanly at ${v[3]}.`;
+        }
+        const rayQEnd = { x: Q.x + (p.qr + 1.2) * Math.cos(dirQR), y: Q.y + (p.qr + 1.2) * Math.sin(dirQR) };
+        const rayPEnd = S ? { x: S.x + 1.1 * Math.cos(dirPY), y: S.y + 1.1 * Math.sin(dirPY) } : { x: P.x + 5 * Math.cos(dirPY), y: P.y + 5 * Math.sin(dirPY) };
+        const rayREnd = S ? { x: S.x + 1.1 * Math.cos(dirRZ), y: S.y + 1.1 * Math.sin(dirRZ) } : { x: R.x + 5 * Math.cos(dirRZ), y: R.y + 5 * Math.sin(dirRZ) };
+        const steps = [
+          {
+            inst: `SKETCH`,
+            title: `Rough Sketch & Angle Check`,
+            desc: `Check that ∠${v[0]} + ∠${v[1]} + ∠${v[2]} = ${sum3}° < 360° (so ∠${v[3]} = ${360 - sum3}°). Plan to draw ${v[0]}${v[1]}, then rays at ${v[1]}, ${v[0]}, and ${v[2]}.`,
+            readout: `ROUGH SKETCH · Verifying angle sum < 360°`,
+            ops: []
+          },
+          {
+            inst: `RULER`,
+            title: `Draw Base ${v[0]}${v[1]}`,
+            desc: `Draw base segment ${v[0]}${v[1]} = ${p.pq.toFixed(1)} cm using the ruler.`,
+            readout: `RULER · Drawing ${v[0]}${v[1]} = ${p.pq.toFixed(1)} cm`,
+            ops: [{ type: `seg`, a: P, b: Q, label: `${p.pq.toFixed(1)} cm`, kind: `edge` }]
+          },
+          {
+            inst: `PROTRACTOR`,
+            title: `Construct ∠${v[1]} = ${p.angQ}° & Mark ${v[1]}${v[2]}`,
+            desc: `At ${v[1]}, measure ∠${v[1]} = ${p.angQ}° with the protractor, draw the ray, and mark ${v[1]}${v[2]} = ${p.qr.toFixed(1)} cm.`,
+            readout: `PROTRACTOR · Measuring ∠${v[1]} = ${p.angQ}° and marking ${v[1]}${v[2]} = ${p.qr.toFixed(1)} cm`,
+            ops: [
+              { type: `angle`, vertex: Q, fromAng: Math.PI, toAng: dirQR, label: `${p.angQ}°` },
+              { type: `ray`, a: Q, b: rayQEnd },
+              { type: `seg`, a: Q, b: R, label: `${p.qr.toFixed(1)} cm`, kind: `edge` }
+            ]
+          },
+          {
+            inst: `PROTRACTOR`,
+            title: `Construct ∠${v[0]} = ${p.angP}° & Draw Ray ${v[0]}Y`,
+            desc: `At ${v[0]}, construct ∠${v[0]} = ${p.angP}° (using compass for standard angles or protractor) and draw ray ${v[0]}Y.`,
+            readout: `PROTRACTOR · Constructing ∠${v[0]} = ${p.angP}° and ray ${v[0]}Y`,
+            ops: [
+              { type: `angle`, vertex: P, fromAng: 0, toAng: dirPY, label: `${p.angP}°` },
+              { type: `ray`, a: P, b: rayPEnd }
+            ]
+          },
+          {
+            inst: `PROTRACTOR`,
+            title: `Construct ∠${v[2]} = ${p.angR}° to Meet at ${v[3]}`,
+            desc: `At ${v[2]}, construct ∠${v[2]} = ${p.angR}° along ${v[2]}${v[1]} and draw ray ${v[2]}Z to intersect ${v[0]}Y at ${v[3]}.`,
+            readout: `PROTRACTOR · Ray ${v[2]}Z at ${p.angR}° meets ${v[0]}Y at ${v[3]}`,
+            ops: [
+              { type: `angle`, vertex: R, fromAng: dirRQ, toAng: dirRZ, label: `${p.angR}°` },
+              { type: `ray`, a: R, b: rayREnd },
+              ...(S ? [
+                { type: `seg`, a: P, b: S, label: `${dist(P, S).toFixed(1)} cm`, kind: `edge` },
+                { type: `seg`, a: R, b: S, label: `${dist(R, S).toFixed(1)} cm`, kind: `edge` }
+              ] : [])
+            ]
+          }
+        ];
+        return { valid, reason, pts: S ? [P, Q, R, S] : [P, Q, R], v, steps, diag: [] };
+      }
+
+      if (tabId === `sasas`) {
+        const A = { x: 0, y: 0 };
+        const B = { x: p.ab, y: 0 };
+        const dirBC = rad(180 - p.angB);
+        const C = { x: B.x + p.bc * Math.cos(dirBC), y: B.y + p.bc * Math.sin(dirBC) };
+        const dirCB = dirBC + Math.PI;
+        const dirCD = dirCB - rad(p.angC);
+        const D = { x: C.x + p.cd * Math.cos(dirCD), y: C.y + p.cd * Math.sin(dirCD) };
+        const s1 = cross(A, B, C), s2 = cross(B, C, D), s3 = cross(C, D, A), s4 = cross(D, A, B);
+        const allPos = s1 > 0.05 && s2 > 0.05 && s3 > 0.05 && s4 > 0.05;
+        const valid = dist(A, D) > 0.3 && allPos;
+        const reason = valid
+          ? `Valid S.A.S.A.S construction: included angles ∠${v[1]} = ${p.angB}° and ∠${v[2]} = ${p.angC}° close cleanly into ${v.join(``)}.`
+          : `Edges cross or collapse with these angles—adjust ∠${v[1]} or ∠${v[2]} so the quadrilateral stays non-self-intersecting.`;
+        const rayBEnd = { x: B.x + (p.bc + 1.2) * Math.cos(dirBC), y: B.y + (p.bc + 1.2) * Math.sin(dirBC) };
+        const rayCEnd = { x: C.x + (p.cd + 1.2) * Math.cos(dirCD), y: C.y + (p.cd + 1.2) * Math.sin(dirCD) };
+        const steps = [
+          {
+            inst: `SKETCH`,
+            title: `Rough Sketch & Included Angles`,
+            desc: `Identify the two included angles ∠${v[1]} = ${p.angB}° (between ${v[0]}${v[1]} and ${v[1]}${v[2]}) and ∠${v[2]} = ${p.angC}° (between ${v[1]}${v[2]} and ${v[2]}${v[3]}).`,
+            readout: `ROUGH SKETCH · Mapping sides & included angles`,
+            ops: []
+          },
+          {
+            inst: `RULER`,
+            title: `Draw Base ${v[0]}${v[1]}`,
+            desc: `Draw ${v[0]}${v[1]} = ${p.ab.toFixed(1)} cm using the ruler.`,
+            readout: `RULER · Drawing ${v[0]}${v[1]} = ${p.ab.toFixed(1)} cm`,
+            ops: [{ type: `seg`, a: A, b: B, label: `${p.ab.toFixed(1)} cm`, kind: `edge` }]
+          },
+          {
+            inst: `PROTRACTOR`,
+            title: `Construct ∠${v[1]} = ${p.angB}°`,
+            desc: `Center the protractor at ${v[1]}, measure ${p.angB}° from ${v[1]}${v[0]}, and draw ray ${v[1]}X.`,
+            readout: `PROTRACTOR · Measuring ∠${v[1]} = ${p.angB}° at ${v[1]}`,
+            ops: [
+              { type: `angle`, vertex: B, fromAng: Math.PI, toAng: dirBC, label: `${p.angB}°` },
+              { type: `ray`, a: B, b: rayBEnd }
+            ]
+          },
+          {
+            inst: `COMPASS`,
+            title: `Cut ${v[1]}${v[2]} = ${p.bc.toFixed(1)} cm`,
+            desc: `With center ${v[1]} and radius ${p.bc.toFixed(1)} cm, cut ray ${v[1]}X at ${v[2]} and join ${v[1]}${v[2]}.`,
+            readout: `COMPASS · Center ${v[1]}, radius ${p.bc.toFixed(1)} cm to locate ${v[2]}`,
+            ops: [
+              { type: `arc`, c: B, r: p.bc, start: dirBC - 0.35, end: dirBC + 0.35, cls: `primary` },
+              { type: `seg`, a: B, b: C, label: `${p.bc.toFixed(1)} cm`, kind: `edge` }
+            ]
+          },
+          {
+            inst: `PROTRACTOR`,
+            title: `Construct ∠${v[2]} = ${p.angC}° at ${v[2]}`,
+            desc: `At ${v[2]}, measure ∠${v[2]} = ${p.angC}° from ${v[2]}${v[1]} and draw ray ${v[2]}Y.`,
+            readout: `PROTRACTOR · Measuring ∠${v[2]} = ${p.angC}° at ${v[2]}`,
+            ops: [
+              { type: `angle`, vertex: C, fromAng: dirCB, toAng: dirCD, label: `${p.angC}°` },
+              { type: `ray`, a: C, b: rayCEnd }
+            ]
+          },
+          {
+            inst: `COMPASS`,
+            title: `Cut ${v[2]}${v[3]} = ${p.cd.toFixed(1)} cm & Join ${v[0]}${v[3]}`,
+            desc: `With center ${v[2]} and radius ${p.cd.toFixed(1)} cm cut ray ${v[2]}Y at ${v[3]}. Join ${v[2]}${v[3]} and ${v[0]}${v[3]} to complete ${v.join(``)}.`,
+            readout: `COMPASS + RULER · Marking ${v[2]}${v[3]} = ${p.cd.toFixed(1)} cm & joining ${v[0]}${v[3]}`,
+            ops: [
+              { type: `arc`, c: C, r: p.cd, start: dirCD - 0.35, end: dirCD + 0.35, cls: `secondary` },
+              { type: `seg`, a: C, b: D, label: `${p.cd.toFixed(1)} cm`, kind: `edge` },
+              { type: `seg`, a: A, b: D, label: `${dist(A, D).toFixed(1)} cm`, kind: `edge` }
+            ]
+          }
+        ];
+        return { valid, reason, pts: [A, B, C, D], v, steps, diag: [] };
+      }
+
+      /* Tab 6: Rhombus from 2 Diagonals */
+      const halfAC = p.ac / 2;
+      const halfBD = p.bd / 2;
+      const A = { x: -halfAC, y: 0 };
+      const C = { x: halfAC, y: 0 };
+      const B = { x: 0, y: halfBD };
+      const D = { x: 0, y: -halfBD };
+      const O = { x: 0, y: 0 };
+      const rBis = Math.max(halfAC * 1.25, halfAC + 0.9);
+      const hBis = Math.sqrt(rBis * rBis - halfAC * halfAC);
+      const X = { x: 0, y: Math.max(hBis, halfBD + 0.8) };
+      const Y = { x: 0, y: -Math.max(hBis, halfBD + 0.8) };
+      const sideLen = Math.hypot(halfAC, halfBD);
+      const isSquare = Math.abs(p.ac - p.bd) < 0.05;
+      const reason = isSquare
+        ? `Diagonals are equal (${p.ac.toFixed(1)} cm) and bisect at 90°, producing a Square with side ${sideLen.toFixed(2)} cm!`
+        : `Diagonals bisect perpendicularly at O: half-lengths are ${halfAC.toFixed(2)} cm and ${halfBD.toFixed(2)} cm, giving side = ${sideLen.toFixed(2)} cm.`;
+
+      const steps = [
+        {
+          inst: `SKETCH`,
+          title: `Rough Sketch & Rhombus Property`,
+          desc: `Diagonals of a rhombus bisect each other at 90°. So O${v[1]} = O${v[3]} = ${p.bd.toFixed(1)} / 2 = ${halfBD.toFixed(2)} cm perpendicular to ${v[0]}${v[2]}.`,
+          readout: `ROUGH SKETCH · Diagonals bisect at 90°`,
+          ops: []
+        },
+        {
+          inst: `RULER`,
+          title: `Draw Diagonal ${v[0]}${v[2]} = ${p.ac.toFixed(1)} cm`,
+          desc: `Use the ruler to draw the first diagonal ${v[0]}${v[2]} = ${p.ac.toFixed(1)} cm horizontally.`,
+          readout: `RULER · Drawing diagonal ${v[0]}${v[2]} = ${p.ac.toFixed(1)} cm`,
+          ops: [{ type: `seg`, a: A, b: C, label: `${p.ac.toFixed(1)} cm`, kind: `diag` }]
+        },
+        {
+          inst: `COMPASS`,
+          title: `Swing Perpendicular Bisector Arcs`,
+          desc: `Set compass > half of ${v[0]}${v[2]} (${rBis.toFixed(1)} cm). Draw arcs above and below from ${v[0]} and ${v[2]} intersecting at X and Y.`,
+          readout: `COMPASS · Bisector arcs from ${v[0]} and ${v[2]} (radius ${rBis.toFixed(1)} cm)`,
+          ops: [
+            { type: `arc`, c: A, r: rBis, start: -0.95, end: 0.95, cls: `primary` },
+            { type: `arc`, c: C, r: rBis, start: Math.PI - 0.95, end: Math.PI + 0.95, cls: `secondary` }
+          ]
+        },
+        {
+          inst: `RULER`,
+          title: `Draw Perpendicular Bisector XY`,
+          desc: `Join X and Y with the ruler. Mark the intersection with ${v[0]}${v[2]} as midpoint O (∠${v[0]}O${v[1]} = 90°).`,
+          readout: `RULER · Drawing perpendicular bisector XY through midpoint O`,
+          ops: [
+            { type: `ray`, a: Y, b: X },
+            { type: `angle`, vertex: O, fromAng: 0, toAng: Math.PI / 2, label: `90°` }
+          ]
+        },
+        {
+          inst: `COMPASS`,
+          title: `Cut O${v[1]} = O${v[3]} = ${halfBD.toFixed(2)} cm`,
+          desc: `With center O and radius ${halfBD.toFixed(2)} cm (${p.bd.toFixed(1)} / 2), cut XY above and below ${v[0]}${v[2]} at ${v[1]} and ${v[3]}.`,
+          readout: `COMPASS · Center O, radius ${halfBD.toFixed(2)} cm marking ${v[1]} and ${v[3]}`,
+          ops: [
+            { type: `arc`, c: O, r: halfBD, start: Math.PI / 2 - 0.45, end: Math.PI / 2 + 0.45, cls: `primary` },
+            { type: `arc`, c: O, r: halfBD, start: -Math.PI / 2 - 0.45, end: -Math.PI / 2 + 0.45, cls: `secondary` },
+            { type: `seg`, a: B, b: D, label: `${p.bd.toFixed(1)} cm`, kind: `diag` }
+          ]
+        },
+        {
+          inst: `RULER`,
+          title: `Join All Four Sides`,
+          desc: `Use the ruler to join ${v[0]}${v[1]}, ${v[1]}${v[2]}, ${v[2]}${v[3]}, and ${v[3]}${v[0]} to complete ${isSquare ? `square` : `rhombus`} ${v.join(``)}.`,
+          readout: `RULER · Joining 4 equal sides (${sideLen.toFixed(2)} cm each)`,
+          ops: [
+            { type: `seg`, a: A, b: B, label: `${sideLen.toFixed(1)} cm`, kind: `edge` },
+            { type: `seg`, a: B, b: C, label: ``, kind: `edge` },
+            { type: `seg`, a: C, b: D, label: ``, kind: `edge` },
+            { type: `seg`, a: D, b: A, label: ``, kind: `edge` }
+          ]
+        }
+      ];
+      return { valid: true, reason, pts: [A, B, C, D], v, steps, diag: [[A, C], [B, D]], extraCenter: O };
+    }
+
+    /* =========================================================================
+       COORDINATE TRANSFORM & SVG HELPERS
+       ========================================================================= */
+    function computeViewportTransform(model) {
+      const W = 760, H = 500;
+      const pts = [...model.pts];
+      if (model.extraCenter) pts.push(model.extraCenter);
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const pt of pts) {
+        if (pt.x < minX) minX = pt.x;
+        if (pt.x > maxX) maxX = pt.x;
+        if (pt.y < minY) minY = pt.y;
+        if (pt.y > maxY) maxY = pt.y;
+      }
+      if (!isFinite(minX)) { minX = -2; maxX = 6; minY = -2; maxY = 6; }
+      const spanX = Math.max(4, maxX - minX);
+      const spanY = Math.max(4, maxY - minY);
+      const padLeft = 100, padRight = 185, padTop = 95, padBottom = 95;
+      const availW = W - padLeft - padRight;
+      const availH = H - padTop - padBottom;
+      const scale = Math.min(availW / spanX, availH / spanY, 64);
+      const cxCm = (minX + maxX) / 2;
+      const cyCm = (minY + maxY) / 2;
+      const originX = padLeft + availW / 2 - cxCm * scale;
+      const originY = padTop + availH / 2 + cyCm * scale;
+      return {
+        scale,
+        toSvg(pt) {
+          return { x: originX + pt.x * scale, y: originY - pt.y * scale };
+        }
+      };
+    }
+
+    function elSvg(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, val] of Object.entries(attrs)) {
+        el.setAttribute(k, String(val));
+      }
+      return el;
+    }
+
+    function arcPathD(cx, cy, r, a1, a2) {
+      const x1 = cx + r * Math.cos(a1);
+      const y1 = cy - r * Math.sin(a1);
+      const x2 = cx + r * Math.cos(a2);
+      const y2 = cy - r * Math.sin(a2);
+      const delta = a2 - a1;
+      const largeArc = Math.abs(delta) > Math.PI ? 1 : 0;
+      const sweep = delta >= 0 ? 0 : 1;
+      return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 ${largeArc} ${sweep} ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+    }
+
+    function wedgePathD(cx, cy, r, a1, a2) {
+      const x1 = cx + r * Math.cos(a1);
+      const y1 = cy - r * Math.sin(a1);
+      const x2 = cx + r * Math.cos(a2);
+      const y2 = cy - r * Math.sin(a2);
+      const delta = a2 - a1;
+      const largeArc = Math.abs(delta) > Math.PI ? 1 : 0;
+      const sweep = delta >= 0 ? 0 : 1;
+      return `M ${cx.toFixed(2)} ${cy.toFixed(2)} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 ${largeArc} ${sweep} ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+    }
+
+    /* =========================================================================
+       DRAWING MATHEMATICAL INSTRUMENTS (RULER, PROTRACTOR, COMPASS)
+       ========================================================================= */
+    function drawRulerInstrument(layer, pA, pB, scale, tProg) {
+      const dx = pB.x - pA.x, dy = pB.y - pA.y;
+      const len = Math.hypot(dx, dy);
+      if (len < 1) return;
+      const angDeg = deg(Math.atan2(dy, dx));
+      const rulerLen = Math.max(len + 70, 260);
+      const g = elSvg(`g`, {
+        transform: `translate(${(pA.x - 24 * (dx / len)).toFixed(2)}, ${(pA.y - 24 * (dy / len)).toFixed(2)}) rotate(${angDeg.toFixed(2)})`
+      });
+      g.appendChild(elSvg(`rect`, {
+        x: 0, y: 2, width: rulerLen, height: 34, rx: 2, class: `inst-ruler-body`
+      }));
+      const cmCount = Math.floor((rulerLen - 24) / scale);
+      for (let i = 0; i <= cmCount * 2; i++) {
+        const tx = 24 + i * (scale / 2);
+        const isMajor = i % 2 === 0;
+        g.appendChild(elSvg(`line`, {
+          x1: tx, y1: 2, x2: tx, y2: isMajor ? 14 : 9, class: `inst-ruler-tick`
+        }));
+        if (isMajor) {
+          const txt = elSvg(`text`, { x: tx, y: 26, class: `inst-ruler-num` });
+          txt.textContent = String(i / 2);
+          g.appendChild(txt);
+        }
+      }
+      layer.appendChild(g);
+
+      const tipX = pA.x + dx * tProg;
+      const tipY = pA.y + dy * tProg;
+      const pg = elSvg(`g`, { transform: `translate(${tipX.toFixed(2)}, ${tipY.toFixed(2)})` });
+      pg.appendChild(elSvg(`line`, { x1: 0, y1: 0, x2: 18, y2: -32, class: `inst-compass-pencil` }));
+      pg.appendChild(elSvg(`circle`, { cx: 0, cy: 0, r: 4, class: `inst-pencil-dot` }));
+      layer.appendChild(pg);
+    }
+
+    function drawProtractorInstrument(layer, centerSvg, baseMathAng, targetMathAng, tProg) {
+      const delta = targetMathAng - baseMathAng;
+      const baseSvgDeg = -deg(baseMathAng);
+      const R = 104;
+      const g = elSvg(`g`, {
+        transform: `translate(${centerSvg.x.toFixed(2)}, ${centerSvg.y.toFixed(2)}) rotate(${baseSvgDeg.toFixed(2)})`
+      });
+      const signY = delta >= 0 ? -1 : 1;
+      const outerPath = `M ${-R} 0 A ${R} ${R} 0 0 ${delta >= 0 ? 1 : 0} ${R} 0 Z`;
+      const innerR = 62;
+      const innerPath = `M ${-innerR} 0 A ${innerR} ${innerR} 0 0 ${delta >= 0 ? 1 : 0} ${innerR} 0 Z`;
+      g.appendChild(elSvg(`path`, { d: outerPath, class: `inst-protractor-body` }));
+      g.appendChild(elSvg(`path`, { d: innerPath, class: `inst-protractor-inner` }));
+
+      for (let d = 0; d <= 180; d += 10) {
+        const rAng = rad(d);
+        const cosA = Math.cos(rAng), sinA = Math.sin(rAng) * signY;
+        const isMajor = d % 30 === 0;
+        const r1 = isMajor ? R - 14 : R - 8;
+        g.appendChild(elSvg(`line`, {
+          x1: (r1 * cosA).toFixed(1),
+          y1: (r1 * sinA).toFixed(1),
+          x2: (R * cosA).toFixed(1),
+          y2: (R * sinA).toFixed(1),
+          class: `inst-protractor-tick`
+        }));
+        if (isMajor && d > 0 && d < 180) {
+          const lr = R - 24;
+          const lx = (lr * cosA).toFixed(1);
+          const ly = (lr * sinA + 3).toFixed(1);
+          const lbl = elSvg(`text`, {
+            x: lx,
+            y: ly,
+            transform: `rotate(${(-baseSvgDeg).toFixed(1)} ${lx} ${ly})`,
+            class: `inst-protractor-num`
+          });
+          lbl.textContent = `${d}°`;
+          g.appendChild(lbl);
+        }
+      }
+      g.appendChild(elSvg(`circle`, { cx: 0, cy: 0, r: 4, class: `vertex-dot-active` }));
+      layer.appendChild(g);
+
+      const curAng = baseMathAng + (targetMathAng - baseMathAng) * tProg;
+      const mx = centerSvg.x + R * Math.cos(curAng);
+      const my = centerSvg.y - R * Math.sin(curAng);
+      layer.appendChild(elSvg(`circle`, { cx: mx.toFixed(2), cy: my.toFixed(2), r: 5, class: `inst-pencil-dot` }));
+    }
+
+    function drawCompassInstrument(layer, centerSvg, radiusPx, curMathAng) {
+      const tipX = centerSvg.x + radiusPx * Math.cos(curMathAng);
+      const tipY = centerSvg.y - radiusPx * Math.sin(curMathAng);
+      const midX = (centerSvg.x + tipX) / 2;
+      const midY = (centerSvg.y + tipY) / 2;
+      const legHeight = Math.max(95, Math.min(145, radiusPx * 0.9 + 72));
+      const hingeX = midX;
+      const hingeY = midY - legHeight;
+
+      const g = elSvg(`g`);
+      g.appendChild(elSvg(`line`, {
+        x1: hingeX.toFixed(1), y1: (hingeY - 22).toFixed(1),
+        x2: hingeX.toFixed(1), y2: hingeY.toFixed(1),
+        class: `inst-compass-leg`
+      }));
+      g.appendChild(elSvg(`line`, {
+        x1: hingeX.toFixed(1), y1: hingeY.toFixed(1),
+        x2: centerSvg.x.toFixed(1), y2: centerSvg.y.toFixed(1),
+        class: `inst-compass-leg`
+      }));
+      g.appendChild(elSvg(`line`, {
+        x1: hingeX.toFixed(1), y1: hingeY.toFixed(1),
+        x2: centerSvg.x.toFixed(1), y2: centerSvg.y.toFixed(1),
+        class: `inst-compass-leg-inner`
+      }));
+      g.appendChild(elSvg(`line`, {
+        x1: centerSvg.x.toFixed(1), y1: (centerSvg.y - 10).toFixed(1),
+        x2: centerSvg.x.toFixed(1), y2: centerSvg.y.toFixed(1),
+        class: `inst-compass-needle`
+      }));
+      g.appendChild(elSvg(`line`, {
+        x1: hingeX.toFixed(1), y1: hingeY.toFixed(1),
+        x2: tipX.toFixed(1), y2: tipY.toFixed(1),
+        class: `inst-compass-leg`
+      }));
+      g.appendChild(elSvg(`line`, {
+        x1: hingeX.toFixed(1), y1: hingeY.toFixed(1),
+        x2: tipX.toFixed(1), y2: tipY.toFixed(1),
+        class: `inst-compass-leg-inner`
+      }));
+      g.appendChild(elSvg(`circle`, { cx: hingeX.toFixed(1), cy: hingeY.toFixed(1), r: 8, class: `inst-compass-hinge` }));
+      g.appendChild(elSvg(`circle`, { cx: tipX.toFixed(1), cy: tipY.toFixed(1), r: 4.5, class: `inst-pencil-dot` }));
+      layer.appendChild(g);
+    }
+
+    function drawRoughSketchBox(layer, model) {
+      const boxX = 590, boxY = 14, boxW = 156, boxH = 122;
+      const g = elSvg(`g`);
+      g.appendChild(elSvg(`rect`, { x: boxX, y: boxY, width: boxW, height: boxH, class: `rough-box-bg` }));
+      const title = elSvg(`text`, { x: boxX + 8, y: boxY + 16, class: `rough-title` });
+      title.textContent = `STEP 1 · ROUGH SKETCH`;
+      g.appendChild(title);
+
+      const pts = model.pts;
+      if (pts.length >= 3) {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const p of pts) {
+          if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+          if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+        }
+        const span = Math.max(maxX - minX, maxY - minY, 2);
+        const s = 68 / span;
+        const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+        const mapR = (p) => ({
+          x: boxX + boxW / 2 + (p.x - cx) * s,
+          y: boxY + 72 - (p.y - cy) * s
+        });
+        const rPts = pts.map(mapR);
+        const dStr = rPts.map((pt, idx) => `${idx === 0 ? `M` : `L`} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(` `) + (pts.length === 4 ? ` Z` : ``);
+        g.appendChild(elSvg(`path`, { d: dStr, class: `rough-line` }));
+        if (model.diag) {
+          for (const [da, db] of model.diag) {
+            const ra = mapR(da), rb = mapR(db);
+            g.appendChild(elSvg(`line`, { x1: ra.x, y1: ra.y, x2: rb.x, y2: rb.y, class: `rough-diag` }));
+          }
+        }
+        rPts.forEach((rp, idx) => {
+          const lbl = elSvg(`text`, {
+            x: rp.x + (rp.x < boxX + boxW / 2 ? -11 : 5),
+            y: rp.y + (rp.y < boxY + 72 ? -4 : 11),
+            class: `rough-label`
+          });
+          lbl.textContent = model.v[idx] || ``;
+          g.appendChild(lbl);
+        });
+      }
+      layer.appendChild(g);
+    }
+
+    /* =========================================================================
+       RENDER DRAFTING STAGE FOR CURRENT STEP & ANIMATION PROGRESS
+       ========================================================================= */
+    function renderStage(model) {
+      const gridLayer = document.getElementById(`layer-grid`);
+      const fillLayer = document.getElementById(`layer-fill`);
+      const guideLayer = document.getElementById(`layer-guides`);
+      const arcLayer = document.getElementById(`layer-arcs`);
+      const angleLayer = document.getElementById(`layer-angles`);
+      const edgeLayer = document.getElementById(`layer-edges`);
+      const labelLayer = document.getElementById(`layer-labels`);
+      const vertLayer = document.getElementById(`layer-vertices`);
+      const instLayer = document.getElementById(`layer-instruments`);
+      const roughLayer = document.getElementById(`layer-rough`);
+
+      if (!gridLayer || !edgeLayer) return;
+      [gridLayer, fillLayer, guideLayer, arcLayer, angleLayer, edgeLayer, labelLayer, vertLayer, instLayer, roughLayer]
+        .forEach((l) => { if (l) l.innerHTML = ``; });
+
+      for (let x = 0; x <= 760; x += 40) {
+        gridLayer.appendChild(elSvg(`line`, {
+          x1: x, y1: 0, x2: x, y2: 500,
+          class: x % 160 === 0 ? `grid-line-major` : `grid-line`
+        }));
+      }
+      for (let y = 0; y <= 500; y += 40) {
+        gridLayer.appendChild(elSvg(`line`, {
+          x1: 0, y1: y, x2: 760, y2: y,
+          class: y % 160 === 0 ? `grid-line-major` : `grid-line`
+        }));
+      }
+
+      if (state.showRoughSketch || state.currentStep === 0) {
+        drawRoughSketchBox(roughLayer, model);
+      }
+
+      const tf = computeViewportTransform(model);
+      const visibleVerts = new Map();
+      const centroid = model.pts.reduce((acc, pt) => ({ x: acc.x + pt.x / model.pts.length, y: acc.y + pt.y / model.pts.length }), { x: 0, y: 0 });
+      const centroidSvg = tf.toSvg(centroid);
+
+      if (state.currentStep === 0 && model.pts.length >= 3) {
+        const previewPts = model.pts.map((pt) => tf.toSvg(pt));
+        const dPrev = previewPts.map((sp, i) => `${i === 0 ? `M` : `L`} ${sp.x.toFixed(1)} ${sp.y.toFixed(1)}`).join(` `) + (model.pts.length === 4 ? ` Z` : ``);
+        guideLayer.appendChild(elSvg(`path`, { d: dPrev, class: `geom-ray` }));
+        if (model.diag) {
+          for (const [da, db] of model.diag) {
+            const sa = tf.toSvg(da), sb = tf.toSvg(db);
+            guideLayer.appendChild(elSvg(`line`, {
+              x1: sa.x.toFixed(1), y1: sa.y.toFixed(1),
+              x2: sb.x.toFixed(1), y2: sb.y.toFixed(1),
+              class: `geom-diagonal`
+            }));
+          }
+        }
+        model.pts.forEach((pt, idx) => {
+          const sp = tf.toSvg(pt);
+          visibleVerts.set(`${pt.x.toFixed(3)},${pt.y.toFixed(3)}`, { svg: sp, name: model.v[idx] });
+        });
+      }
+
+      function addVertex(pt, name) {
+        const key = `${pt.x.toFixed(3)},${pt.y.toFixed(3)}`;
+        if (!visibleVerts.has(key)) {
+          visibleVerts.set(key, { svg: tf.toSvg(pt), name });
+        }
+      }
+
+      function nameOfPt(pt) {
+        for (let i = 0; i < model.pts.length; i++) {
+          if (dist(pt, model.pts[i]) < 1e-3) return model.v[i];
+        }
+        if (model.extraCenter && dist(pt, model.extraCenter) < 1e-3) return `O`;
+        return ``;
+      }
+
+      const lastStepIdx = model.steps.length - 1;
+      if (model.valid && model.pts.length === 4 && state.currentStep === lastStepIdx && state.stepProgress > 0.85) {
+        const dPoly = model.pts.map((pt, i) => {
+          const sp = tf.toSvg(pt);
+          return `${i === 0 ? `M` : `L`} ${sp.x.toFixed(2)} ${sp.y.toFixed(2)}`;
+        }).join(` `) + ` Z`;
+        fillLayer.appendChild(elSvg(`path`, { d: dPoly, class: `geom-quad-fill` }));
+      }
+
+      for (let sIdx = 0; sIdx <= state.currentStep && sIdx < model.steps.length; sIdx++) {
+        const step = model.steps[sIdx];
+        const isCurr = sIdx === state.currentStep;
+        const ops = step.ops || [];
+        const nOps = ops.length;
+
+        ops.forEach((op, oIdx) => {
+          let t = 1;
+          if (isCurr) {
+            const slice = 1 / Math.max(1, nOps);
+            const local = (state.stepProgress - oIdx * slice) / slice;
+            t = Math.max(0, Math.min(1, local));
+          }
+          if (t <= 0.01) return;
+
+          if (op.type === `seg`) {
+            const pA = tf.toSvg(op.a);
+            const pB = tf.toSvg(op.b);
+            const curB = { x: pA.x + (pB.x - pA.x) * t, y: pA.y + (pB.y - pA.y) * t };
+            const cls = op.kind === `diag` ? `geom-diagonal` : `geom-edge`;
+            edgeLayer.appendChild(elSvg(`line`, {
+              x1: pA.x.toFixed(2), y1: pA.y.toFixed(2),
+              x2: curB.x.toFixed(2), y2: curB.y.toFixed(2),
+              class: cls
+            }));
+            addVertex(op.a, nameOfPt(op.a));
+            if (t > 0.92) addVertex(op.b, nameOfPt(op.b));
+
+            if (isCurr && t < 0.99 && state.showInstruments) {
+              drawRulerInstrument(instLayer, pA, pB, tf.scale, t);
+            }
+            if (t > 0.9 && op.label) {
+              const mx = (pA.x + pB.x) / 2, my = (pA.y + pB.y) / 2;
+              const dx = pB.x - pA.x, dy = pB.y - pA.y;
+              const L = Math.hypot(dx, dy) || 1;
+              let nx = -dy / L, ny = dx / L;
+              if (op.kind !== `diag`) {
+                const dot = (mx + nx * 16 - centroidSvg.x) * nx + (my + ny * 16 - centroidSvg.y) * ny;
+                if (dot < 0) { nx = -nx; ny = -ny; }
+              }
+              const lx = mx + nx * (op.kind === `diag` ? 12 : 20);
+              const ly = my + ny * (op.kind === `diag` ? 12 : 20);
+              labelLayer.appendChild(elSvg(`rect`, {
+                x: (lx - 26).toFixed(1), y: (ly - 10).toFixed(1),
+                width: 52, height: 18, rx: 2, class: `dim-pill-bg`
+              }));
+              const txt = elSvg(`text`, { x: lx.toFixed(1), y: (ly + 3).toFixed(1), 'text-anchor': `middle`, class: `dim-label` });
+              txt.textContent = op.label;
+              labelLayer.appendChild(txt);
+            }
+          }
+
+          if (op.type === `ray`) {
+            const pA = tf.toSvg(op.a);
+            const pB = tf.toSvg(op.b);
+            const curB = { x: pA.x + (pB.x - pA.x) * t, y: pA.y + (pB.y - pA.y) * t };
+            guideLayer.appendChild(elSvg(`line`, {
+              x1: pA.x.toFixed(2), y1: pA.y.toFixed(2),
+              x2: curB.x.toFixed(2), y2: curB.y.toFixed(2),
+              class: `geom-ray`
+            }));
+            addVertex(op.a, nameOfPt(op.a));
+            if (isCurr && t < 0.99 && state.showInstruments && step.inst === `RULER`) {
+              drawRulerInstrument(instLayer, pA, pB, tf.scale, t);
+            }
+          }
+
+          if (op.type === `angle`) {
+            const cSvg = tf.toSvg(op.vertex);
+            const curTo = op.fromAng + (op.toAng - op.fromAng) * t;
+            const rPx = 34;
+            angleLayer.appendChild(elSvg(`path`, {
+              d: wedgePathD(cSvg.x, cSvg.y, rPx, op.fromAng, curTo),
+              class: `geom-angle-wedge`
+            }));
+            addVertex(op.vertex, nameOfPt(op.vertex));
+            if (isCurr && t < 0.99 && state.showInstruments) {
+              drawProtractorInstrument(instLayer, cSvg, op.fromAng, op.toAng, t);
+            }
+            if (t > 0.85 && op.label) {
+              const midAng = (op.fromAng + op.toAng) / 2;
+              const lx = cSvg.x + 48 * Math.cos(midAng);
+              const ly = cSvg.y - 48 * Math.sin(midAng);
+              const txt = elSvg(`text`, { x: lx.toFixed(1), y: (ly + 4).toFixed(1), 'text-anchor': `middle`, class: `dim-label` });
+              txt.textContent = op.label;
+              labelLayer.appendChild(txt);
+            }
+          }
+
+          if (op.type === `arc`) {
+            const cSvg = tf.toSvg(op.c);
+            const rPx = op.r * tf.scale;
+            const curEnd = op.start + (op.end - op.start) * t;
+            arcLayer.appendChild(elSvg(`path`, {
+              d: arcPathD(cSvg.x, cSvg.y, rPx, op.start, curEnd),
+              class: op.cls === `secondary` ? `geom-arc-secondary` : `geom-arc-primary`
+            }));
+            addVertex(op.c, nameOfPt(op.c));
+            if (isCurr && t < 0.99 && state.showInstruments) {
+              drawCompassInstrument(instLayer, cSvg, rPx, curEnd);
+            }
+          }
+        });
+      }
+
+      visibleVerts.forEach(({ svg, name }) => {
+        vertLayer.appendChild(elSvg(`circle`, { cx: svg.x.toFixed(2), cy: svg.y.toFixed(2), r: 5.5, class: `vertex-dot` }));
+        if (name) {
+          let vx = svg.x - centroidSvg.x, vy = svg.y - centroidSvg.y;
+          const vL = Math.hypot(vx, vy) || 1;
+          vx /= vL; vy /= vL;
+          const lx = svg.x + vx * 18;
+          const ly = svg.y + vy * 18 + 5;
+          const txt = elSvg(`text`, { x: lx.toFixed(1), y: ly.toFixed(1), 'text-anchor': `middle`, class: `vertex-label` });
+          txt.textContent = name;
+          labelLayer.appendChild(txt);
+        }
+      });
+
+      const activeStep = model.steps[state.currentStep] || model.steps[0];
+      const badgeEl = document.getElementById(`stage-step-badge`);
+      if (badgeEl) badgeEl.textContent = `Step ${state.currentStep + 1} of ${model.steps.length}`;
+      const readoutEl = document.getElementById(`instrument-readout`);
+      if (readoutEl && activeStep) readoutEl.textContent = activeStep.readout;
+      const pillEl = document.getElementById(`instrument-pill`);
+      if (pillEl && activeStep) pillEl.textContent = activeStep.inst;
+      const progEl = document.getElementById(`step-progress-fill`);
+      if (progEl) {
+        const pct = ((state.currentStep + state.stepProgress) / Math.max(1, model.steps.length)) * 100;
+        progEl.style.width = `${Math.min(100, Math.max(0, pct)).toFixed(1)}%`;
+      }
+    }
+
+    /* =========================================================================
+       UI RENDERING & INTERACTION HANDLERS
+       ========================================================================= */
+    function renderTabs() {
+      const strip = document.getElementById(`tab-strip`);
+      if (!strip) return;
+      strip.innerHTML = ``;
+      TABS.forEach((tab, idx) => {
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `tab-btn${idx === state.activeTabIdx ? ` active` : ``}`;
+        btn.setAttribute(`role`, `tab`);
+        btn.setAttribute(`aria-selected`, idx === state.activeTabIdx ? `true` : `false`);
+        btn.onclick = () => selectTab(idx);
+        const codeSpan = document.createElement(`span`);
+        codeSpan.className = `tab-code`;
+        codeSpan.textContent = tab.code;
+        const nameSpan = document.createElement(`span`);
+        nameSpan.className = `tab-name`;
+        nameSpan.textContent = tab.shortName;
+        btn.appendChild(codeSpan);
+        btn.appendChild(nameSpan);
+        strip.appendChild(btn);
+      });
+    }
+
+    function renderWorkspaceUI() {
+      const tab = TABS[state.activeTabIdx];
+      const mainEl = document.getElementById(`construction-workspace`);
+      const labEl = document.getElementById(`uniqueness-workspace`);
+      if (!mainEl || !labEl) return;
+
+      if (tab.id === `uniqueness`) {
+        mainEl.classList.add(`hidden`);
+        labEl.classList.remove(`hidden`);
+        renderUniquenessLab();
+        return;
+      }
+
+      mainEl.classList.remove(`hidden`);
+      labEl.classList.add(`hidden`);
+
+      const preset = tab.presets[state.presetIdx] || tab.presets[0];
+      const codeEl = document.getElementById(`stage-code`);
+      if (codeEl) codeEl.textContent = tab.code;
+      const titleEl = document.getElementById(`stage-title`);
+      if (titleEl) titleEl.textContent = preset.title;
+      const presetLabelEl = document.getElementById(`preset-label`);
+      if (presetLabelEl) presetLabelEl.textContent = preset.label;
+
+      const pRow = document.getElementById(`preset-row`);
+      if (pRow) {
+        pRow.innerHTML = ``;
+        tab.presets.forEach((pr, idx) => {
+          const b = document.createElement(`button`);
+          b.type = `button`;
+          b.className = `preset-btn${idx === state.presetIdx ? ` active` : ``}`;
+          b.textContent = pr.label;
+          b.onclick = () => selectPreset(idx);
+          pRow.appendChild(b);
+        });
+      }
+
+      const model = buildConstructionModel(tab.id, preset, state.params);
+
+      const valEl = document.getElementById(`validity-banner`);
+      if (valEl) {
+        valEl.className = `validity-box ${model.valid ? `validity-box--ok` : `validity-box--error`}`;
+        valEl.textContent = preset.note ? `${preset.note} — ${model.reason}` : model.reason;
+      }
+
+      const stepsUl = document.getElementById(`steps-list`);
+      if (stepsUl) {
+        stepsUl.innerHTML = ``;
+        model.steps.forEach((st, idx) => {
+          const li = document.createElement(`li`);
+          li.className = `step-item${idx === state.currentStep ? ` active` : ``}${idx < state.currentStep ? ` done` : ``}`;
+          li.setAttribute(`tabindex`, `0`);
+          li.setAttribute(`role`, `button`);
+          li.onclick = () => goToStep(idx, true);
+          li.onkeydown = (e) => {
+            if (e.key === `Enter` || e.key === ` `) {
+              e.preventDefault();
+              goToStep(idx, true);
+            }
+          };
+
+          const num = document.createElement(`span`);
+          num.className = `step-num`;
+          num.textContent = String(idx + 1);
+
+          const body = document.createElement(`div`);
+          const meta = document.createElement(`div`);
+          meta.className = `step-meta`;
+          const tag = document.createElement(`span`);
+          tag.className = `step-inst-tag`;
+          tag.textContent = st.inst;
+          const tSpan = document.createElement(`span`);
+          tSpan.className = `step-title`;
+          tSpan.textContent = st.title;
+          meta.appendChild(tag);
+          meta.appendChild(tSpan);
+
+          const desc = document.createElement(`p`);
+          desc.className = `step-desc`;
+          desc.textContent = st.desc;
+
+          body.appendChild(meta);
+          body.appendChild(desc);
+          li.appendChild(num);
+          li.appendChild(body);
+          stepsUl.appendChild(li);
+        });
+      }
+
+      const pGrid = document.getElementById(`params-grid`);
+      if (pGrid) {
+        pGrid.innerHTML = ``;
+        preset.paramMeta.forEach((m) => {
+          const row = document.createElement(`div`);
+          row.className = `param-row`;
+
+          const wrap = document.createElement(`div`);
+          wrap.className = `param-label-wrap`;
+          const lbl = document.createElement(`label`);
+          lbl.className = `param-label`;
+          lbl.setAttribute(`for`, `slider-${m.key}`);
+          lbl.textContent = m.label;
+
+          const slider = document.createElement(`input`);
+          slider.type = `range`;
+          slider.id = `slider-${m.key}`;
+          slider.min = m.min;
+          slider.max = m.max;
+          slider.step = m.step;
+          slider.value = state.params[m.key];
+          slider.oninput = function () { syncParamFromSlider(m.key, this.value); };
+
+          wrap.appendChild(lbl);
+          wrap.appendChild(slider);
+
+          const num = document.createElement(`input`);
+          num.type = `number`;
+          num.id = `num-${m.key}`;
+          num.className = `num-input`;
+          num.min = m.min;
+          num.max = m.max;
+          num.step = m.step;
+          num.value = state.params[m.key];
+          num.setAttribute(`aria-label`, m.label);
+          num.oninput = function () { syncParamFromNumber(m.key, this.value); };
+
+          row.appendChild(wrap);
+          row.appendChild(num);
+          pGrid.appendChild(row);
+        });
+      }
+
+      const tbody = document.getElementById(`verified-tbody`);
+      if (tbody) {
+        tbody.innerHTML = ``;
+        const rows = [];
+        if (model.valid && model.pts.length === 4) {
+          const [p0, p1, p2, p3] = model.pts;
+          const a0 = interiorAngleDeg(p3, p0, p1);
+          const a1 = interiorAngleDeg(p0, p1, p2);
+          const a2 = interiorAngleDeg(p1, p2, p3);
+          const a3 = interiorAngleDeg(p2, p3, p0);
+          rows.push([`4th Side (${model.v[3]}${model.v[0]})`, `${dist(p3, p0).toFixed(2)} cm`]);
+          rows.push([`Diagonal ${model.v[0]}${model.v[2]}`, `${dist(p0, p2).toFixed(2)} cm`]);
+          rows.push([`Diagonal ${model.v[1]}${model.v[3]}`, `${dist(p1, p3).toFixed(2)} cm`]);
+          rows.push([`Angle Sum (∠${model.v.join(`+∠`)})`, `${(a0 + a1 + a2 + a3).toFixed(1)}°`]);
+        } else {
+          rows.push([`Construction Status`, `Incomplete / Invalid`]);
+        }
+        rows.forEach(([k, val]) => {
+          const tr = document.createElement(`tr`);
+          const td1 = document.createElement(`td`); td1.textContent = k;
+          const td2 = document.createElement(`td`); td2.textContent = val;
+          tr.appendChild(td1); tr.appendChild(td2);
+          tbody.appendChild(tr);
+        });
+      }
+
+      updatePlaybackButtons(model);
+      renderStage(model);
+    }
+
+    function updatePlaybackButtons(model) {
+      const btnPrev = document.getElementById(`btn-prev`);
+      const btnNext = document.getElementById(`btn-next`);
+      const btnPlay = document.getElementById(`btn-play`);
+      if (btnPrev) btnPrev.disabled = state.currentStep <= 0;
+      if (btnNext) btnNext.disabled = state.currentStep >= model.steps.length - 1;
+      if (btnPlay) {
+        const span = btnPlay.querySelector(`span`);
+        if (span) span.textContent = state.isPlayingAll ? `Pause` : `Play All`;
+      }
+    }
+
+    /* =========================================================================
+       ANIMATION LOOP
+       ========================================================================= */
+    function stopAnimation() {
+      if (state.animFrameId !== null) {
+        cancelAnimationFrame(state.animFrameId);
+        state.animFrameId = null;
+      }
+    }
+
+    function startStepAnimation(autoAdvance) {
+      stopAnimation();
+      const tab = TABS[state.activeTabIdx];
+      if (!tab || tab.id === `uniqueness`) return;
+      const preset = tab.presets[state.presetIdx] || tab.presets[0];
+      const model = buildConstructionModel(tab.id, preset, state.params);
+
+      if (prefersReducedMotion) {
+        state.stepProgress = 1;
+        state.isPlayingAll = false;
+        updatePlaybackButtons(model);
+        renderStage(model);
+        return;
+      }
+
+      state.lastTimestamp = 0;
+      function tick(ts) {
+        if (!state.lastTimestamp) state.lastTimestamp = ts;
+        const dt = (ts - state.lastTimestamp) / 1000;
+        state.lastTimestamp = ts;
+
+        const step = model.steps[state.currentStep];
+        const baseDur = step && step.inst === `SKETCH` ? 0.6 : 1.35;
+        state.stepProgress += (dt * state.animSpeed) / baseDur;
+
+        if (state.stepProgress >= 1) {
+          state.stepProgress = 1;
+          renderStage(model);
+          if (state.isPlayingAll && state.currentStep < model.steps.length - 1) {
+            state.currentStep += 1;
+            state.stepProgress = 0;
+            renderWorkspaceUI();
+            startStepAnimation(true);
+            return;
+          } else {
+            state.isPlayingAll = false;
+            updatePlaybackButtons(model);
+            stopAnimation();
+            return;
+          }
+        }
+        renderStage(model);
+        state.animFrameId = requestAnimationFrame(tick);
+      }
+      state.animFrameId = requestAnimationFrame(tick);
+    }
+
+    /* =========================================================================
+       TAB 7: UNIQUENESS LAB
+       ========================================================================= */
+    function renderUniquenessLab() {
+      const svg = document.getElementById(`lab-svg`);
+      if (!svg) return;
+      svg.innerHTML = ``;
+
+      for (let x = 0; x <= 700; x += 35) {
+        svg.appendChild(elSvg(`line`, { x1: x, y1: 0, x2: x, y2: 420, class: `grid-line` }));
+      }
+      for (let y = 0; y <= 420; y += 35) {
+        svg.appendChild(elSvg(`line`, { x1: 0, y1: y, x2: 700, y2: y, class: `grid-line` }));
+      }
+
+      const ang = state.labLocked ? 90 : state.labAngle;
+      const scale = 36;
+      const bX = 190, bY = 315;
+      const lenB = 8 * scale;
+      const lenH = 6 * scale;
+      const dx = lenH * Math.cos(rad(ang));
+      const dy = lenH * Math.sin(rad(ang));
+
+      const B = { x: bX, y: bY };
+      const C = { x: bX + lenB, y: bY };
+      const A = { x: bX + dx, y: bY - dy };
+      const D = { x: bX + lenB + dx, y: bY - dy };
+
+      svg.appendChild(elSvg(`polygon`, {
+        points: `${A.x},${A.y} ${D.x},${D.y} ${C.x},${C.y} ${B.x},${B.y}`,
+        class: `geom-quad-fill`
+      }));
+
+      const sticks = [
+        [B, C, `8 cm`, 0, 22],
+        [A, D, `8 cm`, 0, -14],
+        [B, A, `6 cm`, -24, 0],
+        [C, D, `6 cm`, 24, 0]
+      ];
+      sticks.forEach(([p1, p2, lbl, ox, oy]) => {
+        svg.appendChild(elSvg(`line`, {
+          x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y,
+          class: `geom-edge`
+        }));
+        const tx = (p1.x + p2.x) / 2 + ox;
+        const ty = (p1.y + p2.y) / 2 + oy;
+        const tEl = elSvg(`text`, { x: tx, y: ty, 'text-anchor': `middle`, class: `dim-label` });
+        tEl.textContent = lbl;
+        svg.appendChild(tEl);
+      });
+
+      if (state.labLocked) {
+        svg.appendChild(elSvg(`line`, {
+          x1: B.x, y1: B.y, x2: D.x, y2: D.y,
+          stroke: `var(--secondary)`, 'stroke-width': 4, 'stroke-linecap': `round`
+        }));
+        const mx = (B.x + D.x) / 2, my = (B.y + D.y) / 2;
+        svg.appendChild(elSvg(`rect`, { x: mx - 46, y: my - 11, width: 92, height: 20, rx: 2, class: `dim-pill-bg` }));
+        const t5 = elSvg(`text`, { x: mx, y: my + 3, 'text-anchor': `middle`, class: `dim-label` });
+        t5.textContent = `5th Stick: 10 cm`;
+        svg.appendChild(t5);
+      }
+
+      [[A, `A`, -14, -10], [B, `B`, -14, 16], [C, `C`, 14, 16], [D, `D`, 14, -10]].forEach(([pt, name, ox, oy]) => {
+        svg.appendChild(elSvg(`circle`, { cx: pt.x, cy: pt.y, r: 6, class: state.labLocked ? `vertex-dot-active` : `vertex-dot` }));
+        const t = elSvg(`text`, { x: pt.x + ox, y: pt.y + oy, 'text-anchor': `middle`, class: `vertex-label` });
+        t.textContent = name;
+        svg.appendChild(t);
+      });
+
+      const statusTag = document.getElementById(`lab-status-tag`);
+      const readout = document.getElementById(`lab-readout`);
+      const shapePill = document.getElementById(`lab-shape-pill`);
+      const stickBtn = document.getElementById(`btn-toggle-stick`);
+      const slider = document.getElementById(`lab-angle-slider`);
+      const num = document.getElementById(`lab-angle-num`);
+
+      if (slider) { slider.value = ang; slider.disabled = state.labLocked; }
+      if (num) { num.value = ang; num.disabled = state.labLocked; }
+      if (statusTag) statusTag.textContent = state.labLocked ? `5 Measurements (Locked & Unique)` : `4 Measurements (Flexible)`;
+      if (readout) {
+        readout.textContent = state.labLocked
+          ? `LOCKED · Diagonal BD = 10 cm fixes ∠B = 90° uniquely`
+          : `Tilt Angle = ${ang}° · Sides remain 8 cm, 6 cm, 8 cm, 6 cm`;
+      }
+      if (shapePill) shapePill.textContent = ang === 90 ? `Rectangle` : `Parallelogram`;
+      if (stickBtn) {
+        const sp = stickBtn.querySelector(`span`);
+        if (sp) sp.textContent = state.labLocked ? `Remove 5th Stick` : `Insert 5th Stick (BD)`;
+      }
+
+      const lTbody = document.getElementById(`lab-tbody`);
+      if (lTbody) {
+        lTbody.innerHTML = ``;
+        const diagLen = Math.hypot(8 + 6 * Math.cos(rad(ang)), 6 * Math.sin(rad(ang)));
+        const rows = [
+          [`Sides AB, BC, CD, DA`, `8, 6, 8, 6 cm`],
+          [`Diagonal BD`, `${diagLen.toFixed(2)} cm`],
+          [`Interior Angles`, `${ang}° & ${180 - ang}°`],
+          [`Shape Uniqueness`, state.labLocked ? `Unique (Rigid)` : `Infinite Parallelograms`]
+        ];
+        rows.forEach(([k, val]) => {
+          const tr = document.createElement(`tr`);
+          const td1 = document.createElement(`td`); td1.textContent = k;
+          const td2 = document.createElement(`td`); td2.textContent = val;
+          tr.appendChild(td1); tr.appendChild(td2);
+          lTbody.appendChild(tr);
+        });
+      }
+
+      const famGrid = document.getElementById(`family-grid`);
+      if (famGrid && famGrid.children.length === 0) {
+        FAMILY_CARDS.forEach((fc) => {
+          const card = document.createElement(`div`);
+          card.className = `family-card`;
+          const s = elSvg(`svg`, { viewBox: `0 0 100 84`, width: 96, height: 80, 'aria-hidden': `true` });
+          s.appendChild(elSvg(`polygon`, { points: fc.points, class: `geom-quad-fill` }));
+          s.appendChild(elSvg(`polygon`, { points: fc.points, class: `geom-edge` }));
+          const h3 = document.createElement(`h3`);
+          h3.textContent = fc.name;
+          const p = document.createElement(`p`);
+          p.textContent = fc.rule;
+          card.appendChild(s);
+          card.appendChild(h3);
+          card.appendChild(p);
+          famGrid.appendChild(card);
+        });
+      }
+    }
+
+    /* =========================================================================
+       EVENT HANDLERS
+       ========================================================================= */
+    function selectTab(idx) {
+      stopAnimation();
+      state.isPlayingAll = false;
+      state.activeTabIdx = idx;
+      state.presetIdx = 0;
+      const tab = TABS[idx];
+      if (tab && tab.presets && tab.presets.length > 0) {
+        state.params = { ...tab.presets[0].params };
+        state.currentStep = 0;
+        state.stepProgress = 0;
+      }
+      renderTabs();
+      renderWorkspaceUI();
+      if (tab && tab.id !== `uniqueness`) {
+        startStepAnimation(false);
+      }
+      persistState();
+    }
+
+    function selectPreset(idx) {
+      stopAnimation();
+      state.isPlayingAll = false;
+      state.presetIdx = idx;
+      const tab = TABS[state.activeTabIdx];
+      if (tab && tab.presets[idx]) {
+        state.params = { ...tab.presets[idx].params };
+      }
+      state.currentStep = 0;
+      state.stepProgress = 0;
+      renderWorkspaceUI();
+      startStepAnimation(false);
+      persistState();
+    }
+
+    function resetPresetParams() {
+      selectPreset(state.presetIdx);
+    }
+
+    function goToStep(idx, animate) {
+      stopAnimation();
+      state.isPlayingAll = false;
+      const tab = TABS[state.activeTabIdx];
+      const preset = tab.presets[state.presetIdx] || tab.presets[0];
+      const model = buildConstructionModel(tab.id, preset, state.params);
+      state.currentStep = Math.max(0, Math.min(model.steps.length - 1, idx));
+      state.stepProgress = animate ? 0 : 1;
+      renderWorkspaceUI();
+      if (animate) startStepAnimation(false);
+      persistState();
+    }
+
+    function prevStep() {
+      goToStep(state.currentStep - 1, true);
+    }
+
+    function nextStep() {
+      goToStep(state.currentStep + 1, true);
+    }
+
+    function replayCurrentStep() {
+      goToStep(state.currentStep, true);
+    }
+
+    function togglePlayAll() {
+      const tab = TABS[state.activeTabIdx];
+      if (!tab || tab.id === `uniqueness`) return;
+      const preset = tab.presets[state.presetIdx] || tab.presets[0];
+      const model = buildConstructionModel(tab.id, preset, state.params);
+
+      if (state.isPlayingAll) {
+        state.isPlayingAll = false;
+        stopAnimation();
+        updatePlaybackButtons(model);
+        return;
+      }
+      if (state.currentStep >= model.steps.length - 1 && state.stepProgress >= 1) {
+        state.currentStep = 0;
+      }
+      state.stepProgress = 0;
+      state.isPlayingAll = true;
+      renderWorkspaceUI();
+      startStepAnimation(true);
+    }
+
+    function applySpeedUI(spd) {
+      state.animSpeed = spd;
+      [`075`, `100`, `175`].forEach((id) => {
+        const el = document.getElementById(`spd-${id}`);
+        if (el) el.classList.remove(`active`);
+      });
+      const activeId = spd === 0.75 ? `spd-075` : (spd === 1.75 ? `spd-175` : `spd-100`);
+      const activeEl = document.getElementById(activeId);
+      if (activeEl) activeEl.classList.add(`active`);
+    }
+
+    function setSpeed(spd) {
+      applySpeedUI(spd);
+      persistState();
+    }
+
+    function toggleInstruments() {
+      state.showInstruments = !state.showInstruments;
+      const btn = document.getElementById(`btn-toggle-instruments`);
+      if (btn) {
+        btn.classList.toggle(`btn--toggle-on`, state.showInstruments);
+        const sp = btn.querySelector(`span`);
+        if (sp) sp.textContent = `Instruments: ${state.showInstruments ? `ON` : `OFF`}`;
+      }
+      renderWorkspaceUI();
+      persistState();
+    }
+
+    function toggleRoughSketch() {
+      state.showRoughSketch = !state.showRoughSketch;
+      const btn = document.getElementById(`btn-toggle-rough`);
+      if (btn) {
+        btn.classList.toggle(`btn--toggle-on`, state.showRoughSketch);
+        const sp = btn.querySelector(`span`);
+        if (sp) sp.textContent = `Rough Sketch: ${state.showRoughSketch ? `ON` : `OFF`}`;
+      }
+      renderWorkspaceUI();
+      persistState();
+    }
+
+    function syncParamFromSlider(key, val) {
+      const numEl = document.getElementById(`num-${key}`);
+      if (numEl) numEl.value = val;
+      applyParamChange(key, val);
+    }
+
+    function syncParamFromNumber(key, val) {
+      const parsed = parseFloat(val);
+      if (isNaN(parsed)) return;
+      const tab = TABS[state.activeTabIdx];
+      const preset = tab.presets[state.presetIdx] || tab.presets[0];
+      const meta = preset.paramMeta.find((m) => m.key === key);
+      const clamped = meta ? Math.max(meta.min, Math.min(meta.max, parsed)) : parsed;
+      const sliderEl = document.getElementById(`slider-${key}`);
+      if (sliderEl) sliderEl.value = clamped;
+      applyParamChange(key, clamped);
+    }
+
+    function applyParamChange(key, val) {
+      stopAnimation();
+      state.isPlayingAll = false;
+      state.params[key] = parseFloat(val);
+      const tab = TABS[state.activeTabIdx];
+      const preset = tab.presets[state.presetIdx] || tab.presets[0];
+      const model = buildConstructionModel(tab.id, preset, state.params);
+      state.currentStep = model.steps.length - 1;
+      state.stepProgress = 1;
+      renderWorkspaceUI();
+      persistState();
+    }
+
+    function syncLabAngleFromSlider(val) {
+      state.labAngle = parseInt(val, 10) || 90;
+      const numEl = document.getElementById(`lab-angle-num`);
+      if (numEl) numEl.value = state.labAngle;
+      renderUniquenessLab();
+      persistState();
+    }
+
+    function syncLabAngleFromNumber(val) {
+      const parsed = parseInt(val, 10);
+      if (isNaN(parsed)) return;
+      state.labAngle = Math.max(45, Math.min(135, parsed));
+      const slEl = document.getElementById(`lab-angle-slider`);
+      if (slEl) slEl.value = state.labAngle;
+      renderUniquenessLab();
+      persistState();
+    }
+
+    function toggleFifthStick() {
+      state.labLocked = !state.labLocked;
+      if (state.labLocked) state.labAngle = 90;
+      renderUniquenessLab();
+      persistState();
+    }
+
+    /* =========================================================================
+       STATE PERSISTENCE & INIT
+       ========================================================================= */
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            activeTabIdx: state.activeTabIdx,
+            presetIdx: state.presetIdx,
+            params: state.params,
+            currentStep: state.currentStep,
+            animSpeed: state.animSpeed,
+            showInstruments: state.showInstruments,
+            showRoughSketch: state.showRoughSketch,
+            labAngle: state.labAngle,
+            labLocked: state.labLocked
+          });
+        } catch (err) {
+          // Safe fallback inside sandbox
+        }
+      }
+    }
+
+    async function initApp() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      // Restore uploaded author photo if saved locally
+      try {
+        const savedPhoto = localStorage.getItem(`rka_author_photo`);
+        const img = document.getElementById(`author-photo-img`);
+        if (savedPhoto && img) img.src = savedPhoto;
+      } catch (err) {
+        // Ignore storage errors
+      }
+
+      let restored = false;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (typeof saved.activeTabIdx === `number` && TABS[saved.activeTabIdx]) {
+              state.activeTabIdx = saved.activeTabIdx;
+            }
+            if (typeof saved.presetIdx === `number`) state.presetIdx = saved.presetIdx;
+            if (saved.params && typeof saved.params === `object`) state.params = saved.params;
+            if (typeof saved.currentStep === `number`) state.currentStep = saved.currentStep;
+            if (typeof saved.animSpeed === `number`) state.animSpeed = saved.animSpeed;
+            if (typeof saved.showInstruments === `boolean`) state.showInstruments = saved.showInstruments;
+            if (typeof saved.showRoughSketch === `boolean`) state.showRoughSketch = saved.showRoughSketch;
+            if (typeof saved.labAngle === `number`) state.labAngle = saved.labAngle;
+            if (typeof saved.labLocked === `boolean`) state.labLocked = saved.labLocked;
+            restored = true;
+          }
+        } catch (err) {
+          // Ignore restore failure
+        }
+      }
+
+      const tab = TABS[state.activeTabIdx];
+      if (!restored || !state.params || Object.keys(state.params).length === 0) {
+        if (tab && tab.presets && tab.presets[0]) {
+          state.params = { ...tab.presets[0].params };
+        }
+        state.currentStep = 0;
+        state.stepProgress = 0;
+      } else {
+        state.stepProgress = 1;
+      }
+
+      const btnInst = document.getElementById(`btn-toggle-instruments`);
+      if (btnInst) {
+        btnInst.classList.toggle(`btn--toggle-on`, state.showInstruments);
+        const sp = btnInst.querySelector(`span`);
+        if (sp) sp.textContent = `Instruments: ${state.showInstruments ? `ON` : `OFF`}`;
+      }
+      const btnRough = document.getElementById(`btn-toggle-rough`);
+      if (btnRough) {
+        btnRough.classList.toggle(`btn--toggle-on`, state.showRoughSketch);
+        const sp = btnRough.querySelector(`span`);
+        if (sp) sp.textContent = `Rough Sketch: ${state.showRoughSketch ? `ON` : `OFF`}`;
+      }
+      applySpeedUI(state.animSpeed);
+
+      renderTabs();
+      renderWorkspaceUI();
+      if (!restored && tab && tab.id !== `uniqueness`) {
+        state.isPlayingAll = true;
+        startStepAnimation(true);
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
