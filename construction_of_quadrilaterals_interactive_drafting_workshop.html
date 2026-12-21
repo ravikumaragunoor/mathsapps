@@ -1098,6 +1098,10 @@
             <h2 class="stage-title" id="stage-title">Quadrilateral PQRS</h2>
           </div>
           <div class="stage-toggles">
+            <button type="button" class="btn btn--compact btn--toggle-on" id="btn-toggle-voice" onclick="toggleVoiceover()">
+              <i data-lucide="volume-2" aria-hidden="true"></i>
+              <span>Voice: ON</span>
+            </button>
             <button type="button" class="btn btn--compact btn--toggle-on" id="btn-toggle-instruments" onclick="toggleInstruments()">
               <i data-lucide="compass" aria-hidden="true"></i>
               <span>Instruments: ON</span>
@@ -1267,7 +1271,7 @@
   <api-shim></api-shim>
   <script>
     /* =========================================================================
-       DATA & CONSTRUCTION DEFINITIONS (backtick literals for safety)
+       DATA & CONSTRUCTION DEFINITIONS
        ========================================================================= */
     const TABS = [
       {
@@ -1574,7 +1578,7 @@
     ];
 
     /* =========================================================================
-       APPLICATION STATE
+       APPLICATION STATE & VOICEOVER
        ========================================================================= */
     const state = {
       activeTabIdx: 0,
@@ -1586,6 +1590,7 @@
       animSpeed: 1,
       showInstruments: true,
       showRoughSketch: true,
+      voiceEnabled: true,
       labAngle: 90,
       labLocked: false,
       animFrameId: null,
@@ -1594,6 +1599,43 @@
 
     const SVG_NS = `http://www.w3.org/2000/svg`;
     const prefersReducedMotion = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+
+    function stopVoice() {
+      if (`speechSynthesis` in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakStep(step) {
+      if (!state.voiceEnabled || !step || !(`speechSynthesis` in window)) return;
+      stopVoice();
+      const rawText = `${step.title}. ${step.desc}`;
+      const spoken = rawText
+        .replace(/∠/g, `angle `)
+        .replace(/△/g, `triangle `)
+        .replace(/°/g, ` degrees`)
+        .replace(/∥/g, ` parallel to `)
+        .replace(/⇒/g, ` implies `)
+        .replace(/≤/g, ` less than or equal to `)
+        .replace(/−/g, ` minus `)
+        .replace(/cm/g, `centimetres`);
+      const utter = new SpeechSynthesisUtterance(spoken);
+      utter.lang = `en-IN`;
+      utter.rate = state.animSpeed === 0.75 ? 0.68 : (state.animSpeed === 1.75 ? 0.95 : 0.8);
+      window.speechSynthesis.speak(utter);
+    }
+
+    function toggleVoiceover() {
+      state.voiceEnabled = !state.voiceEnabled;
+      if (!state.voiceEnabled) stopVoice();
+      const btn = document.getElementById(`btn-toggle-voice`);
+      if (btn) {
+        btn.classList.toggle(`btn--toggle-on`, state.voiceEnabled);
+        const sp = btn.querySelector(`span`);
+        if (sp) sp.textContent = `Voice: ${state.voiceEnabled ? `ON` : `OFF`}`;
+      }
+      persistState();
+    }
 
     /* =========================================================================
        GEOMETRY HELPERS (cm-space, +x right, +y up)
@@ -2782,6 +2824,7 @@
       if (!tab || tab.id === `uniqueness`) return;
       const preset = tab.presets[state.presetIdx] || tab.presets[0];
       const model = buildConstructionModel(tab.id, preset, state.params);
+      speakStep(model.steps[state.currentStep]);
 
       if (prefersReducedMotion) {
         state.stepProgress = 1;
@@ -2958,6 +3001,7 @@
        ========================================================================= */
     function selectTab(idx) {
       stopAnimation();
+      stopVoice();
       state.isPlayingAll = false;
       state.activeTabIdx = idx;
       state.presetIdx = 0;
@@ -2977,6 +3021,7 @@
 
     function selectPreset(idx) {
       stopAnimation();
+      stopVoice();
       state.isPlayingAll = false;
       state.presetIdx = idx;
       const tab = TABS[state.activeTabIdx];
@@ -3028,6 +3073,7 @@
       if (state.isPlayingAll) {
         state.isPlayingAll = false;
         stopAnimation();
+        stopVoice();
         updatePlaybackButtons(model);
         return;
       }
@@ -3150,6 +3196,7 @@
             animSpeed: state.animSpeed,
             showInstruments: state.showInstruments,
             showRoughSketch: state.showRoughSketch,
+            voiceEnabled: state.voiceEnabled,
             labAngle: state.labAngle,
             labLocked: state.labLocked
           });
@@ -3187,6 +3234,7 @@
             if (typeof saved.animSpeed === `number`) state.animSpeed = saved.animSpeed;
             if (typeof saved.showInstruments === `boolean`) state.showInstruments = saved.showInstruments;
             if (typeof saved.showRoughSketch === `boolean`) state.showRoughSketch = saved.showRoughSketch;
+            if (typeof saved.voiceEnabled === `boolean`) state.voiceEnabled = saved.voiceEnabled;
             if (typeof saved.labAngle === `number`) state.labAngle = saved.labAngle;
             if (typeof saved.labLocked === `boolean`) state.labLocked = saved.labLocked;
             restored = true;
@@ -3207,6 +3255,12 @@
         state.stepProgress = 1;
       }
 
+      const btnVoice = document.getElementById(`btn-toggle-voice`);
+      if (btnVoice) {
+        btnVoice.classList.toggle(`btn--toggle-on`, state.voiceEnabled);
+        const sp = btnVoice.querySelector(`span`);
+        if (sp) sp.textContent = `Voice: ${state.voiceEnabled ? `ON` : `OFF`}`;
+      }
       const btnInst = document.getElementById(`btn-toggle-instruments`);
       if (btnInst) {
         btnInst.classList.toggle(`btn--toggle-on`, state.showInstruments);
