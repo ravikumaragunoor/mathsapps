@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="riso">
+  <title>Class VI Arithmetic Studio — 6-Digit Operations &amp; Voiceover Tutor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=Work+Sans:ital,wght@0,100..900;1,100..900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Riso) */
+      --background: #f7f3ea;
+      --surface-container-low: #ffffff;
+      --surface-container: #efe8d8;
+      --surface-container-high: #fff8b3;
+
+      /* Ink */
+      --on-surface: #1d2a5a;
+      --on-surface-variant: #3d4775;
+
+      /* Rules */
+      --outline: #1d2a5a;
+      --outline-variant: #c3c6d9;
+
+      /* Accents */
+      --primary: #006aa8;
+      --on-primary: #ffffff;
+      --primary-container: #ffe800;
+      --on-primary-container: #1d2a5a;
+      --secondary: #ff52b4;
+      --tertiary: #d00074;
+      --error: #c0262d;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0078bf;
+      --data-2: #d00074;
+      --data-3: #1d2a5a;
+      --data-4: #d9531e;
+      --data-context: #b4b8cc;
+
+      /* Fonts */
+      --font-headline: 'Archivo', sans-serif;
+      --font-body: 'Work Sans', sans-serif;
+      --font-label: 'Space Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --misregister: 3px 2px 0 rgb(255 82 180 / 0.85);
+      --ink-border: 2px solid var(--outline);
+      --offset-pink: 5px 5px 0 var(--secondary);
+      --offset-blue: 5px 5px 0 var(--primary);
+      --offset-sm: 3px 3px 0 var(--primary);
+      --offset-sm-pink: 3px 3px 0 var(--secondary);
+      --halftone: radial-gradient(rgb(29 42 90 / 0.07) 1px, transparent 1.2px);
+      --halftone-size: 6px 6px;
+
+      /* Shared Semantic & Focus tokens */
+      --positive: #0b663d;
+      --positive-bg: #e3f5ec;
+      --warning: #9e5600;
+      --error-bg: #fdebec;
+      --focus: var(--primary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.4rem, 1.4rem + 4vw, 4.4rem);
+      --headline-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--background);
+      background-image: var(--halftone);
+      background-size: var(--halftone-size);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      padding-top: 64px;
+    }
+
+    /* Sticky Voiceover Bar */
+    .voice-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: var(--surface-container-high);
+      border-bottom: 3px solid var(--outline);
+      padding: 0.45rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      box-shadow: 0 3px 0 rgba(29, 42, 90, 0.12);
+    }
+
+    .voice-bar-left, .voice-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .voice-status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--outline-variant);
+      border: 1.5px solid var(--outline);
+      display: inline-block;
+      transition: background-color 0.2s;
+    }
+    .voice-status-dot--speaking {
+      background: var(--secondary);
+      animation: pulseDot 0.9s infinite alternate;
+    }
+    @keyframes pulseDot {
+      from { transform: scale(1); }
+      to { transform: scale(1.35); }
+    }
+
+    .voice-select {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.3rem 0.5rem;
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      max-width: 220px;
+    }
+
+    .voice-btn {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.35rem 0.65rem;
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: transform 0.1s;
+    }
+    .voice-btn:hover { background: var(--surface-container); }
+    .voice-btn:active { transform: translateY(1px); }
+    .voice-btn--primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .voice-btn--stop {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .voice-btn--listen {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-sm);
+      font-size: 0.75rem;
+      padding: 0.4rem 0.8rem;
+    }
+    .voice-btn--listen:hover {
+      background: var(--secondary);
+      color: var(--on-surface);
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1160px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 { margin: 0; font-family: var(--font-headline); }
+    p { margin: 0; max-width: 65ch; }
+
+    .misregister {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      line-height: 1.03;
+      color: var(--primary);
+      text-shadow: var(--misregister);
+    }
+
+    h1.misregister { font-size: var(--display-size); }
+    h2.misregister { font-size: var(--headline-size); }
+
+    h3.subhead {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+
+    .stamp {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      line-height: 1.4;
+    }
+
+    .stamp--outline {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--ink-border);
+    }
+
+    .stamp--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--ink-border);
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .highlight-flood {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0.1em 0.35em;
+      font-weight: 600;
+      border-radius: var(--rounded);
+    }
+
+    .kicker-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--tertiary);
+    }
+
+    /* Ink Blocks */
+    .ink-block {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-pink);
+      padding: var(--space-lg);
+    }
+
+    .ink-block--blue {
+      box-shadow: var(--offset-blue);
+    }
+
+    .ink-block--yellow {
+      background: var(--surface-container-high);
+      box-shadow: var(--offset-blue);
+    }
+
+    .ink-block--recessed {
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn--primary {
+      background: var(--secondary);
+      color: var(--on-surface);
+      box-shadow: var(--offset-sm);
+    }
+    .btn--primary:hover:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--primary);
+    }
+    .btn--primary:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+
+    .btn--secondary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-sm-pink);
+    }
+    .btn--secondary:hover:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--secondary);
+    }
+    .btn--secondary:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+
+    .btn--ghost {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: none;
+    }
+    .btn--ghost:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    .btn--active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--offset-sm-pink);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface);
+    }
+
+    .field-input, .field-select {
+      font-family: var(--font-label);
+      font-size: 1rem;
+      font-weight: 700;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-variant-numeric: tabular-nums;
+      width: 100%;
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+    .field-input:focus-visible, .field-select:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 0;
+      box-shadow: var(--offset-sm);
+    }
+
+    /* Section Layout */
+    .chapter {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      padding-top: var(--space-lg);
+      border-top: 2px solid var(--outline);
+      scroll-margin-top: 76px;
+    }
+
+    .chapter-head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+
+    .chapter-head-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      align-items: flex-start;
+    }
+
+    .hero-lede {
+      font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.3rem);
+      color: var(--on-surface);
+      max-width: 62ch;
+    }
+
+    /* KPI / Mastery Strip */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-lg);
+      width: 100%;
+    }
+
+    .stat-tile {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-pink);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .stat-tile:nth-child(even) {
+      background: var(--surface-container-high);
+      box-shadow: var(--offset-blue);
+    }
+    .stat-figure {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+      line-height: 1.05;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Jump nav */
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Card Grids */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .asymmetric-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Place Value Chart */
+    .pv-table-wrap { overflow-x: auto; }
+    .pv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .pv-table th {
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: var(--space-sm) var(--space-xs);
+      border-bottom: 2px solid var(--outline);
+      text-align: center;
+      background: var(--surface-container);
+    }
+    .pv-table td {
+      padding: var(--space-sm) var(--space-xs);
+      border-bottom: 1px solid var(--outline-variant);
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .pv-cell--active { background: var(--primary-container); color: var(--on-primary-container); }
+    .pv-cell--error { background: var(--error-bg); color: var(--error); }
+
+    /* Arithmetic Column Grid */
+    .arith-stage { display: flex; flex-direction: column; gap: var(--space-md); }
+    .arith-grid-wrap {
+      overflow-x: auto;
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+    }
+    .col-grid {
+      display: inline-grid;
+      gap: 4px;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      align-items: center;
+      justify-items: center;
+    }
+    .digit-cell {
+      width: 40px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 700;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      position: relative;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .digit-cell--empty { border-color: transparent; background: transparent; }
+    .digit-cell--op { border-color: transparent; background: transparent; font-size: 1.4rem; color: var(--primary); }
+    .digit-cell--carry { height: 30px; font-size: 0.9rem; border-style: dashed; border-color: var(--outline-variant); background: transparent; color: var(--tertiary); }
+    .digit-cell--carry-active { background: var(--primary-container); border: 2px solid var(--outline); color: var(--on-primary-container); }
+    .digit-cell--active { background: var(--primary-container); border: 2px solid var(--outline); color: var(--on-primary-container); transform: translateY(-1px); }
+    .digit-cell--result { background: var(--surface-container-low); border: 2px solid var(--primary); color: var(--primary); }
+    .digit-cell--placeholder { background: var(--primary-container); border: 2px solid var(--tertiary); color: var(--tertiary); }
+    .digit-cell--borrowed { text-decoration: line-through; color: var(--error); background: var(--error-bg); }
+    .borrow-sup { position: absolute; top: -9px; right: 2px; font-size: 0.72rem; font-weight: 700; background: var(--primary); color: var(--on-primary); padding: 0 3px; border-radius: 2px; line-height: 1.2; }
+    .grid-rule { grid-column: 1 / -1; width: 100%; height: 3px; background: var(--outline); margin: 2px 0; }
+    .col-header-cell { width: 40px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--on-surface-variant); text-align: center; padding-bottom: 2px; }
+
+    /* Step Narration Box */
+    .narration-box {
+      padding: var(--space-md);
+      background: var(--surface-container-high);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Area / Box Model Table */
+    .box-table { width: 100%; border-collapse: collapse; font-family: var(--font-label); font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+    .box-table th, .box-table td { border: 2px solid var(--outline); padding: var(--space-sm); text-align: center; }
+    .box-table th { background: var(--primary); color: var(--on-primary); }
+    .box-table td { background: var(--surface-container-low); }
+    .box-table td.box-cell--highlight { background: var(--primary-container); color: var(--on-primary-container); font-weight: 700; }
+
+    /* Division Grid & Multiples */
+    .div-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: var(--space-lg); align-items: start; }
+    .multiples-list { display: grid; grid-template-columns: 1fr; gap: 4px; font-family: var(--font-label); font-variant-numeric: tabular-nums; font-size: 0.88rem; }
+    .mult-row { display: flex; justify-content: space-between; padding: 4px var(--space-sm); border: 1px solid var(--outline-variant); border-radius: var(--rounded); background: var(--surface-container-low); }
+    .mult-row--active { background: var(--primary-container); border: 2px solid var(--outline); font-weight: 700; }
+    .div-bracket-top { border-top: 3px solid var(--outline); border-left: 3px solid var(--outline); border-top-left-radius: var(--rounded); padding-left: 4px; }
+    .div-sub-line { border-bottom: 2px solid var(--outline); }
+
+    /* Word Problem Studio */
+    .clue-badge-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: var(--space-lg); }
+    .op-pill-group { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+
+    .feedback-banner {
+      padding: var(--space-md);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      display: none;
+    }
+    .feedback-banner--show { display: block; }
+    .feedback-banner--ok { background: var(--positive-bg); color: var(--positive); border-color: var(--positive); }
+    .feedback-banner--err { background: var(--error-bg); color: var(--error); border-color: var(--error); }
+    .feedback-banner--info { background: var(--surface-container-high); color: var(--on-surface); }
+
+    .svg-box { width: 100%; overflow-x: auto; background: var(--surface-container-low); border: var(--ink-border); border-radius: var(--rounded); padding: var(--space-sm); }
+
+    /* Collapsible secondary notes */
+    details.note-drawer { border: var(--ink-border); border-radius: var(--rounded); background: var(--surface-container-low); padding: var(--space-sm) var(--space-md); }
+    details.note-drawer summary { cursor: pointer; font-family: var(--font-label); font-size: var(--label-size); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: var(--space-xs) 0; min-height: 36px; display: flex; align-items: center; gap: var(--space-sm); }
+    details.note-drawer[open] summary { border-bottom: 1px solid var(--outline-variant); margin-bottom: var(--space-sm); }
+
+    /* Clean comparison table */
+    .riso-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    .riso-table th { font-family: var(--font-label); font-size: var(--label-size); text-transform: uppercase; letter-spacing: 0.05em; text-align: left; padding: var(--space-sm); border-bottom: 2px solid var(--outline); }
+    .riso-table td { padding: var(--space-sm); border-bottom: 1px solid var(--outline-variant); vertical-align: top; }
+    .riso-table tr.row-highlight td { background: var(--surface-container-high); font-weight: 600; }
+
+    .source-note { font-size: 0.9rem; color: var(--on-surface-variant); border-top: 2px solid var(--outline); padding-top: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm); }
+
+    @media (max-width: 780px) {
+      .asymmetric-split, .div-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      body { padding-top: 104px; }
+      .page-grid { padding: var(--space-md) var(--space-md) var(--space-2xl); gap: var(--space-xl); }
+      .digit-cell, .col-header-cell { width: 32px; height: 38px; font-size: 1.05rem; }
+      .digit-cell--carry { height: 24px; font-size: 0.78rem; }
+      .ink-block { padding: var(--space-md); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- STICKY INDIAN MALE VOICEOVER CONTROL BAR -->
+  <nav class="voice-bar" aria-label="Voiceover Controls">
+    <div class="voice-bar-left">
+      <span class="voice-status-dot" id="voice-dot"></span>
+      <span class="mono-label" style="color: var(--on-surface);">🎙️ Voice Tutor:</span>
+      <select id="voice-select" class="voice-select" aria-label="Select Indian Male Voice" onchange="onVoiceChanged()">
+        <option value="">Loading voices...</option>
+      </select>
+    </div>
+    <div class="voice-bar-right">
+      <label class="mono-label" for="voice-rate" style="color: var(--on-surface);">Speed:</label>
+      <select id="voice-rate" class="voice-select" style="width: auto;">
+        <option value="0.85">0.85× Slow</option>
+        <option value="0.95" selected>0.95× Clear</option>
+        <option value="1.1">1.1× Fast</option>
+      </select>
+      <button type="button" class="voice-btn voice-btn--primary" id="btn-auto-voice" onclick="toggleAutoVoice()">Auto-Read Steps: ON</button>
+      <button type="button" class="voice-btn voice-btn--stop" onclick="stopSpeech()">⏹ Stop</button>
+    </div>
+  </nav>
+
+  <main class="page-grid">
+
+    <!-- HERO / OPENING -->
+    <header class="hero">
+      <div class="jump-nav">
+        <span class="stamp">Class VI Mathematics</span>
+        <span class="stamp stamp--yellow">Up to 6-Digit Numbers</span>
+        <span class="stamp stamp--outline">Prepared by Ravi Kumar Agunoor · TGT Mathematics · 8333966609</span>
+        <button type="button" class="voice-btn voice-btn--listen" onclick="speakSection('intro')">🔊 Welcome Voiceover</button>
+      </div>
+
+      <h1 class="misregister">Master All 4 Operations</h1>
+
+      <p class="hero-lede">
+        Every Class VI student can solve big 6-digit sums without confusion. Below you will learn
+        both the <strong>Standard School Method</strong> and an <strong>Easy Visual Shortcut</strong>
+        for Addition, Subtraction, Multiplication, and Division — narrated step-by-step with a clear
+        <strong>Indian Male Voiceover</strong>.
+      </p>
+
+      <div class="jump-nav" aria-label="Jump to sections">
+        <a class="btn btn--secondary" href="#sec-place-value">1. Alignment Rule</a>
+        <a class="btn btn--ghost" href="#sec-add-sub">2. Add &amp; Subtract</a>
+        <a class="btn btn--ghost" href="#sec-mult">3. Multiply</a>
+        <a class="btn btn--ghost" href="#sec-div">4. Divide</a>
+        <a class="btn btn--ghost" href="#sec-words">5. Word Problems</a>
+        <a class="btn btn--primary" href="#sec-practice">Practice Arena</a>
+      </div>
+
+      <div class="stat-grid" aria-label="Student Progress Summary">
+        <div class="stat-tile">
+          <span class="mono-label">Workbenches Explored</span>
+          <span class="stat-figure" id="stat-explored">0 / 4</span>
+          <span class="kicker-delta">Step through each method</span>
+        </div>
+        <div class="stat-tile">
+          <span class="mono-label">Word Problems Solved</span>
+          <span class="stat-figure" id="stat-words">0 / 89</span>
+          <span class="kicker-delta">Easy · Medium · Difficult · Worksheets</span>
+        </div>
+        <div class="stat-tile">
+          <span class="mono-label">Practice Score</span>
+          <span class="stat-figure" id="stat-practice">0 / 0</span>
+          <span class="kicker-delta" id="stat-streak">Current streak: 0</span>
+        </div>
+        <div class="stat-tile">
+          <span class="mono-label">Progress Controls</span>
+          <div style="margin-top: var(--space-xs);">
+            <button type="button" class="btn btn--ghost" id="btn-reset-progress" onclick="handleResetProgress(this)">Reset Progress</button>
+          </div>
+          <span class="kicker-delta">Saved automatically</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: PLACE VALUE & ALIGNMENT -->
+    <section class="chapter" id="sec-place-value">
+      <div class="chapter-head">
+        <div class="chapter-head-top">
+          <span class="stamp">Rule Zero · Before You Calculate</span>
+          <button type="button" class="voice-btn voice-btn--listen" onclick="speakSection('placevalue')">🔊 Explain This Concept</button>
+        </div>
+        <h2 class="misregister">Line Up On The Right Edge First</h2>
+        <p>
+          In 6-digit numbers, the biggest mistake average students make happens before adding or subtracting
+          a single digit: <span class="highlight-flood">misaligning columns</span>. When you add a 6-digit
+          number like <strong>248,900</strong> and a 5-digit number like <strong>67,215</strong>, both numbers
+          must hug the <strong>Ones column</strong> on the far right.
+        </p>
+      </div>
+
+      <div class="asymmetric-split">
+        <div class="ink-block">
+          <div class="controls-row" style="justify-content: space-between; margin-bottom: var(--space-md);">
+            <h3 class="subhead">Place-Value Alignment Tester</h3>
+            <div class="op-pill-group">
+              <button type="button" class="btn btn--active" id="btn-align-right" onclick="setAlignmentDemo('right', true)">Correct (Right-Aligned)</button>
+              <button type="button" class="btn btn--ghost" id="btn-align-left" onclick="setAlignmentDemo('left', true)">Common Mistake (Left)</button>
+            </div>
+          </div>
+
+          <div class="pv-table-wrap">
+            <table class="pv-table" aria-label="6-Digit Place Value Chart">
+              <thead>
+                <tr>
+                  <th>H-Th<br><span class="mono-label">100,000</span></th>
+                  <th>T-Th<br><span class="mono-label">10,000</span></th>
+                  <th>Th<br><span class="mono-label">1,000</span></th>
+                  <th>H<br><span class="mono-label">100</span></th>
+                  <th>T<br><span class="mono-label">10</span></th>
+                  <th>O<br><span class="mono-label">1</span></th>
+                </tr>
+              </thead>
+              <tbody id="pv-demo-body"></tbody>
+            </table>
+          </div>
+
+          <div id="pv-demo-note" class="narration-box" style="margin-top: var(--space-md);"></div>
+        </div>
+
+        <div class="ink-block ink-block--yellow">
+          <h3 class="subhead" style="margin-bottom: var(--space-sm);">Two Comma Systems You See In Class VI</h3>
+          <p style="margin-bottom: var(--space-md);">
+            Depending on your textbook, 6-digit and 7-digit numbers use either the International or Indian comma pattern. The digits and math steps are identical!
+          </p>
+          <table class="riso-table">
+            <thead>
+              <tr>
+                <th>System</th>
+                <th>6-Digit Example</th>
+                <th>Read As</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>International</strong><br><span class="mono-label">3-3 grouping</span></td>
+                <td><strong>765,248</strong></td>
+                <td>Seven hundred sixty-five thousand, two hundred forty-eight</td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>Indian</strong><br><span class="mono-label">3-2-2 grouping</span></td>
+                <td><strong>7,65,248</strong></td>
+                <td>Seven lakh, sixty-five thousand, two hundred forty-eight</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="kicker-delta" style="margin-top: var(--space-md);">
+            Tip: Always write one digit per square box on grid paper so Ones stay under Ones.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: ADDITION & SUBTRACTION -->
+    <section class="chapter" id="sec-add-sub">
+      <div class="chapter-head">
+        <div class="chapter-head-top">
+          <span class="stamp">Chapter 1 &amp; 2 · Addition &amp; Subtraction</span>
+          <button type="button" class="voice-btn voice-btn--listen" onclick="speakSection('addsub')">🔊 Explain Add &amp; Subtract</button>
+        </div>
+        <h2 class="misregister">Column Method vs. Smart Shortcuts</h2>
+        <p>
+          Pick Addition or Subtraction, load a textbook example or type your own 6-digit numbers, and step
+          through the <strong>Standard Column Method</strong> side-by-side with an <strong>Easy Alternative Method</strong>.
+        </p>
+      </div>
+
+      <div class="ink-block ink-block--blue">
+        <div class="controls-row" style="margin-bottom: var(--space-md);">
+          <div class="field-group" style="min-width: 170px;">
+            <label class="field-label" for="as-op">Operation</label>
+            <select id="as-op" class="field-select" onchange="onAddSubInputChange()">
+              <option value="add">Addition (+)</option>
+              <option value="sub">Subtraction (−)</option>
+            </select>
+          </div>
+          <div class="field-group" style="flex: 1; min-width: 145px;">
+            <label class="field-label" for="as-num-a">Top Number (up to 6 digits)</label>
+            <input type="number" id="as-num-a" class="field-input" min="1" max="999999" value="765248" oninput="onAddSubInputChange()">
+          </div>
+          <div class="field-group" style="flex: 1; min-width: 145px;">
+            <label class="field-label" for="as-num-b">Bottom Number (up to 6 digits)</label>
+            <input type="number" id="as-num-b" class="field-input" min="1" max="999999" value="518437" oninput="onAddSubInputChange()">
+          </div>
+          <button type="button" class="btn btn--secondary" onclick="solveAddSubFromInputs()">Build Steps</button>
+        </div>
+
+        <div class="preset-row" style="margin-bottom: var(--space-lg);">
+          <span class="mono-label">Try Examples:</span>
+          <button type="button" class="btn btn--ghost" onclick="loadAddSubPreset('add', 765248, 518437)">765,248 + 518,437</button>
+          <button type="button" class="btn btn--ghost" onclick="loadAddSubPreset('add', 248900, 67215)">248,900 + 67,215</button>
+          <button type="button" class="btn btn--ghost" onclick="loadAddSubPreset('sub', 846352, 233518)">846,352 − 233,518</button>
+          <button type="button" class="btn btn--ghost" onclick="loadAddSubPreset('sub', 600000, 29820)">600,000 − 29,820 (Zeros!)</button>
+        </div>
+
+        <div id="as-error-banner" class="feedback-banner feedback-banner--err" style="margin-bottom: var(--space-md);"></div>
+
+        <div class="two-col">
+          <div class="ink-block--recessed arith-stage">
+            <div class="controls-row" style="justify-content: space-between;">
+              <div>
+                <span class="stamp">Method A</span>
+                <h3 class="subhead" style="margin-top: var(--space-xs);">Conventional Column Method</h3>
+              </div>
+              <span class="mono-label" id="as-step-counter">Step 0 of 6</span>
+            </div>
+
+            <div class="arith-grid-wrap">
+              <div id="as-col-grid" class="col-grid" aria-live="polite"></div>
+            </div>
+
+            <div class="narration-box" id="as-narration">
+              Click Next Step to walk through column by column from right to left.
+            </div>
+
+            <div class="controls-row">
+              <button type="button" class="btn btn--ghost" id="as-btn-prev" onclick="stepAddSub(-1)">Previous</button>
+              <button type="button" class="btn btn--primary" id="as-btn-next" onclick="stepAddSub(1)">Next Step</button>
+              <button type="button" class="btn btn--secondary" onclick="showAllAddSub()">Show Full Solution</button>
+            </div>
+          </div>
+
+          <div class="ink-block arith-stage" style="box-shadow: none;">
+            <div>
+              <span class="stamp stamp--yellow">Method B · Easy Alternative</span>
+              <h3 class="subhead" id="as-alt-title" style="margin-top: var(--space-xs);">Break-Apart By Place Value</h3>
+            </div>
+            <p id="as-alt-intro" style="font-size: 0.96rem;"></p>
+            <div id="as-alt-body" class="arith-grid-wrap" style="background: var(--surface-container-low);"></div>
+            <div id="as-check-box" class="narration-box" style="background: var(--positive-bg); color: var(--positive); border-color: var(--positive);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: MULTIPLICATION -->
+    <section class="chapter" id="sec-mult">
+      <div class="chapter-head">
+        <div class="chapter-head-top">
+          <span class="stamp">Chapter 3 · Multiplication</span>
+          <button type="button" class="voice-btn voice-btn--listen" onclick="speakSection('mult')">🔊 Explain Multiplication</button>
+        </div>
+        <h2 class="misregister">Estimate First, Then Multiply By Parts</h2>
+        <p>
+          Large multiplication gets easy when you never forget two rules:
+          <strong>1) Round and estimate first</strong> so you catch silly mistakes, and
+          <strong>2) Put placeholder zeros</strong> when multiplying by Tens or Hundreds — or use the
+          <strong>Easy Box Method</strong> where zeros happen naturally!
+        </p>
+      </div>
+
+      <div class="ink-block">
+        <div class="controls-row" style="margin-bottom: var(--space-md);">
+          <div class="field-group" style="flex: 1; min-width: 150px;">
+            <label class="field-label" for="mul-a">Top Factor (up to 99,999)</label>
+            <input type="number" id="mul-a" class="field-input" min="10" max="99999" value="7897" oninput="onMultInputChange()">
+          </div>
+          <div class="field-group" style="flex: 1; min-width: 140px;">
+            <label class="field-label" for="mul-b">Bottom Factor (1 to 999)</label>
+            <input type="number" id="mul-b" class="field-input" min="2" max="999" value="47" oninput="onMultInputChange()">
+          </div>
+          <button type="button" class="btn btn--secondary" onclick="solveMultFromInputs()">Build Steps</button>
+        </div>
+
+        <div class="preset-row" style="margin-bottom: var(--space-lg);">
+          <span class="mono-label">Try Examples:</span>
+          <button type="button" class="btn btn--ghost" onclick="loadMultPreset(65, 23)">65 × 23 (Warm-Up)</button>
+          <button type="button" class="btn btn--ghost" onclick="loadMultPreset(7897, 47)">7,897 × 47 (6-Digit Product)</button>
+          <button type="button" class="btn btn--ghost" onclick="loadMultPreset(3804, 196)">3,804 × 196 (3-Digit Multiplier)</button>
+          <button type="button" class="btn btn--ghost" onclick="loadMultPreset(6584, 408)">6,584 × 408 (Zero Inside!)</button>
+        </div>
+
+        <div id="mul-error-banner" class="feedback-banner feedback-banner--err" style="margin-bottom: var(--space-md);"></div>
+
+        <div class="ink-block--yellow" style="padding: var(--space-md); border: var(--ink-border); border-radius: var(--rounded); margin-bottom: var(--space-lg); box-shadow: none;">
+          <span class="mono-label">Step 0 · Quick Reasonable Estimate</span>
+          <div id="mul-estimate-text" style="margin-top: var(--space-xs); font-weight: 600;"></div>
+        </div>
+
+        <div class="two-col">
+          <div class="ink-block--recessed arith-stage">
+            <div class="controls-row" style="justify-content: space-between;">
+              <div>
+                <span class="stamp">Method A</span>
+                <h3 class="subhead" style="margin-top: var(--space-xs);">Standard Algorithm</h3>
+              </div>
+              <span class="mono-label" id="mul-step-counter">Step 0</span>
+            </div>
+
+            <div class="arith-grid-wrap">
+              <div id="mul-col-grid" class="col-grid" aria-live="polite"></div>
+            </div>
+
+            <div class="narration-box" id="mul-narration"></div>
+
+            <div class="controls-row">
+              <button type="button" class="btn btn--ghost" id="mul-btn-prev" onclick="stepMult(-1)">Previous</button>
+              <button type="button" class="btn btn--primary" id="mul-btn-next" onclick="stepMult(1)">Next Step</button>
+              <button type="button" class="btn btn--secondary" onclick="showAllMult()">Show Full Solution</button>
+            </div>
+          </div>
+
+          <div class="ink-block arith-stage" style="box-shadow: none;">
+            <div>
+              <span class="stamp stamp--yellow">Method B · Easy Box (Area) Method</span>
+              <h3 class="subhead" style="margin-top: var(--space-xs);">Split By Place Value, No Carries Inside</h3>
+            </div>
+            <p style="font-size: 0.96rem;">
+              Break each number into friendly round parts. Multiply the small non-zero digits, count the zeros,
+              then add all boxes together.
+            </p>
+            <div class="pv-table-wrap" id="mul-box-container"></div>
+            <div id="mul-box-sum" class="narration-box" style="background: var(--positive-bg); color: var(--positive); border-color: var(--positive);"></div>
+          </div>
+        </div>
+
+        <details class="note-drawer" style="margin-top: var(--space-lg);">
+          <summary>Zero-Counting Power Shortcut (Multiplying by 10s, 100s, and 1,000s)</summary>
+          <p style="margin-bottom: var(--space-sm);">
+            When numbers end in zeros — like <strong>8,000 × 50</strong> or <strong>695 × 30</strong> — multiply
+            only the non-zero front digits, then attach the total count of trailing zeros at the end:
+          </p>
+          <ul style="margin: 0; padding-left: var(--space-lg);">
+            <li><strong>8,000 × 50</strong>: 8 × 5 = 40, plus 3 + 1 = 4 zeros → <strong>400,000</strong>.</li>
+            <li><strong>9,572 × 100</strong>: attach two zeros → <strong>957,200</strong>.</li>
+            <li><strong>695 × 30</strong>: 695 × 3 = 2,085, plus one zero → <strong>20,850</strong>.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- SECTION 4: DIVISION -->
+    <section class="chapter" id="sec-div">
+      <div class="chapter-head">
+        <div class="chapter-head-top">
+          <span class="stamp">Chapter 4 · Division up to 6 Digits</span>
+          <button type="button" class="voice-btn voice-btn--listen" onclick="speakSection('div')">🔊 Explain Long Division</button>
+        </div>
+        <h2 class="misregister">Never Guess In Your Head: Build The 9-Multiples First</h2>
+        <p>
+          Most students find 6-digit long division hard because they try to guess how many times
+          <strong>77</strong> or <strong>58</strong> goes into a big chunk mentally. The easy fix: write the
+          <strong>1× to 9× Multiples List</strong> on the side first! Once that list is ready, long division
+          is just repeating four tiny steps: <strong>D</strong>ivide → <strong>M</strong>ultiply → <strong>S</strong>ubtract → <strong>B</strong>ring Down.
+        </p>
+      </div>
+
+      <div class="ink-block ink-block--blue">
+        <div class="controls-row" style="margin-bottom: var(--space-md);">
+          <div class="field-group" style="flex: 1; min-width: 160px;">
+            <label class="field-label" for="div-a">Dividend (up to 999,999)</label>
+            <input type="number" id="div-a" class="field-input" min="10" max="999999" value="670546" oninput="onDivInputChange()">
+          </div>
+          <div class="field-group" style="flex: 1; min-width: 140px;">
+            <label class="field-label" for="div-b">Divisor (2 to 999)</label>
+            <input type="number" id="div-b" class="field-input" min="2" max="999" value="77" oninput="onDivInputChange()">
+          </div>
+          <button type="button" class="btn btn--secondary" onclick="solveDivFromInputs()">Build Division Grid</button>
+        </div>
+
+        <div class="preset-row" style="margin-bottom: var(--space-lg);">
+          <span class="mono-label">Try Examples:</span>
+          <button type="button" class="btn btn--ghost" onclick="loadDivPreset(124770, 30)">124,770 ÷ 30 (Exact)</button>
+          <button type="button" class="btn btn--ghost" onclick="loadDivPreset(670546, 77)">670,546 ÷ 77 (With Zero in Quotient!)</button>
+          <button type="button" class="btn btn--ghost" onclick="loadDivPreset(765564, 85)">765,564 ÷ 85 (Library Shelves)</button>
+          <button type="button" class="btn btn--ghost" onclick="loadDivPreset(425568, 33)">425,568 ÷ 33 (No Remainder)</button>
+          <button type="button" class="btn btn--ghost" onclick="loadDivPreset(97958, 123)">97,958 ÷ 123 (3-Digit Divisor)</button>
+        </div>
+
+        <div id="div-error-banner" class="feedback-banner feedback-banner--err" style="margin-bottom: var(--space-md);"></div>
+
+        <div class="div-layout">
+          <div class="ink-block--recessed arith-stage">
+            <div class="controls-row" style="justify-content: space-between;">
+              <div>
+                <span class="stamp">Grid Long Division</span>
+                <h3 class="subhead" style="margin-top: var(--space-xs);">D-M-S-B Stepper</h3>
+              </div>
+              <span class="mono-label" id="div-step-counter">Step 0</span>
+            </div>
+
+            <div class="arith-grid-wrap">
+              <div id="div-col-grid" class="col-grid" aria-live="polite"></div>
+            </div>
+
+            <div class="narration-box" id="div-narration"></div>
+
+            <div class="controls-row">
+              <button type="button" class="btn btn--ghost" id="div-btn-prev" onclick="stepDiv(-1)">Previous</button>
+              <button type="button" class="btn btn--primary" id="div-btn-next" onclick="stepDiv(1)">Next Step</button>
+              <button type="button" class="btn btn--secondary" onclick="showAllDiv()">Show Full Solution</button>
+            </div>
+
+            <div id="div-verify-box" class="narration-box" style="background: var(--positive-bg); color: var(--positive); border-color: var(--positive);"></div>
+          </div>
+
+          <div class="ink-block arith-stage" style="box-shadow: none;">
+            <div>
+              <span class="stamp stamp--yellow">Easy Helper Table</span>
+              <h3 class="subhead" style="margin-top: var(--space-xs);" id="div-mult-title">First 9 Multiples of 77</h3>
+            </div>
+            <p style="font-size: 0.92rem;">
+              Find the largest number in this list that is <strong>less than or equal to</strong> your active chunk.
+              You can build this list simply by adding the divisor repeatedly!
+            </p>
+            <div id="div-multiples-list" class="multiples-list"></div>
+          </div>
+        </div>
+
+        <div class="ink-block--yellow" style="margin-top: var(--space-lg); padding: var(--space-lg); border: var(--ink-border); border-radius: var(--rounded); box-shadow: none;">
+          <h3 class="subhead" style="margin-bottom: var(--space-sm);">3 Fast Mental Shortcuts For Special Divisors</h3>
+          <div class="controls-row" style="margin-bottom: var(--space-md);">
+            <div class="field-group" style="max-width: 220px;">
+              <label class="field-label" for="div-shortcut-num">Test Any Number</label>
+              <input type="number" id="div-shortcut-num" class="field-input" min="10" max="999999" value="2450" oninput="updateDivShortcuts()">
+            </div>
+            <div class="field-group" style="min-width: 210px;">
+              <label class="field-label" for="div-shortcut-op">Shortcut Divisor</label>
+              <select id="div-shortcut-op" class="field-select" onchange="updateDivShortcuts()">
+                <option value="5">÷ 5 (Divide by 10, then Double)</option>
+                <option value="25">÷ 25 (Divide by 100, Double Twice)</option>
+                <option value="4">÷ 4 (Halve, then Halve Again)</option>
+                <option value="8">÷ 8 (Halve 3 Times)</option>
+              </select>
+            </div>
+          </div>
+          <div id="div-shortcut-output" class="narration-box" style="background: var(--surface-container-low);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: WORD PROBLEMS DECODER -->
+    <section class="chapter" id="sec-words">
+      <div class="chapter-head">
+        <div class="chapter-head-top">
+          <span class="stamp">Chapter 5 · Word Problems Mastery</span>
+          <button type="button" class="voice-btn voice-btn--listen" onclick="speakSection('words')">🔊 Explain Word Problems</button>
+        </div>
+        <h2 class="misregister">How To Know Which Operation To Use</h2>
+        <p>
+          Word problems feel tricky only when we hunt for one magic word without picturing the story.
+          Instead, ask one question: <strong>"Are the groups equal, or are we combining/comparing unequal parts?"</strong>
+        </p>
+      </div>
+
+      <div class="clue-badge-row">
+        <div class="ink-block">
+          <span class="stamp">Addition (+)</span>
+          <h3 class="subhead" style="margin: var(--space-sm) 0 var(--space-xs);">Join Unequal Parts</h3>
+          <p style="font-size: 0.95rem; margin-bottom: var(--space-sm);">
+            <strong>Clues:</strong> total, altogether, combined, in all, increased by, <em>"spent X more than last year"</em>.
+          </p>
+          <p class="kicker-delta">Picture: Part A + Part B = Whole</p>
+        </div>
+
+        <div class="ink-block ink-block--yellow">
+          <span class="stamp">Subtraction (−)</span>
+          <h3 class="subhead" style="margin: var(--space-sm) 0 var(--space-xs);">Find Difference Or Leftover</h3>
+          <p style="font-size: 0.95rem; margin-bottom: var(--space-sm);">
+            <strong>Clues:</strong> how many left, remaining, difference, less than, <em>"how many more does A have than B?"</em>
+          </p>
+          <p class="kicker-delta">Trap: "How many more" compares two totals — subtract!</p>
+        </div>
+
+        <div class="ink-block">
+          <span class="stamp">Multiplication (×)</span>
+          <h3 class="subhead" style="margin: var(--space-sm) 0 var(--space-xs);">Combine Equal Groups</h3>
+          <p style="font-size: 0.95rem; margin-bottom: var(--space-sm);">
+            <strong>Clues:</strong> each costs, per box, every row has, <em>"480 flats if each flat costs..."</em>
+          </p>
+          <p class="kicker-delta">Picture: Number of groups × Size of 1 group</p>
+        </div>
+
+        <div class="ink-block ink-block--yellow">
+          <span class="stamp">Division (÷)</span>
+          <h3 class="subhead" style="margin: var(--space-sm) 0 var(--space-xs);">Split Into Equal Groups</h3>
+          <p style="font-size: 0.95rem; margin-bottom: var(--space-sm);">
+            <strong>Clues:</strong> shared equally, arranged per shelf, how many groups/shelves, <em>"find the cost of 1 item"</em>.
+          </p>
+          <p class="kicker-delta">Picture: Total ÷ Group size = Groups (and Remainder)</p>
+        </div>
+      </div>
+
+      <div class="ink-block--recessed">
+        <span class="stamp stamp--outline">Crucial Class VI Rule · What To Do With A Remainder</span>
+        <div class="two-col" style="margin-top: var(--space-md);">
+          <div>
+            <p><strong>1. Round Up (+1):</strong> When every item needs a place. Example: <em>226 students in 20-seater buses</em> → 226 ÷ 20 = 11 R 6. You need <strong>12 buses</strong> so 6 students aren't left behind!</p>
+          </div>
+          <div>
+            <p><strong>2. Drop Remainder:</strong> When only full packs count. Example: <em>450 cm of tape cut into 40 cm strips</em> → 450 ÷ 40 = 11 R 10. You get <strong>11 full strips</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ink-block ink-block--blue">
+        <div class="controls-row" style="justify-content: space-between; margin-bottom: var(--space-md);">
+          <div>
+            <span class="stamp">Interactive Word Problem Studio</span>
+            <h3 class="subhead" id="wp-title" style="margin-top: var(--space-xs);">Problem 1 of 89</h3>
+          </div>
+          <div class="preset-row" aria-label="Filter word problems by difficulty and worksheet">
+            <button type="button" class="btn btn--active" id="wp-lvl-all" onclick="setWordLevelFilter('all')">All (89)</button>
+            <button type="button" class="btn btn--ghost" id="wp-lvl-easy" onclick="setWordLevelFilter('easy')">Easy</button>
+            <button type="button" class="btn btn--ghost" id="wp-lvl-medium" onclick="setWordLevelFilter('medium')">Medium</button>
+            <button type="button" class="btn btn--ghost" id="wp-lvl-difficult" onclick="setWordLevelFilter('difficult')">Difficult</button>
+            <button type="button" class="btn btn--ghost" id="wp-lvl-ws6" onclick="setWordLevelFilter('ws6')">6. Additions (20)</button>
+            <button type="button" class="btn btn--ghost" id="wp-lvl-ws13" onclick="setWordLevelFilter('ws13')">13. +/- Mixed (20)</button>
+            <button type="button" class="btn btn--ghost" id="wp-lvl-ws16" onclick="setWordLevelFilter('ws16')">16. Multiplication (20)</button>
+            <button type="button" class="btn btn--ghost" id="wp-lvl-ws18" onclick="setWordLevelFilter('ws18')">18. Division (13)</button>
+          </div>
+        </div>
+
+        <div class="preset-row" id="wp-selector" style="margin-bottom: var(--space-md); max-height: 150px; overflow-y: auto; padding: var(--space-xs); border: 1px solid var(--outline-variant); border-radius: var(--rounded);"></div>
+
+        <div class="narration-box" id="wp-story" style="background: var(--surface-container-low); font-size: 1.08rem; font-weight: 500; margin-bottom: var(--space-md);"></div>
+
+        <div class="preset-row" style="margin-bottom: var(--space-md);">
+          <button type="button" class="voice-btn voice-btn--listen" onclick="readCurrentWordProblem()">🔊 Read Story</button>
+          <button type="button" class="btn btn--secondary" id="wp-btn-clues" onclick="toggleWordClues()">Highlight Clue Words</button>
+          <button type="button" class="btn btn--ghost" id="wp-btn-bar" onclick="toggleWordBar()">Show Visual Bar Model</button>
+          <button type="button" class="btn btn--ghost" id="wp-btn-workbench" onclick="sendWordProblemToWorkbench()">Load Numbers Into Workbench Above</button>
+        </div>
+
+        <div id="wp-bar-wrap" class="svg-box" style="display: none; margin-bottom: var(--space-md);"></div>
+
+        <div style="margin-bottom: var(--space-md);">
+          <span class="field-label" style="display: block; margin-bottom: var(--space-xs);">Step 1 · Which operation(s) solves this story?</span>
+          <div class="op-pill-group" id="wp-op-buttons">
+            <button type="button" class="btn btn--ghost" onclick="checkWordOp('add')">Addition (+)</button>
+            <button type="button" class="btn btn--ghost" onclick="checkWordOp('sub')">Subtraction (−)</button>
+            <button type="button" class="btn btn--ghost" onclick="checkWordOp('mul')">Multiplication (×)</button>
+            <button type="button" class="btn btn--ghost" onclick="checkWordOp('div')">Division (÷)</button>
+            <button type="button" class="btn btn--ghost" onclick="checkWordOp('multi')">Two-Step (+ and − / ÷ and ×)</button>
+          </div>
+          <div id="wp-op-feedback" class="feedback-banner" style="margin-top: var(--space-sm);"></div>
+        </div>
+
+        <div class="controls-row">
+          <div class="field-group" style="flex: 1; min-width: 180px;">
+            <label class="field-label" for="wp-answer-input" id="wp-answer-label">Step 2 · Your Final Answer</label>
+            <input type="number" id="wp-answer-input" class="field-input" placeholder="Enter whole number">
+          </div>
+          <div class="field-group" id="wp-rem-group" style="min-width: 150px; display: none;">
+            <label class="field-label" for="wp-rem-input">Remainder (if any)</label>
+            <input type="number" id="wp-rem-input" class="field-input" placeholder="0">
+          </div>
+          <button type="button" class="btn btn--primary" onclick="checkWordAnswer()">Check Answer</button>
+          <button type="button" class="btn btn--ghost" onclick="revealWordSolution()">Show Full Explanation</button>
+        </div>
+
+        <div id="wp-answer-feedback" class="feedback-banner" style="margin-top: var(--space-md);"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: PRACTICE ARENA -->
+    <section class="chapter" id="sec-practice">
+      <div class="chapter-head">
+        <div class="chapter-head-top">
+          <span class="stamp">Final Challenge · 6-Digit Practice Arena</span>
+          <button type="button" class="voice-btn voice-btn--listen" onclick="speakSection('practice')">🔊 Practice Tips</button>
+        </div>
+        <h2 class="misregister">Test Yourself With Unlimited Sums</h2>
+        <p>
+          Pick an operation and difficulty level. Try solving on rough paper using either the Conventional
+          Method or the Easy Shortcut, then check your answer here. Stuck? Click <strong>Open In Stepper</strong>
+          to see every step animated!
+        </p>
+      </div>
+
+      <div class="ink-block ink-block--yellow">
+        <div class="controls-row" style="margin-bottom: var(--space-md);">
+          <div class="field-group" style="min-width: 180px;">
+            <label class="field-label" for="prac-op">Operation Mode</label>
+            <select id="prac-op" class="field-select" onchange="generatePracticeProblem()">
+              <option value="mixed">Mixed (All 4 Operations)</option>
+              <option value="add">6-Digit Addition (+)</option>
+              <option value="sub">6-Digit Subtraction (−)</option>
+              <option value="mul">Multi-Digit Multiplication (×)</option>
+              <option value="div">6-Digit Division (÷)</option>
+            </select>
+          </div>
+          <div class="field-group" style="min-width: 210px;">
+            <label class="field-label" for="prac-level">Difficulty Level</label>
+            <select id="prac-level" class="field-select" onchange="generatePracticeProblem()">
+              <option value="avg">Average Friendly (Clean Numbers)</option>
+              <option value="pro">Challenge (Zeros &amp; Remainders)</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn--secondary" onclick="generatePracticeProblem()">New Problem</button>
+        </div>
+
+        <div class="ink-block" style="box-shadow: none; margin-bottom: var(--space-md);">
+          <span class="mono-label" id="prac-type-tag">6-Digit Addition</span>
+          <div id="prac-prompt" style="font-family: var(--font-label); font-size: clamp(1.5rem, 1.2rem + 1vw, 2.2rem); font-weight: 700; margin: var(--space-sm) 0; font-variant-numeric: tabular-nums;"></div>
+          <p id="prac-hint-text" class="kicker-delta" style="display: none;"></p>
+        </div>
+
+        <div class="controls-row">
+          <div class="field-group" style="flex: 1; min-width: 180px;">
+            <label class="field-label" for="prac-ans" id="prac-ans-label">Your Answer</label>
+            <input type="number" id="prac-ans" class="field-input" placeholder="Type answer">
+          </div>
+          <div class="field-group" id="prac-rem-wrap" style="min-width: 140px; display: none;">
+            <label class="field-label" for="prac-rem">Remainder</label>
+            <input type="number" id="prac-rem" class="field-input" placeholder="0">
+          </div>
+          <button type="button" class="btn btn--primary" onclick="checkPracticeAnswer()">Check</button>
+          <button type="button" class="btn btn--ghost" onclick="togglePracticeHint()">Hint</button>
+          <button type="button" class="btn btn--ghost" onclick="openPracticeInWorkbench()">Open In Stepper</button>
+        </div>
+
+        <div id="prac-feedback" class="feedback-banner" style="margin-top: var(--space-md);"></div>
+      </div>
+    </section>
+
+    <footer class="source-note">
+      <p style="font-size: 1rem; color: var(--on-surface);">
+        <strong>Prepared by: Ravi Kumar Agunoor</strong> &nbsp;|&nbsp; <strong>TGT Mathematics</strong> &nbsp;|&nbsp; Contact: <strong>8333966609</strong>
+      </p>
+      <p>
+        <strong>Curriculum &amp; Problem Sources:</strong> Worked examples, grid division layouts, zero-borrowing
+        strategies, estimation checks, and Class V–VI word problems are adapted from the Australian Mathematical
+        Sciences Institute (AMSI) TIMES Module 10 (<em>Division of Whole Numbers</em>), Math Mammoth, Boba Education,
+        Miacademy, ExperTuition, LampoFilm, and Delhi Public School Class V/VI Operations Worksheets.
+      </p>
+    </footer>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // INDIAN MALE VOICEOVER ENGINE (Web Speech API)
+    // =========================================================================
+    let availableVoices = [];
+    let selectedVoice = null;
+    let autoVoiceEnabled = true;
+
+    const CONCEPT_SCRIPTS = {
+      intro: `Namaste! Welcome to the Class 6 Arithmetic Studio, prepared by Ravi Kumar Agunoor, TGT Mathematics. Here you will master 6-digit addition, subtraction, multiplication, and long division using both the standard school method and easy visual shortcuts.`,
+      placevalue: `Rule zero: Always line up numbers on the right edge so the Ones column stays under the Ones column. If you push a 5-digit number to the left, it becomes ten times too big and gives the wrong answer.`,
+      addsub: `In addition, add column by column from right to left and carry any tens to the next column. In subtraction across zeros, try the easy subtract-1 shortcut: subtract 1 from both numbers so the gap stays the same with zero borrowing!`,
+      mult: `In multiplication, always round and estimate first to check if your answer makes sense. Use placeholder zeros when multiplying by tens or hundreds, or try the easy Box Method where there are no carries inside.`,
+      div: `Never guess in your head during long division! First write the 1 times to 9 times multiples table on the side. Then repeat four simple steps: Divide, Multiply, Subtract, and Bring Down.`,
+      words: `To solve any word problem, read the story carefully and ask: are the groups equal, or are we combining and comparing unequal parts? Use the Highlight Clue Words button and Visual Bar Model to help you.`
+    };
+
+    function populateVoices() {
+      const sel = document.getElementById('voice-select');
+      if (!sel || !('speechSynthesis' in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      if (availableVoices.length === 0) return;
+
+      // Prioritize Indian English male voices (Ravi, Rishi, Prabhat, en-IN)
+      const isIndian = v => /en[-_]IN|india/i.test(v.lang + ' ' + v.name);
+      const isMale = v => /ravi|rishi|prabhat|male|hemant|aditya|daniel|david/i.test(v.name);
+
+      let bestIdx = 0;
+      let bestScore = -1;
+      availableVoices.forEach((v, i) => {
+        let score = 0;
+        if (isIndian(v)) score += 10;
+        if (isMale(v)) score += 5;
+        if (/^en/i.test(v.lang)) score += 2;
+        if (score > bestScore) { bestScore = score; bestIdx = i; }
+      });
+
+      sel.innerHTML = availableVoices.map((v, i) =>
+        `<option value="${i}" ${i === bestIdx ? 'selected' : ''}>${v.name} (${v.lang})</option>`
+      ).join('');
+      selectedVoice = availableVoices[bestIdx];
+    }
+
+    function onVoiceChanged() {
+      const sel = document.getElementById('voice-select');
+      if (!sel) return;
+      const idx = Number(sel.value);
+      if (availableVoices[idx]) selectedVoice = availableVoices[idx];
+    }
+
+    function toggleAutoVoice() {
+      autoVoiceEnabled = !autoVoiceEnabled;
+      const btn = document.getElementById('btn-auto-voice');
+      if (btn) {
+        btn.textContent = autoVoiceEnabled ? `Auto-Read Steps: ON` : `Auto-Read Steps: OFF`;
+        btn.className = autoVoiceEnabled ? 'voice-btn voice-btn--primary' : 'voice-btn';
+      }
+      if (!autoVoiceEnabled) stopSpeech();
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const dot = document.getElementById('voice-dot');
+      if (dot) dot.classList.remove('voice-status-dot--speaking');
+    }
+
+    function speakText(rawHtmlOrText) {
+      if (!('speechSynthesis' in window)) return;
+      stopSpeech();
+      const clean = String(rawHtmlOrText)
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&amp;/g, 'and')
+        .replace(/−/g, ' minus ')
+        .replace(/×/g, ' times ')
+        .replace(/÷/g, ' divided by ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!clean) return;
+
+      const utter = new SpeechSynthesisUtterance(clean);
+      if (selectedVoice) utter.voice = selectedVoice;
+      utter.lang = selectedVoice ? selectedVoice.lang : 'en-IN';
+      const rateEl = document.getElementById('voice-rate');
+      utter.rate = rateEl ? Number(rateEl.value) : 0.95;
+      utter.pitch = 0.95;
+
+      const dot = document.getElementById('voice-dot');
+      utter.onstart = () => { if (dot) dot.classList.add('voice-status-dot--speaking'); };
+      utter.onend = () => { if (dot) dot.classList.remove('voice-status-dot--speaking'); };
+      utter.onerror = () => { if (dot) dot.classList.remove('voice-status-dot--speaking'); };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakSection(key) {
+      if (CONCEPT_SCRIPTS[key]) speakText(CONCEPT_SCRIPTS[key]);
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+      setTimeout(populateVoices, 100);
+    }
+
+    // =========================================================================
+    // STATE & PROGRESS
+    // =========================================================================
+    const appState = {
+      explored: { pv: false, addsub: false, mul: false, div: false },
+      solvedWords: {},
+      practiceCorrect: 0,
+      practiceAttempted: 0,
+      practiceStreak: 0
+    };
+
+    function saveAppProgress() {
+      updateStatsUI();
+      try { localStorage.setItem('class6_arith_state', JSON.stringify(appState)); } catch (e) {}
+    }
+
+    function loadAppProgress() {
+      try {
+        const raw = localStorage.getItem('class6_arith_state');
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved.explored) appState.explored = Object.assign(appState.explored, saved.explored);
+          if (saved.solvedWords) appState.solvedWords = saved.solvedWords;
+          if (typeof saved.practiceCorrect === 'number') appState.practiceCorrect = saved.practiceCorrect;
+          if (typeof saved.practiceAttempted === 'number') appState.practiceAttempted = saved.practiceAttempted;
+          if (typeof saved.practiceStreak === 'number') appState.practiceStreak = saved.practiceStreak;
+        }
+      } catch (e) {}
+      updateStatsUI();
+    }
+
+    function markExplored(key) {
+      if (!appState.explored[key]) {
+        appState.explored[key] = true;
+        saveAppProgress();
+      }
+    }
+
+    function updateStatsUI() {
+      const expCount = Object.values(appState.explored).filter(Boolean).length;
+      const wpCount = Object.keys(appState.solvedWords).filter(k => appState.solvedWords[k]).length;
+      const elExp = document.getElementById('stat-explored');
+      const elWords = document.getElementById('stat-words');
+      const elPrac = document.getElementById('stat-practice');
+      const elStreak = document.getElementById('stat-streak');
+      if (elExp) elExp.textContent = `${expCount} / 4`;
+      if (elWords) elWords.textContent = `${wpCount} / ${WORD_PROBLEMS.length}`;
+      if (elPrac) elPrac.textContent = `${appState.practiceCorrect} / ${appState.practiceAttempted}`;
+      if (elStreak) elStreak.textContent = `Current streak: ${appState.practiceStreak}`;
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Click again to reset`;
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `Reset Progress`;
+      appState.explored = { pv: false, addsub: false, mul: false, div: false };
+      appState.solvedWords = {};
+      appState.practiceCorrect = 0;
+      appState.practiceAttempted = 0;
+      appState.practiceStreak = 0;
+      renderWordSelector();
+      saveAppProgress();
+    }
+
+    function fmtNum(n) { return Number(n).toLocaleString('en-US'); }
+    const PLACE_NAMES = [`Ones`, `Tens`, `Hundreds`, `Thousands`, `Ten Thousands`, `Hundred Thousands`, `Millions`];
+
+    // =========================================================================
+    // SECTION 1: PLACE VALUE ALIGNMENT DEMO
+    // =========================================================================
+    function setAlignmentDemo(mode, shouldSpeak) {
+      if (shouldSpeak) markExplored('pv');
+      const btnRight = document.getElementById('btn-align-right');
+      const btnLeft = document.getElementById('btn-align-left');
+      const tbody = document.getElementById('pv-demo-body');
+      const note = document.getElementById('pv-demo-note');
+      if (!tbody || !note) return;
+
+      if (btnRight && btnLeft) {
+        btnRight.className = mode === 'right' ? 'btn btn--active' : 'btn btn--ghost';
+        btnLeft.className = mode === 'left' ? 'btn btn--active' : 'btn btn--ghost';
+      }
+
+      if (mode === 'right') {
+        tbody.innerHTML = `
+          <tr><td>2</td><td>4</td><td>8</td><td>9</td><td>0</td><td>0</td></tr>
+          <tr><td class="pv-cell--active">+</td><td>6</td><td>7</td><td>2</td><td>1</td><td>5</td></tr>
+          <tr class="row-highlight"><td>3</td><td>1</td><td>6</td><td>1</td><td>1</td><td>5</td></tr>
+        `;
+        note.innerHTML = `<span><strong>Correct Alignment:</strong> 67,215 hugs the Ones column on the right. The 6 sits in Ten Thousands (60,000), and the sum is <strong>316,115</strong>.</span>`;
+      } else {
+        tbody.innerHTML = `
+          <tr><td>2</td><td>4</td><td>8</td><td>9</td><td>0</td><td>0</td></tr>
+          <tr><td class="pv-cell--error">6</td><td class="pv-cell--error">7</td><td class="pv-cell--error">2</td><td class="pv-cell--error">1</td><td class="pv-cell--error">5</td><td></td></tr>
+          <tr><td class="pv-cell--error">9</td><td class="pv-cell--error">2</td><td class="pv-cell--error">1</td><td class="pv-cell--error">0</td><td class="pv-cell--error">5</td><td class="pv-cell--error">0</td></tr>
+        `;
+        note.innerHTML = `<span><strong>Wrong Alignment Trap!</strong> Pushing 67,215 to the left accidentally turns 67,215 into <strong>672,150</strong> (10 times too big!), giving the wrong answer 921,050.</span>`;
+      }
+      if (shouldSpeak && autoVoiceEnabled) speakText(note.textContent);
+    }
+
+    // =========================================================================
+    // SECTION 2: ADDITION & SUBTRACTION ENGINE
+    // =========================================================================
+    let asState = { op: 'add', a: 765248, b: 518437, steps: [], idx: 0 };
+
+    function onAddSubInputChange() {
+      const err = document.getElementById('as-error-banner');
+      if (err) { err.className = 'feedback-banner'; err.textContent = ``; }
+    }
+
+    function loadAddSubPreset(op, a, b) {
+      document.getElementById('as-op').value = op;
+      document.getElementById('as-num-a').value = a;
+      document.getElementById('as-num-b').value = b;
+      solveAddSubFromInputs();
+    }
+
+    function swapAddSubInputs() {
+      const elA = document.getElementById('as-num-a');
+      const elB = document.getElementById('as-num-b');
+      const tmp = elA.value; elA.value = elB.value; elB.value = tmp;
+      solveAddSubFromInputs();
+    }
+
+    function solveAddSubFromInputs() {
+      const op = document.getElementById('as-op').value;
+      const a = Math.floor(Number(document.getElementById('as-num-a').value));
+      const b = Math.floor(Number(document.getElementById('as-num-b').value));
+      const err = document.getElementById('as-error-banner');
+      if (!Number.isFinite(a) || !Number.isFinite(b) || a < 1 || b < 1 || a > 999999 || b > 999999) {
+        err.className = 'feedback-banner feedback-banner--show feedback-banner--err';
+        err.textContent = `Please enter two whole numbers between 1 and 999,999.`;
+        return;
+      }
+      if (op === 'sub' && b > a) {
+        err.className = 'feedback-banner feedback-banner--show feedback-banner--err';
+        err.innerHTML = `In whole-number subtraction, the larger number goes on top. <button type="button" class="btn btn--ghost" style="margin-left: var(--space-sm);" onclick="swapAddSubInputs()">Swap Numbers</button>`;
+        return;
+      }
+      err.className = 'feedback-banner';
+      markExplored('addsub');
+      buildAddSubSteps(op, a, b);
+    }
+
+    function buildAddSubSteps(op, a, b) {
+      const sA = String(a), sB = String(b);
+      const maxLen = Math.max(sA.length, sB.length);
+      const totalCols = op === 'add' && (a + b >= Math.pow(10, maxLen)) ? maxLen + 1 : maxLen;
+      const digA = sA.split('').reverse().map(Number);
+      const digB = sB.split('').reverse().map(Number);
+      while (digA.length < totalCols) digA.push(null);
+      while (digB.length < totalCols) digB.push(null);
+
+      const steps = [];
+      if (op === 'add') {
+        const carries = new Array(totalCols).fill(null), res = new Array(totalCols).fill(null);
+        let carry = 0;
+        steps.push({ activeCol: -1, carries: carries.slice(), res: res.slice(), topMods: null, text: `Numbers are right-aligned by place value. Start at the Ones column on the far right.` });
+        for (let col = 0; col < totalCols; col++) {
+          const d1 = digA[col] === null ? 0 : digA[col];
+          const d2 = digB[col] === null ? 0 : digB[col];
+          if (col === totalCols - 1 && digA[col] === null && digB[col] === null && carry > 0) {
+            res[col] = carry;
+            steps.push({ activeCol: col, carries: carries.slice(), res: res.slice(), topMods: null, text: `Bring down the final carried ${carry}. Final answer: <strong>${fmtNum(a + b)}</strong>!` });
+            break;
+          }
+          const sum = d1 + d2 + carry;
+          const write = sum % 10, nextCarry = Math.floor(sum / 10);
+          res[col] = write;
+          if (nextCarry > 0 && col + 1 < totalCols) carries[col + 1] = nextCarry;
+          steps.push({
+            activeCol: col, carries: carries.slice(), res: res.slice(), topMods: null,
+            text: `<strong>${PLACE_NAMES[col]} column:</strong> ${d1} + ${d2}${carry > 0 ? ` + ${carry} (carried)` : ``} = <strong>${sum}</strong>. Write <strong>${write}</strong>${nextCarry > 0 ? ` and carry <strong>${nextCarry}</strong>.` : `.`}`
+          });
+          carry = nextCarry;
+        }
+      } else {
+        const workA = digA.map(x => x === null ? 0 : x);
+        const topMods = new Array(totalCols).fill(null), res = new Array(totalCols).fill(null);
+        steps.push({ activeCol: -1, carries: [], res: res.slice(), topMods: topMods.slice(), text: `Larger number (${fmtNum(a)}) is on top. Start subtracting at the Ones column on the right.` });
+        for (let col = 0; col < totalCols; col++) {
+          if (digA[col] === null && digB[col] === null) continue;
+          const d2 = digB[col] === null ? 0 : digB[col];
+          let d1 = workA[col], borrowNote = ``;
+          if (d1 < d2) {
+            let donor = col + 1;
+            while (donor < totalCols && workA[donor] === 0) donor++;
+            workA[donor] -= 1; topMods[donor] = workA[donor];
+            for (let k = donor - 1; k > col; k--) { workA[k] = 9; topMods[k] = 9; }
+            workA[col] += 10; topMods[col] = workA[col]; d1 = workA[col];
+            borrowNote = `Borrow 1 from ${PLACE_NAMES[donor]} (leaving ${workA[donor]}) to make <strong>${d1}</strong>. `;
+          }
+          const diff = d1 - d2; res[col] = diff;
+          steps.push({ activeCol: col, carries: [], res: res.slice(), topMods: topMods.slice(), text: `<strong>${PLACE_NAMES[col]} column:</strong> ${borrowNote}${d1} − ${d2} = <strong>${diff}</strong>.` });
+        }
+      }
+
+      asState = { op, a, b, totalCols, digA, digB, steps, idx: 0 };
+      renderAddSubStep(false);
+      renderAddSubAlternative(op, a, b);
+    }
+
+    function stepAddSub(delta) {
+      const next = asState.idx + delta;
+      if (next >= 0 && next < asState.steps.length) { asState.idx = next; renderAddSubStep(true); }
+    }
+    function showAllAddSub() { asState.idx = asState.steps.length - 1; renderAddSubStep(true); }
+
+    function renderAddSubStep(shouldSpeak) {
+      const grid = document.getElementById('as-col-grid');
+      const narr = document.getElementById('as-narration');
+      const counter = document.getElementById('as-step-counter');
+      if (!grid || !narr || !counter) return;
+      const step = asState.steps[asState.idx];
+      const cols = asState.totalCols;
+      grid.style.gridTemplateColumns = `36px repeat(${cols}, minmax(32px, auto))`;
+
+      const shortNames = [`O`, `T`, `H`, `Th`, `TTh`, `HTh`, `M`];
+      let html = `<div></div>`;
+      for (let col = cols - 1; col >= 0; col--) html += `<div class="col-header-cell">${shortNames[col] || ''}</div>`;
+      if (asState.op === 'add') {
+        html += `<div></div>`;
+        for (let col = cols - 1; col >= 0; col--) {
+          const cVal = step.carries[col];
+          html += `<div class="digit-cell digit-cell--carry ${cVal !== null ? (col === step.activeCol ? 'digit-cell--carry-active' : '') : ''}">${cVal !== null ? cVal : ''}</div>`;
+        }
+      }
+      html += `<div></div>`;
+      for (let col = cols - 1; col >= 0; col--) {
+        const orig = asState.digA[col], mod = step.topMods ? step.topMods[col] : null;
+        if (orig === null) html += `<div class="digit-cell digit-cell--empty"></div>`;
+        else if (mod !== null) html += `<div class="digit-cell digit-cell--borrowed ${col === step.activeCol ? 'digit-cell--active' : ''}">${orig}<span class="borrow-sup">${mod}</span></div>`;
+        else html += `<div class="digit-cell ${col === step.activeCol ? 'digit-cell--active' : ''}">${orig}</div>`;
+      }
+      html += `<div class="digit-cell digit-cell--op">${asState.op === 'add' ? '+' : '−'}</div>`;
+      for (let col = cols - 1; col >= 0; col--) {
+        const d = asState.digB[col];
+        html += d === null ? `<div class="digit-cell digit-cell--empty"></div>` : `<div class="digit-cell ${col === step.activeCol ? 'digit-cell--active' : ''}">${d}</div>`;
+      }
+      html += `<div class="grid-rule"></div><div></div>`;
+      for (let col = cols - 1; col >= 0; col--) {
+        const r = step.res[col];
+        html += r === null ? `<div class="digit-cell digit-cell--empty"></div>` : `<div class="digit-cell digit-cell--result ${col === step.activeCol ? 'digit-cell--active' : ''}">${r}</div>`;
+      }
+      grid.innerHTML = html;
+      narr.innerHTML = `<span>${step.text}</span>`;
+      counter.textContent = `Step ${asState.idx} of ${asState.steps.length - 1}`;
+      document.getElementById('as-btn-prev').disabled = asState.idx === 0;
+      document.getElementById('as-btn-next').disabled = asState.idx >= asState.steps.length - 1;
+      if (shouldSpeak && autoVoiceEnabled) speakText(step.text);
+    }
+
+    function renderAddSubAlternative(op, a, b) {
+      const title = document.getElementById('as-alt-title');
+      const intro = document.getElementById('as-alt-intro');
+      const body = document.getElementById('as-alt-body');
+      const check = document.getElementById('as-check-box');
+      if (op === 'add') {
+        title.textContent = `Break-Apart By Place Value`;
+        intro.textContent = `Split both numbers into clean place-value chunks, add each chunk, then combine.`;
+        const parts = []; let p = 1;
+        while (p <= Math.max(a, b)) {
+          const va = Math.floor((a / p) % 10) * p, vb = Math.floor((b / p) % 10) * p;
+          if (va > 0 || vb > 0) parts.unshift({ label: fmtNum(p) + 's', va, vb, sum: va + vb });
+          p *= 10;
+        }
+        body.innerHTML = `<table class="riso-table"><thead><tr><th>Place</th><th>First</th><th>Second</th><th>Sum</th></tr></thead><tbody>${parts.map(r => `<tr><td><strong>${r.label}</strong></td><td>${fmtNum(r.va)}</td><td>${fmtNum(r.vb)}</td><td><strong>${fmtNum(r.sum)}</strong></td></tr>`).join('')}<tr class="row-highlight"><td colspan="3">Total Sum</td><td><strong>${fmtNum(a + b)}</strong></td></tr></tbody></table>`;
+        check.innerHTML = `<span><strong>Verify:</strong> ${fmtNum(a)} + ${fmtNum(b)} = <strong>${fmtNum(a + b)}</strong></span>`;
+      } else {
+        const trailingZeros = (String(a).match(/0+$/) || [''])[0].length;
+        if (trailingZeros >= 2) {
+          title.textContent = `The "Subtract 1" Zero-Box Shortcut!`;
+          intro.innerHTML = `Subtract <strong>1 from BOTH numbers</strong> so borrowing across zeros vanishes!`;
+          body.innerHTML = `<div style="font-family: var(--font-label); font-size: 1.05rem;">${fmtNum(a)} − ${fmtNum(b)} &nbsp;→&nbsp; <strong>${fmtNum(a - 1)} − ${fmtNum(b - 1)}</strong> = <strong style="color: var(--primary); font-size: 1.3rem;">${fmtNum(a - b)}</strong></div>`;
+        } else {
+          title.textContent = `Shopkeeper's Counting-Up Method`;
+          intro.textContent = `Start at ${fmtNum(b)} and jump up to ${fmtNum(a)}.`;
+          body.innerHTML = `<div style="font-family: var(--font-label); font-size: 1.05rem;">${fmtNum(b)} + <strong>${fmtNum(a - b)}</strong> = ${fmtNum(a)}</div>`;
+        }
+        check.innerHTML = `<span><strong>Check by Adding:</strong> ${fmtNum(a - b)} + ${fmtNum(b)} = <strong>${fmtNum(a)}</strong></span>`;
+      }
+    }
+
+    // =========================================================================
+    // SECTION 3: MULTIPLICATION ENGINE
+    // =========================================================================
+    let mulState = { a: 7897, b: 47, steps: [], idx: 0 };
+
+    function onMultInputChange() { document.getElementById('mul-error-banner').className = 'feedback-banner'; }
+    function loadMultPreset(a, b) {
+      document.getElementById('mul-a').value = a;
+      document.getElementById('mul-b').value = b;
+      solveMultFromInputs();
+    }
+    function solveMultFromInputs() {
+      const a = Math.floor(Number(document.getElementById('mul-a').value));
+      const b = Math.floor(Number(document.getElementById('mul-b').value));
+      const err = document.getElementById('mul-error-banner');
+      if (!Number.isFinite(a) || !Number.isFinite(b) || a < 2 || b < 2 || a > 99999 || b > 999) {
+        err.className = 'feedback-banner feedback-banner--show feedback-banner--err';
+        err.textContent = `Enter a top factor from 2 to 99,999 and a bottom factor from 2 to 999.`;
+        return;
+      }
+      err.className = 'feedback-banner';
+      markExplored('mul');
+      buildMultSteps(a, b);
+    }
+    function roundToGreatestPlace(n) { const u = Math.pow(10, String(n).length - 1); return Math.round(n / u) * u; }
+
+    function buildMultSteps(a, b) {
+      const rA = roundToGreatestPlace(a), rB = roundToGreatestPlace(b), est = rA * rB;
+      document.getElementById('mul-estimate-text').innerHTML = `${fmtNum(a)} ≈ <strong>${fmtNum(rA)}</strong> and ${fmtNum(b)} ≈ <strong>${fmtNum(rB)}</strong> → ${fmtNum(rA)} × ${fmtNum(rB)} = <strong>${fmtNum(est)}</strong>.`;
+
+      const product = a * b, sA = String(a), sB = String(b);
+      const totalCols = Math.max(String(product).length, sA.length + 1);
+      const digA = sA.split('').reverse().map(Number), digB = sB.split('').reverse().map(Number);
+      const makeEmpty = () => digB.map(() => []);
+      const steps = [{ activeRow: -1, activeColA: -1, carries: [], revealedRows: makeEmpty(), showTotal: false, text: `Multiply ${fmtNum(a)} by each digit of ${fmtNum(b)} starting from the Ones place.` }];
+
+      const revealed = makeEmpty();
+      for (let r = 0; r < digB.length; r++) {
+        const m = digB[r], carries = new Array(totalCols).fill(null);
+        if (m === 0) {
+          for (let z = 0; z <= r; z++) revealed[r][z] = 0;
+          steps.push({ activeRow: r, activeColA: -1, carries: [], revealedRows: revealed.map(x => x.slice()), showTotal: false, text: `<strong>${PLACE_NAMES[r]} digit is 0:</strong> Write placeholder zero.` });
+          continue;
+        }
+        if (r > 0) {
+          for (let z = 0; z < r; z++) revealed[r][z] = 0;
+          steps.push({ activeRow: r, activeColA: -1, carries: [], revealedRows: revealed.map(x => x.slice()), showTotal: false, text: `Write <strong>${r} placeholder zero${r > 1 ? 's' : ''}</strong> before multiplying by the ${PLACE_NAMES[r]} digit (${m}).` });
+        }
+        let carry = 0;
+        for (let c = 0; c < digA.length; c++) {
+          const prod = digA[c] * m + carry, write = prod % 10, nextCarry = Math.floor(prod / 10);
+          revealed[r][c + r] = write;
+          if (nextCarry > 0 && c + 1 < digA.length) carries[c + 1] = nextCarry;
+          if (c + 1 === digA.length && nextCarry > 0) revealed[r][c + r + 1] = nextCarry;
+          steps.push({ activeRow: r, activeColA: c, carries: carries.slice(), revealedRows: revealed.map(x => x.slice()), showTotal: false, text: `<strong>${m} × ${digA[c]}</strong>${carry > 0 ? ` + ${carry}` : ``} = <strong>${prod}</strong>.` });
+          carry = nextCarry;
+        }
+      }
+      if (digB.length > 1) steps.push({ activeRow: digB.length, activeColA: -1, carries: [], revealedRows: revealed.map(x => x.slice()), showTotal: true, text: `Add all partial product rows to get <strong>${fmtNum(product)}</strong>!` });
+
+      mulState = { a, b, product, totalCols, digA, digB, steps, idx: 0 };
+      renderMultStep(false);
+      renderMultBoxMethod(a, b);
+    }
+
+    function stepMult(delta) {
+      const next = mulState.idx + delta;
+      if (next >= 0 && next < mulState.steps.length) { mulState.idx = next; renderMultStep(true); }
+    }
+    function showAllMult() { mulState.idx = mulState.steps.length - 1; renderMultStep(true); }
+
+    function renderMultStep(shouldSpeak) {
+      const grid = document.getElementById('mul-col-grid');
+      const step = mulState.steps[mulState.idx];
+      const cols = mulState.totalCols;
+      grid.style.gridTemplateColumns = `36px repeat(${cols}, minmax(32px, auto))`;
+      let html = `<div></div>`;
+      for (let col = cols - 1; col >= 0; col--) {
+        const cVal = step.carries[col];
+        html += `<div class="digit-cell digit-cell--carry ${cVal != null ? 'digit-cell--carry-active' : ''}">${cVal != null ? cVal : ''}</div>`;
+      }
+      html += `<div></div>`;
+      for (let col = cols - 1; col >= 0; col--) html += mulState.digA[col] === undefined ? `<div class="digit-cell digit-cell--empty"></div>` : `<div class="digit-cell ${col === step.activeColA ? 'digit-cell--active' : ''}">${mulState.digA[col]}</div>`;
+      html += `<div class="digit-cell digit-cell--op">×</div>`;
+      for (let col = cols - 1; col >= 0; col--) html += mulState.digB[col] === undefined ? `<div class="digit-cell digit-cell--empty"></div>` : `<div class="digit-cell ${col === step.activeRow ? 'digit-cell--active' : ''}">${mulState.digB[col]}</div>`;
+      html += `<div class="grid-rule"></div>`;
+      for (let r = 0; r < mulState.digB.length; r++) {
+        html += `<div class="digit-cell digit-cell--op">${r === mulState.digB.length - 1 && mulState.digB.length > 1 ? '+' : ''}</div>`;
+        for (let col = cols - 1; col >= 0; col--) {
+          const val = step.revealedRows[r][col];
+          if (val === undefined) html += `<div class="digit-cell digit-cell--empty"></div>`;
+          else if (col < r && val === 0) html += `<div class="digit-cell digit-cell--placeholder">${val}</div>`;
+          else html += `<div class="digit-cell ${r === step.activeRow ? 'digit-cell--result' : ''}">${val}</div>`;
+        }
+      }
+      if (mulState.digB.length > 1) {
+        html += `<div class="grid-rule"></div><div></div>`;
+        const pd = String(mulState.product).split('').reverse().map(Number);
+        for (let col = cols - 1; col >= 0; col--) html += (!step.showTotal || pd[col] === undefined) ? `<div class="digit-cell digit-cell--empty"></div>` : `<div class="digit-cell digit-cell--active">${pd[col]}</div>`;
+      }
+      grid.innerHTML = html;
+      document.getElementById('mul-narration').innerHTML = `<span>${step.text}</span>`;
+      document.getElementById('mul-step-counter').textContent = `Step ${mulState.idx} of ${mulState.steps.length - 1}`;
+      document.getElementById('mul-btn-prev').disabled = mulState.idx === 0;
+      document.getElementById('mul-btn-next').disabled = mulState.idx >= mulState.steps.length - 1;
+      if (shouldSpeak && autoVoiceEnabled) speakText(step.text);
+    }
+
+    function splitExpanded(n) {
+      const s = String(n), out = [];
+      for (let i = 0; i < s.length; i++) { const d = Number(s[i]); if (d > 0) out.push(d * Math.pow(10, s.length - 1 - i)); }
+      return out;
+    }
+
+    function renderMultBoxMethod(a, b) {
+      const partsA = splitExpanded(a), partsB = splitExpanded(b), rowTotals = [];
+      let html = `<table class="box-table"><thead><tr><th>×</th>${partsA.map(pa => `<th>${fmtNum(pa)}</th>`).join('')}<th>Row Total</th></tr></thead><tbody>`;
+      partsB.forEach(pb => {
+        let rSum = 0;
+        html += `<tr><th>${fmtNum(pb)}</th>${partsA.map(pa => { const c = pa * pb; rSum += c; return `<td class="box-cell--highlight">${fmtNum(c)}</td>`; }).join('')}<td><strong>${fmtNum(rSum)}</strong></td></tr>`;
+        rowTotals.push(rSum);
+      });
+      html += `</tbody></table>`;
+      document.getElementById('mul-box-container').innerHTML = html;
+      document.getElementById('mul-box-sum').innerHTML = `<span><strong>Add Row Totals:</strong> ${rowTotals.map(fmtNum).join(' + ')} = <strong>${fmtNum(a * b)}</strong></span>`;
+    }
+
+    // =========================================================================
+    // SECTION 4: LONG DIVISION ENGINE
+    // =========================================================================
+    let divState = { dividend: 670546, divisor: 77, steps: [], idx: 0 };
+
+    function onDivInputChange() { document.getElementById('div-error-banner').className = 'feedback-banner'; }
+    function loadDivPreset(a, b) {
+      document.getElementById('div-a').value = a;
+      document.getElementById('div-b').value = b;
+      solveDivFromInputs();
+    }
+    function solveDivFromInputs() {
+      const dividend = Math.floor(Number(document.getElementById('div-a').value));
+      const divisor = Math.floor(Number(document.getElementById('div-b').value));
+      const err = document.getElementById('div-error-banner');
+      if (!Number.isFinite(dividend) || !Number.isFinite(divisor) || dividend < 2 || dividend > 999999 || divisor < 2 || divisor > 999 || divisor > dividend) {
+        err.className = 'feedback-banner feedback-banner--show feedback-banner--err';
+        err.textContent = `Enter a valid dividend (greater than divisor) and a divisor from 2 to 999.`;
+        return;
+      }
+      err.className = 'feedback-banner';
+      markExplored('div');
+      buildDivSteps(dividend, divisor);
+    }
+
+    function buildDivSteps(dividend, divisor) {
+      const digits = String(dividend).split('').map(Number), len = digits.length;
+      let cur = 0, startIdx = 0;
+      while (startIdx < len) { cur = cur * 10 + digits[startIdx]; if (cur >= divisor) break; startIdx++; }
+      const steps = [], qDigits = new Array(len).fill(null), workRows = [];
+      steps.push({ qDigits: qDigits.slice(), workRows: [], activeMultiple: null, text: `Use the 9-Multiples table for <strong>${divisor}</strong>. Starting chunk: <strong>${cur}</strong>.` });
+      let workingVal = cur;
+      for (let col = startIdx; col < len; col++) {
+        const qDigit = Math.floor(workingVal / divisor), multVal = qDigit * divisor, remVal = workingVal - multVal;
+        qDigits[col] = qDigit;
+        steps.push({ qDigits: qDigits.slice(), workRows: workRows.map(r => Object.assign({}, r)), activeMultiple: qDigit, text: `<strong>Divide &amp; Multiply:</strong> ${divisor} × <strong>${qDigit}</strong> = <strong>${multVal}</strong> fits into ${workingVal}. Write <strong>${qDigit}</strong> on top.` });
+        workRows.push({ type: 'sub', valStr: String(multVal), endCol: col });
+        if (col + 1 < len) {
+          const nextDigit = digits[col + 1], nextVal = remVal * 10 + nextDigit;
+          workRows.push({ type: 'rem', valStr: String(remVal) + String(nextDigit), endCol: col + 1 });
+          steps.push({ qDigits: qDigits.slice(), workRows: workRows.map(r => Object.assign({}, r)), activeMultiple: qDigit, text: `<strong>Subtract &amp; Bring Down:</strong> ${workingVal} − ${multVal} = <strong>${remVal}</strong>. Bring down ${nextDigit} to make <strong>${nextVal}</strong>.` });
+          workingVal = nextVal;
+        } else {
+          workRows.push({ type: 'rem', valStr: String(remVal), endCol: col });
+          const fq = Math.floor(dividend / divisor), fr = dividend % divisor;
+          steps.push({ qDigits: qDigits.slice(), workRows: workRows.map(r => Object.assign({}, r)), activeMultiple: qDigit, text: `<strong>Final answer:</strong> <strong>${fmtNum(fq)} remainder ${fmtNum(fr)}</strong>!` });
+        }
+      }
+      divState = { dividend, divisor, len, digits, steps, idx: 0 };
+      renderDivStep(false);
+      const fq = Math.floor(dividend / divisor), fr = dividend % divisor;
+      document.getElementById('div-verify-box').innerHTML = `<span><strong>Check:</strong> ${divisor} × ${fmtNum(fq)} + ${fmtNum(fr)} = <strong>${fmtNum(dividend)}</strong></span>`;
+    }
+
+    function stepDiv(delta) {
+      const next = divState.idx + delta;
+      if (next >= 0 && next < divState.steps.length) { divState.idx = next; renderDivStep(true); }
+    }
+    function showAllDiv() { divState.idx = divState.steps.length - 1; renderDivStep(true); }
+
+    function renderDivStep(shouldSpeak) {
+      const grid = document.getElementById('div-col-grid');
+      const step = divState.steps[divState.idx];
+      const len = divState.len;
+      grid.style.gridTemplateColumns = `auto repeat(${len}, minmax(32px, auto))`;
+      let html = `<div></div>`;
+      for (let c = 0; c < len; c++) html += step.qDigits[c] === null ? `<div class="digit-cell digit-cell--empty"></div>` : `<div class="digit-cell digit-cell--result">${step.qDigits[c]}</div>`;
+      html += `<div class="digit-cell digit-cell--op" style="padding: 0 var(--space-sm); width: auto; font-weight: 700;">${divState.divisor} )</div>`;
+      for (let c = 0; c < len; c++) html += `<div class="digit-cell ${c === 0 ? 'div-bracket-top' : ''}" ${c > 0 ? 'style="border-top: 3px solid var(--outline);"' : ''}>${divState.digits[c]}</div>`;
+      step.workRows.forEach((row, idx) => {
+        const isLastRem = (idx === step.workRows.length - 1 && row.type === 'rem');
+        const cells = new Array(len).fill(null), s = row.valStr, startC = row.endCol - s.length + 1;
+        for (let k = 0; k < s.length; k++) if (startC + k >= 0 && startC + k < len) cells[startC + k] = s[k];
+        html += `<div class="digit-cell digit-cell--op">${row.type === 'sub' ? '−' : ''}</div>`;
+        for (let c = 0; c < len; c++) html += cells[c] === null ? `<div class="digit-cell digit-cell--empty"></div>` : `<div class="digit-cell ${row.type === 'sub' ? 'div-sub-line' : ''} ${isLastRem ? 'digit-cell--active' : ''}">${cells[c]}</div>`;
+      });
+      grid.innerHTML = html;
+      document.getElementById('div-narration').innerHTML = `<span>${step.text}</span>`;
+      document.getElementById('div-step-counter').textContent = `Step ${divState.idx} of ${divState.steps.length - 1}`;
+      document.getElementById('div-btn-prev').disabled = divState.idx === 0;
+      document.getElementById('div-btn-next').disabled = divState.idx >= divState.steps.length - 1;
+      document.getElementById('div-mult-title').textContent = `First 9 Multiples of ${divState.divisor}`;
+      let mHtml = `<div class="mult-row ${step.activeMultiple === 0 ? 'mult-row--active' : ''}"><span>${divState.divisor} × 0</span><strong>0</strong></div>`;
+      for (let k = 1; k <= 9; k++) mHtml += `<div class="mult-row ${step.activeMultiple === k ? 'mult-row--active' : ''}"><span>${divState.divisor} × ${k}</span><strong>${fmtNum(divState.divisor * k)}</strong></div>`;
+      document.getElementById('div-multiples-list').innerHTML = mHtml;
+      if (shouldSpeak && autoVoiceEnabled) speakText(step.text);
+    }
+
+    function updateDivShortcuts() {
+      const n = Number(document.getElementById('div-shortcut-num').value);
+      const op = Number(document.getElementById('div-shortcut-op').value);
+      const out = document.getElementById('div-shortcut-output');
+      if (!Number.isFinite(n) || n <= 0) { out.textContent = `Enter a positive number.`; return; }
+      if (op === 5) out.innerHTML = `<span><strong>÷ 10 then × 2:</strong> ${fmtNum(n)} ÷ 10 = ${n/10} → × 2 = <strong>${fmtNum(n/5)}</strong></span>`;
+      else if (op === 25) out.innerHTML = `<span><strong>÷ 100 then double twice:</strong> ${fmtNum(n)} ÷ 100 = ${n/100} → × 4 = <strong>${fmtNum(n/25)}</strong></span>`;
+      else if (op === 4) out.innerHTML = `<span><strong>Halve twice:</strong> ${fmtNum(n)} → ${n/2} → <strong>${n/4}</strong></span>`;
+      else out.innerHTML = `<span><strong>Halve 3 times:</strong> ${fmtNum(n)} → ${n/2} → ${n/4} → <strong>${n/8}</strong></span>`;
+    }
+
+    // =========================================================================
+    // SECTION 5: WORD PROBLEMS STUDIO (EASY / MEDIUM / DIFFICULT + UPLOADED WORKSHEETS)
+    // =========================================================================
+    const BASE_WORD_PROBLEMS = [
+      // --- EASY LEVEL ---
+      { id: 'wp1', level: 'easy', title: `Town Population Combined`, text: `North Town has a population of 248,900 people and nearby River Village has 67,215 people. What is their combined population?`, clues: [`combined`, `248,900`, `67,215`], op: 'add', ans: 316115, rem: null, workbench: { type: 'addsub', op: 'add', a: 248900, b: 67215 }, barSvg: `<svg viewBox="0 0 560 95" width="100%" height="95"><rect x="20" y="14" width="380" height="32" fill="var(--data-1)" stroke="var(--outline)" stroke-width="2"/><text x="210" y="35" text-anchor="middle" fill="var(--on-primary)" font-family="Space Mono" font-size="13" font-weight="700">248,900</text><rect x="400" y="14" width="140" height="32" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2"/><text x="470" y="35" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="13" font-weight="700">67,215</text><text x="280" y="80" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="14" font-weight="700">Total Combined = ?</text></svg>`, explain: `We join two unequal groups. Align on the right: 248,900 + 67,215 = <strong>316,115 people</strong>.` },
+      { id: 'wp2', level: 'easy', title: `Stadium Tickets Remaining`, text: `A cricket stadium holds 600,000 fans across a tournament season. So far, 29,820 seats have been booked. How many seats are still left?`, clues: [`still left`, `600,000`, `29,820`], op: 'sub', ans: 570180, rem: null, workbench: { type: 'addsub', op: 'sub', a: 600000, b: 29820 }, barSvg: `<svg viewBox="0 0 560 95" width="100%" height="95"><rect x="20" y="14" width="520" height="32" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="2"/><text x="280" y="35" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="13" font-weight="700">Total Capacity: 600,000</text><rect x="20" y="54" width="110" height="30" fill="var(--data-2)" stroke="var(--outline)" stroke-width="2"/><text x="75" y="74" text-anchor="middle" fill="var(--on-primary)" font-family="Space Mono" font-size="12" font-weight="700">29,820</text><rect x="130" y="54" width="410" height="30" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2"/><text x="335" y="74" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="13" font-weight="700">Left = ?</text></svg>`, explain: `Using the minus 1 Zero-Box shortcut: 599,999 minus 29,819 = <strong>570,180 seats</strong>.` },
+      { id: 'wp9', level: 'easy', title: `School Uniform Cost`, text: `One school uniform costs 650 rupees. What is the total cost of 24 such uniforms?`, clues: [`One`, `total cost`, `650`, `24`], op: 'mul', ans: 15600, rem: null, workbench: { type: 'mul', a: 650, b: 24 }, barSvg: `<svg viewBox="0 0 560 85" width="100%" height="85"><text x="280" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="14" font-weight="700">24 uniforms × 650 rupees = ?</text></svg>`, explain: `Multiply 650 × 24 = <strong>15,600 rupees</strong>.` },
+      { id: 'wp10', level: 'easy', title: `Sharing Notebooks Equally`, text: `A school distributes 1,440 notebooks equally among 12 classrooms. How many notebooks does each classroom get?`, clues: [`equally`, `each classroom`, `1,440`, `12`], op: 'div', ans: 120, rem: 0, workbench: { type: 'div', a: 1440, b: 12 }, barSvg: `<svg viewBox="0 0 560 85" width="100%" height="85"><text x="280" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="14" font-weight="700">1,440 notebooks ÷ 12 classrooms = ?</text></svg>`, explain: `Divide 1,440 ÷ 12 = <strong>120 notebooks</strong> per classroom.` },
+      { id: 'wp11', level: 'easy', title: `Two Days of Milk Collection`, text: `A village dairy collected 12,450 litres of milk on Saturday and 13,200 litres on Sunday. How many litres were collected in all?`, clues: [`in all`, `12,450`, `13,200`], op: 'add', ans: 25650, rem: null, workbench: { type: 'addsub', op: 'add', a: 12450, b: 13200 }, barSvg: `<svg viewBox="0 0 560 85" width="100%" height="85"><text x="280" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="14" font-weight="700">12,450 + 13,200 = ?</text></svg>`, explain: `Add both days: 12,450 + 13,200 = <strong>25,650 litres</strong>.` },
+
+      // --- MEDIUM LEVEL ---
+      { id: 'wp3', level: 'medium', title: `Library 3-Year Budget`, text: `Last year, a public library spent 345,000 rupees. This year, it spent 23,000 more than last year. Next year, it plans to spend 35,500 less than this year. How much will it spend next year?`, clues: [`more than`, `less than`, `345,000`, `23,000`, `35,500`], op: 'multi', ans: 332500, rem: null, workbench: { type: 'addsub', op: 'sub', a: 368000, b: 35500 }, barSvg: `<svg viewBox="0 0 560 95" width="100%" height="95"><text x="280" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="14" font-weight="700">345,000 + 23,000 − 35,500 = ?</text></svg>`, explain: `Step 1: 345,000 + 23,000 = 368,000. Step 2: 368,000 − 35,500 = <strong>332,500</strong>.` },
+      { id: 'wp4', level: 'medium', title: `Factory Solar Panels`, text: `A solar factory builds 7,897 panels every week. How many panels will it build in 47 weeks?`, clues: [`every week`, `47 weeks`, `7,897`], op: 'mul', ans: 371159, rem: null, workbench: { type: 'mul', a: 7897, b: 47 }, barSvg: `<svg viewBox="0 0 560 85" width="100%" height="85"><text x="275" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="14" font-weight="700">47 equal groups × 7,897 = ?</text></svg>`, explain: `47 times 7,897 equals <strong>371,159 panels</strong>.` },
+      { id: 'wp6', level: 'medium', title: `Rice Bags Weight`, text: `32 equal bags of rice weigh 1,216 kg together. What is the weight of 8 such bags of rice?`, clues: [`32 equal bags`, `1,216 kg`, `8 such bags`], op: 'multi', ans: 304, rem: null, workbench: { type: 'div', a: 1216, b: 32 }, barSvg: `<svg viewBox="0 0 560 85" width="100%" height="85"><text x="280" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="14" font-weight="700">1,216 ÷ 32 = 38 kg per bag → 38 × 8 = ?</text></svg>`, explain: `1 bag weighs 38 kg, so 8 bags weigh <strong>304 kg</strong>.` },
+      { id: 'wp12', level: 'medium', title: `Tractor Distance Difference`, text: `A farmer's tractor covered 148,750 km in 2024 and 172,400 km in 2025. How many more km did it cover in 2025 than in 2024?`, clues: [`How many more`, `148,750`, `172,400`], op: 'sub', ans: 23650, rem: null, workbench: { type: 'addsub', op: 'sub', a: 172400, b: 148750 }, barSvg: `<svg viewBox="0 0 560 85" width="100%" height="85"><text x="280" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="14" font-weight="700">172,400 − 148,750 = ?</text></svg>`, explain: `"How many more" compares two totals, so subtract: 172,400 − 148,750 = <strong>23,650 km</strong>.` },
+      { id: 'wp13', level: 'medium', title: `Mango Crates Packing`, text: `An orchard packs 425,568 mangoes equally into 33 large crates. How many mangoes fit in each crate?`, clues: [`equally`, `each crate`, `425,568`, `33`], op: 'div', ans: 12896, rem: 0, workbench: { type: 'div', a: 425568, b: 33 }, barSvg: `<svg viewBox="0 0 560 85" width="100%" height="85"><text x="280" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="14" font-weight="700">425,568 mangoes ÷ 33 crates = ?</text></svg>`, explain: `Divide 425,568 ÷ 33 = <strong>12,896 mangoes</strong> per crate with remainder 0.` },
+
+      // --- DIFFICULT LEVEL ---
+      { id: 'wp5', level: 'difficult', title: `School Library Shelves`, text: `765,564 books are arranged equally on library shelves. If 85 books fit on each shelf, how many shelves are needed to hold all the books?`, clues: [`arranged equally`, `each shelf`, `how many shelves`], op: 'div', ans: 9007, rem: null, workbench: { type: 'div', a: 765564, b: 85 }, barSvg: `<svg viewBox="0 0 560 85" width="100%" height="85"><text x="280" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="14" font-weight="700">765,564 ÷ 85 = 9,006 R 54 → Round Up!</text></svg>`, explain: `765,564 divided by 85 is 9,006 remainder 54. Because 54 books still need a shelf, we round up to <strong>9,007 shelves</strong>!` },
+      { id: 'wp7', level: 'difficult', title: `Kilobytes Inside 1,000,000 Bytes`, text: `One computer kilobyte holds exactly 1,024 bytes. In 1,000,000 bytes, how many full kilobytes are there, and how many extra bytes remain?`, clues: [`how many full`, `bytes remain`], op: 'div', ans: 976, rem: 576, workbench: { type: 'div', a: 1000000, b: 1024 }, barSvg: `<svg viewBox="0 0 560 85" width="100%" height="85"><text x="280" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="14" font-weight="700">1,000,000 ÷ 1,024 = ? R ?</text></svg>`, explain: `1,000,000 divided by 1,024 equals <strong>976 full kilobytes</strong> with <strong>576 bytes remaining</strong>.` },
+      { id: 'wp8', level: 'difficult', title: `Exam Paper Shipment`, text: `Each exam booklet has 196 pages. A printing press prepares 3,804 booklets for a district exam. How many total pages are printed?`, clues: [`each`, `total pages`], op: 'mul', ans: 745584, rem: null, workbench: { type: 'mul', a: 3804, b: 196 }, barSvg: `<svg viewBox="0 0 560 85" width="100%" height="85"><text x="280" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="14" font-weight="700">3,804 × 196 = ?</text></svg>`, explain: `3,804 times 196 equals <strong>745,584 pages</strong>.` },
+      { id: 'wp14', level: 'difficult', title: `District Election Votes`, text: `In an election, the winning candidate got 528,450 votes and the second candidate got 419,675 votes. If 18,320 votes were invalid, how many total votes were cast?`, clues: [`total votes`, `528,450`, `419,675`, `18,320`], op: 'add', ans: 966445, rem: null, workbench: { type: 'addsub', op: 'add', a: 528450, b: 419675 }, barSvg: `<svg viewBox="0 0 560 85" width="100%" height="85"><text x="280" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="14" font-weight="700">528,450 + 419,675 + 18,320 = ?</text></svg>`, explain: `Add all three groups: 528,450 + 419,675 = 948,125. Then 948,125 + 18,320 = <strong>966,445 total votes</strong>.` },
+      { id: 'wp15', level: 'difficult', title: `Remaining Road Budget`, text: `A district received 900,000 rupees for road repair. It spent 324,500 on Highway A and 289,750 on Highway B. How much money is left?`, clues: [`spent`, `left`, `900,000`, `324,500`, `289,750`], op: 'multi', ans: 285750, rem: null, workbench: { type: 'addsub', op: 'sub', a: 900000, b: 614250 }, barSvg: `<svg viewBox="0 0 560 85" width="100%" height="85"><text x="280" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="14" font-weight="700">900,000 − (324,500 + 289,750) = ?</text></svg>`, explain: `First add both expenses: 324,500 + 289,750 = 614,250. Then subtract from total: 900,000 − 614,250 = <strong>285,750 rupees</strong>.` },
+      { id: 'wp16', level: 'difficult', title: `Cement Trucks Needed`, text: `A bridge project needs 97,958 bags of cement. If one truck can carry 123 bags at a time, how many full truckloads are needed and how many extra bags remain?`, clues: [`how many full`, `extra bags remain`, `97,958`, `123`], op: 'div', ans: 796, rem: 50, workbench: { type: 'div', a: 97958, b: 123 }, barSvg: `<svg viewBox="0 0 560 85" width="100%" height="85"><text x="280" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="14" font-weight="700">97,958 ÷ 123 = ? R ?</text></svg>`, explain: `Divide 97,958 ÷ 123 = <strong>796 full truckloads</strong> with <strong>50 extra bags remaining</strong>.` }
+    ];
+
+    function makeWorksheetProblem(cfg) {
+      const { id, sheet, num, level, title, text, clues, op, a, b, unit } = cfg;
+      const ans = op === 'add' ? a + b : op === 'sub' ? a - b : op === 'mul' ? a * b : Math.floor(a / b);
+      const rem = op === 'div' ? a % b : null;
+      const sym = op === 'add' ? '+' : op === 'sub' ? '−' : op === 'mul' ? '×' : '÷';
+      const wbType = (op === 'add' || op === 'sub') ? 'addsub' : op;
+      const stepReason = op === 'add'
+        ? `We combine both amounts to find the total.`
+        : op === 'sub'
+          ? `We subtract the amount taken away, eaten, given, or compared to find the leftover or difference.`
+          : op === 'mul'
+            ? `We have equal groups, so we multiply to find the total.`
+            : `We divide equally to find the number of groups or the value of one item.`;
+      const remNote = op === 'div' && rem > 0 ? ` remainder ${rem}` : ``;
+      const explain = `<strong>Step 1 (Identify Operation):</strong> ${stepReason}<br><strong>Step 2 (Set Up):</strong> ${fmtNum(a)} ${sym} ${fmtNum(b)}<br><strong>Step 3 (Solve):</strong> ${fmtNum(a)} ${sym} ${fmtNum(b)} = <strong>${fmtNum(ans)}${remNote} ${unit}</strong>.`;
+      const barSvg = `<svg viewBox="0 0 560 85" width="100%" height="85"><rect x="20" y="14" width="520" height="44" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2" rx="6"/><text x="280" y="42" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono" font-size="16" font-weight="700">${fmtNum(a)} ${sym} ${fmtNum(b)} = ? ${unit}</text></svg>`;
+      return { id, sheet, num, level, title, text, clues, op, ans, rem, workbench: { type: wbType, op, a, b }, barSvg, explain };
+    }
+
+    const UPLOADED_WORKSHEET_PROBLEMS = [
+      // --- 6. WORD PROBLEMS (ADDITIONS) - 20 Problems ---
+      ...[
+        [1, 'Siddu’s Bags', 'Siddu has 10 bags. He buys 10 more bags. How many bags does he have in all?', ['buys', 'more', 'in all'], 10, 10, 'bags'],
+        [2, 'Naresh’s Cups', 'Naresh has 10 cups. He buys 7 more cups. How many cups does he have in all?', ['buys', 'more', 'in all'], 10, 7, 'cups'],
+        [3, 'Tarun & Sidd’s Bags', 'Tarun has 8 bags. Sidd has 7 bags. How many bags do they have altogether?', ['altogether'], 8, 7, 'bags'],
+        [4, 'Syam’s Blocks', 'Syam has 9 blocks. He buys 7 more blocks. How many blocks does he have in all?', ['buys', 'more', 'in all'], 9, 7, 'blocks'],
+        [5, 'John & Tom’s Pens', 'John has 9 pens. Tom has 3 pens. How many pens do they have altogether?', ['altogether'], 9, 3, 'pens'],
+        [6, 'Satyam’s Pens', 'Satyam has 3 pens. He finds 6 more pens. How many pens does he have in all?', ['finds', 'more', 'in all'], 3, 6, 'pens'],
+        [7, 'Ramesh’s Pencils', 'Ramesh has 7 pencils. He buys 7 more pencils. How many pencils does he have in all?', ['buys', 'more', 'in all'], 7, 7, 'pencils'],
+        [8, 'Kids in a Library', 'There are 11 boys and 10 girls in a library. How many kids are there altogether?', ['altogether'], 11, 10, 'kids'],
+        [9, 'Navya’s Books', 'Navya has 4 books. His sister gave 7 more. How many books in all?', ['gave', 'more', 'in all'], 4, 7, 'books'],
+        [10, 'Akhila’s Books', 'Akhila has 7 books. He buys 8 more books. How many books does he have in all?', ['buys', 'more', 'in all'], 7, 8, 'books'],
+        [11, 'Kavya’s Pencils', 'Kavya has 7 pencils. He finds 11 more pencils. How many pencils does he have in all?', ['finds', 'more', 'in all'], 7, 11, 'pencils'],
+        [12, 'Kids in a Park', 'There are 4 boys and 3 girls in a park. How many kids are there altogether?', ['altogether'], 4, 3, 'kids'],
+        [13, 'Gopi’s Books', 'Gopi has 10 books. He finds 9 more books. How many books does he have in all?', ['finds', 'more', 'in all'], 10, 9, 'books'],
+        [14, 'Ganesh’s Pens', 'Ganesh has 6 pens. He buys 8 more pens. How many pens does he have in all?', ['buys', 'more', 'in all'], 6, 8, 'pens'],
+        [15, 'Bhargav & Jeff’s Cups', 'Bhargav has 9 cups. Jeff has 10 cups. How many cups do they have altogether?', ['altogether'], 9, 10, 'cups'],
+        [16, 'Pavan’s Books', 'Pavan has 9 books. He buys 5 more books. How many books does he have in all?', ['buys', 'more', 'in all'], 9, 5, 'books'],
+        [17, 'Srinivas’s Pencils', 'Srinivas has 10 pencils. He finds 11 more pencils. How many pencils does he have in all?', ['finds', 'more', 'in all'], 10, 11, 'pencils'],
+        [18, 'Sumanth & Tom’s Bags', 'Sumanth has 7 bags. Tom has 8 bags. How many bags do they have altogether?', ['altogether'], 7, 8, 'bags'],
+        [19, 'Jhansi & Rudrama’s Bags', 'Jhansi has 8 bags. Rudrama has 10 bags. How many bags do they have altogether?', ['altogether'], 8, 10, 'bags'],
+        [20, 'John’s Pens', 'John has 11 pens. He finds 10 more pens. How many pens does he have in all?', ['finds', 'more', 'in all'], 11, 10, 'pens']
+      ].map(([num, title, text, clues, a, b, unit]) => makeWorksheetProblem({ id: `ws6_${num}`, sheet: 'ws6', num, level: 'easy', title: `Sec 6 #${num}: ${title}`, text, clues, op: 'add', a, b, unit })),
+
+      // --- 13. WORD PROBLEMS (+/-) - 20 Problems ---
+      ...[
+        [1, 'Ravi’s Bananas', 'Ravi bought 6 bananas. He ate 5 bananas. How many does Ravi have now?', ['ate', 'now'], 'sub', 6, 5, 'bananas'],
+        [2, 'Syam’s Bags', 'Syam has 6 bags. He buys 4 more bags. How many bags does he have in all?', ['buys', 'more', 'in all'], 'add', 6, 4, 'bags'],
+        [3, 'Laxman’s Candies', 'Laxman bought 12 candies. He ate 10 candies. How many does he have now?', ['ate', 'now'], 'sub', 12, 10, 'candies'],
+        [4, 'Siddu’s Pencils', 'Siddu has 11 pencils. His brother takes away 4 of his pencils. How many pencils does Siddu have left?', ['takes away', 'left'], 'sub', 11, 4, 'pencils'],
+        [5, 'Syam & Susheel’s Bags', 'Syam has 6 bags. Susheel has 5 bags. How many bags do they have altogether?', ['altogether'], 'add', 6, 5, 'bags'],
+        [6, 'Tharun’s Pencils', 'Tharun has 10 pencils. He finds 11 more pencils. How many pencils does he have in all?', ['finds', 'more', 'in all'], 'add', 10, 11, 'pencils'],
+        [7, 'Subbu’s Pens', 'Subbu has 11 pens. His brother takes away 2 of his pens. How many pens does Subbu have left?', ['takes away', 'left'], 'sub', 11, 2, 'pens'],
+        [8, 'Sirish’s Pens', 'Sirish has 9 pens. Sirish gives his sister 5 pens. How many pens does Sirish have?', ['gives'], 'sub', 9, 5, 'pens'],
+        [9, 'Joythi & Samantha’s Pencils', 'Joythi has 4 pencils. Samantha has 12 pencils. How many pencils do they have altogether?', ['altogether'], 'add', 4, 12, 'pencils'],
+        [10, 'Triveni’s Bananas', 'Triveni has 7 bananas. Triveni ate 5 of them. How many bananas does Triveni have left?', ['ate', 'left'], 'sub', 7, 5, 'bananas'],
+        [11, 'Jevan’s Books', 'Jevan has 7 books. He finds 12 more books. How many books does he have in all?', ['finds', 'more', 'in all'], 'add', 7, 12, 'books'],
+        [12, 'Kids in a Library', 'There are 12 boys and 3 girls in a library. How many kids are there altogether?', ['altogether'], 'add', 12, 3, 'kids'],
+        [13, 'Swarup’s Blocks', 'Swarup has 10 blocks. He buys 5 more blocks. How many blocks does he have in all?', ['buys', 'more', 'in all'], 'add', 10, 5, 'blocks'],
+        [14, 'Lokesh’s Cups', 'Lokesh has 5 cups. He buys 10 more cups. How many cups does he have in all?', ['buys', 'more', 'in all'], 'add', 5, 10, 'cups'],
+        [15, 'Nithin’s Candies', 'Nithin bought 8 candies. He ate 5 candies. How many does Nithin have now?', ['ate', 'now'], 'sub', 8, 5, 'candies'],
+        [16, 'Nikhil’s Pencils', 'Nikhil has 4 pencils. Nikhil gives his sister 2 pencils. How many pencils does Nikhil have left?', ['gives', 'left'], 'sub', 4, 2, 'pencils'],
+        [17, 'Thomas’s Pens', 'Thomas has 10 pens. He buys 8 more pens. How many pens does he have in all?', ['buys', 'more', 'in all'], 'add', 10, 8, 'pens'],
+        [18, 'Jeevan & Akhil’s Pencils', 'Jeevan has 4 pencils less than Akhil. Akhil has 10 pencils. How many does Jeevan have?', ['less than'], 'sub', 10, 4, 'pencils'],
+        [19, 'Kids in a Park', 'There are 10 boys and 10 girls in a park. How many kids are there altogether?', ['altogether'], 'add', 10, 10, 'kids'],
+        [20, 'Kids in a Room', 'There are 11 boys and 7 girls in a room. How many kids are there altogether?', ['altogether'], 'add', 11, 7, 'kids']
+      ].map(([num, title, text, clues, op, a, b, unit]) => makeWorksheetProblem({ id: `ws13_${num}`, sheet: 'ws13', num, level: 'easy', title: `Sec 13 #${num}: ${title}`, text, clues, op, a, b, unit })),
+
+      // --- 16. WORD PROBLEMS - MULTIPLICATION - 20 Problems ---
+      ...[
+        [1, 'LCD TVs Cost', 'Ramesh buys 6 LCD TVs. The cost of each TV is Rs.259. What is the cost of 6 LCD TVs?', ['each', 'cost of 6'], 259, 6, 'Rs.'],
+        [2, 'Cost of Books', 'The cost of each book is Rs.3. What is the cost of 6 books?', ['each'], 3, 6, 'Rs.'],
+        [3, 'Balls in Bags', 'A bag contains 7 balls. How many balls are there in 8 bags?', ['8 bags'], 7, 8, 'balls'],
+        [4, 'Sony’s T-Shirts', 'Sony buys 6 t-shirts that cost Rs.35 per t-shirt. How much does she spend for t-shirts?', ['per t-shirt'], 35, 6, 'Rs.'],
+        [5, 'Sampath’s Library', 'Sampath maintains her own library at home. She equally distributes her books on 8 shelves. If there are 27 books on a shelf, how many books does she have?', ['8 shelves', 'on a shelf'], 27, 8, 'books'],
+        [6, 'Ramya’s Rope', 'A broken scale measures 6 inches. Ramya uses the broken scale to measure the length of a rope. The rope is 35 times longer than the broken scale. Find the length of the rope.', ['times longer'], 35, 6, 'inches'],
+        [7, 'Bolts in Cartons', 'A bolt manufacturing company packs 750 bolts in a carton. How many bolts are there in 8 cartons?', ['in a carton', '8 cartons'], 750, 8, 'bolts'],
+        [8, 'Ravi’s Hotel Stay', 'Ravi plans a field trip to New Jersey. He rents a room in a hotel at a cost of Rs.219 per day. If he stays in the hotel for 1 week (7 days), how much does he need to pay?', ['per day', '1 week'], 219, 7, 'Rs.'],
+        [9, 'James’s Earnings', 'James works as carpenter for a chair manufacturing company. He earns Rs.450 per week. How much does he earn in 4 weeks?', ['per week', '4 weeks'], 450, 4, 'Rs.'],
+        [10, 'Madhu’s Computer Power', 'Madhu uses the computer for 12 hours. If the average power consumption of a computer per hour is 299 watt, how much power does Madhu use?', ['per hour', '12 hours'], 299, 12, 'watts'],
+        [11, 'Thomson Bolts', 'Thomson bolt manufacturing company packs 599 bolts into each carton. How many bolts are needed to pack 59 cartons?', ['each carton', '59 cartons'], 599, 59, 'bolts'],
+        [12, 'Karunakar’s Rope', 'A broken scale reads 11 inches. Karunakar uses the broken scale to measure the length of a rope. She finds the length of the rope is 113 times the length of the broken scale. Find the length of the rope.', ['times'], 113, 11, 'inches'],
+        [13, 'Prayer Hall Array', 'A teacher arranges students in a prayer hall in 13 rows and 19 columns. The arrangements are in a perfect rectangular array. Find the number of students in a prayer hall.', ['rows', 'columns'], 19, 13, 'students'],
+        [14, 'Dog Show Fees', '34 dogs participated in a dog show. The participation fee for each dog is Rs.97. Find the amount collected for the participation fee.', ['each dog'], 97, 34, 'Rs.'],
+        [15, 'Assembling Cars', 'A mechanic takes 17 hours to assemble a car. How long does he take to assemble 15 cars?', ['a car', '15 cars'], 17, 15, 'hours'],
+        [16, 'Monika’s Stamps', 'Monika collected 45 stamps in each box. She has 13 such boxes. What is the total number of stamps she collected?', ['each box', '13 such boxes'], 45, 13, 'stamps'],
+        [17, 'Field Trip Buses', 'Students are taken to a field trip in 13 buses. Each bus can accommodate 15 students. If all buses are completely filled, what is the number of students who participated in the field trip?', ['Each bus', '13 buses'], 15, 13, 'students'],
+        [18, 'Sumanth’s Scholarship', 'Sumanth receives Rs.1525 as a scholarship in a year. How much does he receive as scholarship in 3 years?', ['in a year', '3 years'], 1525, 3, 'Rs.'],
+        [19, 'Bolts in 8 Cartons', 'A bolt manufacturing company packs 1550 bolts in each carton. Find the number of bolts in 8 cartons.', ['each carton', '8 cartons'], 1550, 8, 'bolts'],
+        [20, 'Mamatha’s Run', 'Mamatha runs 5032 meters in 1 hour. If she runs at this rate, how far does she run in 4 hours?', ['in 1 hour', '4 hours'], 5032, 4, 'meters']
+      ].map(([num, title, text, clues, a, b, unit]) => makeWorksheetProblem({ id: `ws16_${num}`, sheet: 'ws16', num, level: (a > 100 && b > 10) ? 'medium' : 'easy', title: `Sec 16 #${num}: ${title}`, text, clues, op: 'mul', a, b, unit })),
+
+      // --- 18. WORD PROBLEMS - DIVISION - 13 Problems ---
+      ...[
+        [1, 'Sahana’s Chocolates', 'Sahana bought 8 chocolates and gave 2 chocolates to each of her friends. How many friends did she give chocolate to?', ['each'], 8, 2, 'friends'],
+        [2, 'Ganesh’s Savings', 'Ganesh saved 9 dollars in a piggy bank in 3 days. If he saved equal amount of money in each day, find the number of dollars he saved in one day.', ['equal', 'in one day'], 9, 3, 'dollars'],
+        [3, 'Mahesh’s Points', 'Mahesh won two games and scored 4 points. She scored the same number of points in each game. How many points did she score in each game?', ['same number', 'each game'], 4, 2, 'points'],
+        [4, 'Monkey’s Apples', 'A monkey eats 6 apples in 3 days. How many apples does it eat in a day?', ['in a day'], 6, 3, 'apples'],
+        [5, 'Keerty’s Milk', 'Keerty drinks 8 cups of milk in 4 days. How many cups does she drink in a day?', ['in a day'], 8, 4, 'cups'],
+        [6, 'Balu’s Shoes', 'Balu bought three pairs of shoes for Rs.90. What is the cost of each pair of shoes?', ['each pair'], 90, 3, 'Rs.'],
+        [7, 'Charan’s Candies', 'Charan bought 64 candies and gave 4 candies to everyone in his class. How many students are in Charan’s class?', ['everyone'], 64, 4, 'students'],
+        [8, 'Kamal’s Groups', 'Kamal formed 7 equal groups out of 42 students. Find the number of students in each group.', ['equal groups', 'each group'], 42, 7, 'students'],
+        [9, 'Sheela’s Coins', 'Sheela collected 60 coins and equally distributes them in 4 boxes. Find the number of coins in each box.', ['equally distributes', 'each box'], 60, 4, 'coins'],
+        [10, 'Arun’s Cakes', 'Arun ordered 7 cakes. He paid Rs.315. What is the cost of each cake?', ['each cake'], 315, 7, 'Rs.'],
+        [11, 'Maintenance Charge', 'The maintenance charge collected from 8 houses is Rs.120. What is the maintenance charge per house?', ['per house'], 120, 8, 'Rs.'],
+        [12, 'Sony Executives Emails', 'Sony digital company sends announcements to the employees by email. 6 Sony executives sent emails to 324 employees. What is the number of emails sent by each executive?', ['each executive'], 324, 6, 'emails'],
+        [13, 'Florist Bouquets', 'A florist made 210 bouquets in 5 days. How many bouquets did the florist make in a day?', ['in a day'], 210, 5, 'bouquets']
+      ].map(([num, title, text, clues, a, b, unit]) => makeWorksheetProblem({ id: `ws18_${num}`, sheet: 'ws18', num, level: a > 100 ? 'medium' : 'easy', title: `Sec 18 #${num}: ${title}`, text, clues, op: 'div', a, b, unit }))
+    ];
+
+    const WORD_PROBLEMS = BASE_WORD_PROBLEMS.concat(UPLOADED_WORKSHEET_PROBLEMS);
+
+    let wpCurrentIdx = 0; let wpLevelFilter = 'all'; let wpShowClues = false; let wpShowBar = false;
+
+    function matchesWordFilter(p, lvl) {
+      if (lvl === 'all') return true;
+      if (lvl === 'ws6' || lvl === 'ws13' || lvl === 'ws16' || lvl === 'ws18') return p.sheet === lvl;
+      return p.level === lvl;
+    }
+
+    function setWordLevelFilter(lvl) {
+      wpLevelFilter = lvl;
+      ['all', 'easy', 'medium', 'difficult', 'ws6', 'ws13', 'ws16', 'ws18'].forEach(k => {
+        const b = document.getElementById(`wp-lvl-${k}`);
+        if (b) b.className = k === lvl ? 'btn btn--active' : 'btn btn--ghost';
+      });
+      const firstMatch = WORD_PROBLEMS.findIndex(p => matchesWordFilter(p, lvl));
+      if (firstMatch !== -1) wpCurrentIdx = firstMatch;
+      renderWordSelector();
+      renderWordProblem();
+    }
+
+    function renderWordSelector() {
+      const sel = document.getElementById('wp-selector');
+      if (!sel) return;
+      sel.innerHTML = WORD_PROBLEMS.map((p, i) => {
+        if (!matchesWordFilter(p, wpLevelFilter)) return '';
+        const done = !!appState.solvedWords[p.id];
+        const cls = i === wpCurrentIdx ? 'btn btn--active' : (done ? 'btn btn--secondary' : 'btn btn--ghost');
+        const label = p.sheet ? `${p.sheet.replace('ws', 'S')}#${p.num}` : `${i + 1} (${p.level[0].toUpperCase()})`;
+        return `<button type="button" class="${cls}" style="padding: var(--space-xs) var(--space-sm); min-height: 36px;" onclick="selectWordProblem(${i})">${label}${done ? ' ✓' : ''}</button>`;
+      }).join('');
+    }
+
+    function selectWordProblem(idx) {
+      wpCurrentIdx = idx; wpShowClues = false; wpShowBar = false;
+      renderWordSelector(); renderWordProblem();
+    }
+
+    function readCurrentWordProblem() {
+      speakText(WORD_PROBLEMS[wpCurrentIdx].text);
+    }
+
+    function renderWordProblem() {
+      const p = WORD_PROBLEMS[wpCurrentIdx];
+      document.getElementById('wp-title').textContent = `Problem ${wpCurrentIdx + 1} of ${WORD_PROBLEMS.length} [${p.level.toUpperCase()}]: ${p.title}`;
+      let txt = p.text;
+      if (wpShowClues) {
+        p.clues.forEach(c => {
+          const safe = c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          txt = txt.replace(new RegExp(`(${safe})`, 'gi'), `<span class="highlight-flood">$1</span>`);
+        });
+      }
+      document.getElementById('wp-story').innerHTML = `<span>${txt}</span>`;
+      const bar = document.getElementById('wp-bar-wrap');
+      bar.style.display = wpShowBar ? 'block' : 'none';
+      bar.innerHTML = p.barSvg;
+      document.getElementById('wp-rem-group').style.display = p.rem !== null ? 'flex' : 'none';
+      document.getElementById('wp-answer-input').value = '';
+      document.getElementById('wp-rem-input').value = '';
+      document.getElementById('wp-op-feedback').className = 'feedback-banner';
+      document.getElementById('wp-answer-feedback').className = 'feedback-banner';
+    }
+
+    function toggleWordClues() { wpShowClues = !wpShowClues; renderWordProblem(); }
+    function toggleWordBar() { wpShowBar = !wpShowBar; renderWordProblem(); }
+
+    function checkWordOp(choice) {
+      const p = WORD_PROBLEMS[wpCurrentIdx];
+      const fb = document.getElementById('wp-op-feedback');
+      if (choice === p.op) {
+        fb.className = 'feedback-banner feedback-banner--show feedback-banner--ok';
+        fb.textContent = `Spot on! That is the exact right operation plan.`;
+        if (autoVoiceEnabled) speakText(fb.textContent);
+      } else {
+        fb.className = 'feedback-banner feedback-banner--show feedback-banner--err';
+        fb.textContent = `Not quite — try clicking Show Visual Bar Model to picture the story.`;
+        if (autoVoiceEnabled) speakText(fb.textContent);
+      }
+    }
+
+    function checkWordAnswer() {
+      const p = WORD_PROBLEMS[wpCurrentIdx];
+      const userAns = Number(document.getElementById('wp-answer-input').value);
+      const userRem = p.rem !== null ? Number(document.getElementById('wp-rem-input').value || 0) : null;
+      const fb = document.getElementById('wp-answer-feedback');
+      if (userAns === p.ans && (p.rem === null || userRem === p.rem)) {
+        fb.className = 'feedback-banner feedback-banner--show feedback-banner--ok';
+        fb.innerHTML = `Correct! ${p.explain}`;
+        appState.solvedWords[p.id] = true;
+        renderWordSelector(); saveAppProgress();
+        if (autoVoiceEnabled) speakText(`Correct! ${p.explain}`);
+      } else {
+        fb.className = 'feedback-banner feedback-banner--show feedback-banner--err';
+        fb.textContent = `Close — double-check your calculation or click Load Numbers Into Workbench.`;
+        if (autoVoiceEnabled) speakText(fb.textContent);
+      }
+    }
+
+    function revealWordSolution() {
+      const p = WORD_PROBLEMS[wpCurrentIdx];
+      const fb = document.getElementById('wp-answer-feedback');
+      fb.className = 'feedback-banner feedback-banner--show feedback-banner--info';
+      fb.innerHTML = p.explain;
+      speakText(p.explain);
+    }
+
+    function sendWordProblemToWorkbench() {
+      const wb = WORD_PROBLEMS[wpCurrentIdx].workbench;
+      if (wb.type === 'addsub') { loadAddSubPreset(wb.op, wb.a, wb.b); document.getElementById('sec-add-sub').scrollIntoView(); }
+      else if (wb.type === 'mul') { loadMultPreset(wb.a, wb.b); document.getElementById('sec-mult').scrollIntoView(); }
+      else if (wb.type === 'div') { loadDivPreset(wb.a, wb.b); document.getElementById('sec-div').scrollIntoView(); }
+    }
+
+    // =========================================================================
+    // SECTION 6: PRACTICE ARENA
+    // =========================================================================
+    let pracState = { op: 'add', a: 0, b: 0, ans: 0, rem: null, hint: ``, graded: false };
+    function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function generatePracticeProblem() {
+      let op = document.getElementById('prac-op').value;
+      if (op === 'mixed') op = ['add', 'sub', 'mul', 'div'][randInt(0, 3)];
+      const lvl = document.getElementById('prac-level').value;
+      let a = 0, b = 0, ans = 0, rem = null, hint = '', label = '';
+
+      if (op === 'add') {
+        a = randInt(120000, 880000); b = lvl === 'avg' ? randInt(100000, 490000) : randInt(12345, 99999);
+        ans = a + b; label = `6-Digit Addition (+)`; hint = `Line up numbers on the right Ones edge!`;
+      } else if (op === 'sub') {
+        a = lvl === 'pro' ? randInt(3, 9) * 100000 : randInt(450000, 980000);
+        b = lvl === 'pro' ? randInt(12540, 89750) : randInt(120000, a - 15000);
+        ans = a - b; label = `6-Digit Subtraction (−)`; hint = lvl === 'pro' ? `Try the minus 1 Zero-Box shortcut!` : `Borrow from the left when needed.`;
+      } else if (op === 'mul') {
+        a = randInt(1200, 8900); b = randInt(14, 48); ans = a * b; label = `Multi-Digit Multiplication (×)`; hint = `Estimate first or use the Box Method.`;
+      } else {
+        b = randInt(12, 35); const q = randInt(3200, 9800); a = q * b; rem = 0; ans = q;
+        label = `6-Digit Long Division (÷)`; hint = `Build the 9-Multiples table of ${b} first.`;
+      }
+
+      pracState = { op, a, b, ans, rem, hint, graded: false };
+      document.getElementById('prac-type-tag').textContent = label;
+      const sym = op === 'add' ? '+' : op === 'sub' ? '−' : op === 'mul' ? '×' : '÷';
+      document.getElementById('prac-prompt').textContent = `${fmtNum(a)} ${sym} ${fmtNum(b)} = ?`;
+      document.getElementById('prac-hint-text').style.display = 'none';
+      document.getElementById('prac-hint-text').textContent = hint;
+      document.getElementById('prac-rem-wrap').style.display = op === 'div' ? 'flex' : 'none';
+      document.getElementById('prac-ans').value = '';
+      document.getElementById('prac-rem').value = '';
+      document.getElementById('prac-feedback').className = 'feedback-banner';
+    }
+
+    function togglePracticeHint() {
+      const el = document.getElementById('prac-hint-text');
+      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+      if (el.style.display === 'block' && autoVoiceEnabled) speakText(el.textContent);
+    }
+
+    function checkPracticeAnswer() {
+      const uAns = Number(document.getElementById('prac-ans').value);
+      const uRem = pracState.op === 'div' ? Number(document.getElementById('prac-rem').value || 0) : null;
+      const fb = document.getElementById('prac-feedback');
+      const ok = uAns === pracState.ans && (pracState.op !== 'div' || uRem === pracState.rem);
+
+      if (!pracState.graded) {
+        appState.practiceAttempted += 1;
+        if (ok) { appState.practiceCorrect += 1; appState.practiceStreak += 1; } else { appState.practiceStreak = 0; }
+        pracState.graded = true; saveAppProgress();
+      }
+      if (ok) {
+        fb.className = 'feedback-banner feedback-banner--show feedback-banner--ok';
+        fb.textContent = `Well done! ${fmtNum(pracState.ans)} is exact.`;
+        if (autoVoiceEnabled) speakText(fb.textContent);
+      } else {
+        fb.className = 'feedback-banner feedback-banner--show feedback-banner--err';
+        fb.textContent = `Not quite — click Open In Stepper to see every step!`;
+        if (autoVoiceEnabled) speakText(fb.textContent);
+      }
+    }
+
+    function openPracticeInWorkbench() {
+      if (pracState.op === 'add' || pracState.op === 'sub') { loadAddSubPreset(pracState.op, pracState.a, pracState.b); document.getElementById('sec-add-sub').scrollIntoView(); }
+      else if (pracState.op === 'mul') { loadMultPreset(pracState.a, pracState.b); document.getElementById('sec-mult').scrollIntoView(); }
+      else { loadDivPreset(pracState.a, pracState.b); document.getElementById('sec-div').scrollIntoView(); }
+    }
+
+    // INITIALIZATION
+    document.addEventListener('DOMContentLoaded', () => {
+      loadAppProgress();
+      setAlignmentDemo('right', false);
+      buildAddSubSteps('add', 765248, 518437);
+      buildMultSteps(7897, 47);
+      buildDivSteps(670546, 77);
+      updateDivShortcuts();
+      renderWordSelector();
+      renderWordProblem();
+      generatePracticeProblem();
+    });
+  </script>
+</body>
+</html>
