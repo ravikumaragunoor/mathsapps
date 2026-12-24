@@ -114,6 +114,10 @@
 
         <!-- Right Actions -->
         <div class="flex items-center gap-1">
+            <input id="imageUploadInput" type="file" accept="image/*" class="hidden" />
+            <button id="uploadImgBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-purple-700 bg-purple-50 hover:bg-purple-100 transition flex items-center gap-1" title="Upload Image">
+                <i class="fa-solid fa-image"></i><span class="hidden sm:inline">Image</span>
+            </button>
             <button id="undoBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 transition flex items-center gap-1" title="Undo (Ctrl+Z)">
                 <i class="fa-solid fa-rotate-left"></i><span class="hidden sm:inline">Undo</span>
             </button>
@@ -135,7 +139,9 @@
         <!-- Direct Text Typing Overlay -->
         <input id="textInputOverlay" type="text" class="hidden absolute z-30 bg-white/90 border border-blue-500 rounded px-2 py-0.5 outline-none shadow-sm font-medium min-w-[140px]" placeholder="Type & press Enter..." />
         <!-- OCR / Move Selection Box -->
-        <div id="ocrBox" class="hidden absolute z-20 border-2 border-dashed border-blue-500 bg-blue-500/10 pointer-events-none rounded"></div>
+        <div id="ocrBox" class="hidden absolute z-20 border-2 border-dashed border-blue-500 bg-blue-500/10 pointer-events-none rounded">
+            <div id="resizeHandle" class="hidden absolute -bottom-2 -right-2 w-4 h-4 bg-blue-600 border-2 border-white rounded-full shadow pointer-events-none"></div>
+        </div>
         <!-- Floating Toast Notification -->
         <div id="toast" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-40 bg-slate-900/90 text-white text-xs font-medium px-3.5 py-2 rounded-full shadow-lg flex items-center gap-2 pointer-events-none">
             <i id="toastIcon" class="fa-solid fa-circle-info"></i>
@@ -266,6 +272,7 @@
         const sizeValue = document.getElementById('sizeValue');
         const textInputOverlay = document.getElementById('textInputOverlay');
         const ocrBox = document.getElementById('ocrBox');
+        const resizeHandle = document.getElementById('resizeHandle');
         const toast = document.getElementById('toast');
         const toastIcon = document.getElementById('toastIcon');
         const toastMsg = document.getElementById('toastMsg');
@@ -284,7 +291,7 @@
         let startX = 0, startY = 0;
         let snapshot = null;
         // Move / Select tool state
-        let moveState = 'idle'; // 'idle' | 'selecting' | 'moving'
+        let moveState = 'idle'; // 'idle' | 'selecting' | 'moving' | 'resizing'
         let moveRect = null;
         let moveImgData = null;
         let moveBgSnapshot = null;
@@ -411,6 +418,36 @@
             showToast('Saved as math-board.png', 'fa-download');
         });
 
+        // Upload Image onto Canvas
+        const imageUploadInput = document.getElementById('imageUploadInput');
+        document.getElementById('uploadImgBtn').addEventListener('click', () => {
+            imageUploadInput.click();
+        });
+        imageUploadInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => {
+                    saveState();
+                    // Scale image down if larger than 80% of the canvas
+                    const maxW = canvas.width * 0.8;
+                    const maxH = canvas.height * 0.8;
+                    const scale = Math.min(1, maxW / img.width, maxH / img.height);
+                    const drawW = img.width * scale;
+                    const drawH = img.height * scale;
+                    const drawX = (canvas.width - drawW) / 2;
+                    const drawY = (canvas.height - drawH) / 2;
+                    ctx.drawImage(img, drawX, drawY, drawW, drawH);
+                    showToast('Image uploaded! Use Move tool to reposition.', 'fa-image');
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+            e.target.value = ''; // Allow re-uploading the same file
+        });
+
         // Clear Board Modal
         document.getElementById('clearBtn').addEventListener('click', () => clearModal.classList.remove('hidden'));
         document.getElementById('clearCancelBtn').addEventListener('click', () => clearModal.classList.add('hidden'));
@@ -473,6 +510,15 @@
             }
 
             if (currentTool === 'move') {
+                // Check if clicking the bottom-right resize handle first
+                if (moveRect && moveImgData) {
+                    const hx = moveRect.x + moveRect.w;
+                    const hy = moveRect.y + moveRect.h;
+                    if (Math.abs(x - hx) <= 14 && Math.abs(y - hy) <= 14) {
+                        moveState = 'resizing';
+                        return;
+                    }
+                }
                 // If clicking inside an active selection, start dragging it
                 if (moveRect && moveImgData &&
                     x >= moveRect.x && x <= moveRect.x + moveRect.w &&
@@ -533,9 +579,25 @@
                 temp.width = moveImgData.width;
                 temp.height = moveImgData.height;
                 temp.getContext('2d').putImageData(moveImgData, 0, 0);
-                ctx.drawImage(temp, moveRect.x, moveRect.y);
+                ctx.drawImage(temp, moveRect.x, moveRect.y, moveRect.w, moveRect.h);
                 ocrBox.style.left = `${moveRect.x}px`;
                 ocrBox.style.top = `${moveRect.y}px`;
+                ocrBox.style.width = `${moveRect.w}px`;
+                ocrBox.style.height = `${moveRect.h}px`;
+                return;
+            }
+
+            if (currentTool === 'move' && moveState === 'resizing' && moveImgData) {
+                moveRect.w = Math.max(20, x - moveRect.x);
+                moveRect.h = Math.max(20, y - moveRect.y);
+                ctx.putImageData(moveBgSnapshot, 0, 0);
+                const temp = document.createElement('canvas');
+                temp.width = moveImgData.width;
+                temp.height = moveImgData.height;
+                temp.getContext('2d').putImageData(moveImgData, 0, 0);
+                ctx.drawImage(temp, moveRect.x, moveRect.y, moveRect.w, moveRect.h);
+                ocrBox.style.width = `${moveRect.w}px`;
+                ocrBox.style.height = `${moveRect.h}px`;
                 return;
             }
 
@@ -594,7 +656,8 @@
                         temp.height = height;
                         temp.getContext('2d').putImageData(moveImgData, 0, 0);
                         ctx.drawImage(temp, left, top);
-                        showToast('Drag inside the box to move. Click outside to drop.', 'fa-up-down-left-right');
+                        resizeHandle.classList.remove('hidden');
+                        showToast('Drag inside to move or corner dot to resize.', 'fa-up-down-left-right');
                     } else {
                         ocrBox.classList.add('hidden');
                     }
@@ -613,6 +676,7 @@
             moveBgSnapshot = null;
             moveState = 'idle';
             ocrBox.classList.add('hidden');
+            resizeHandle.classList.add('hidden');
         }
 
         // Mouse & Touch listeners
