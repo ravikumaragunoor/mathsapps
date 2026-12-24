@@ -98,6 +98,9 @@
             <button data-tool="eraser" class="tool-btn p-2 px-2.5 rounded-lg text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5 text-xs sm:text-sm font-medium shrink-0" title="Eraser">
                 <i class="fa-solid fa-eraser"></i><span class="hidden md:inline">Eraser</span>
             </button>
+            <button data-tool="move" class="tool-btn p-2 px-2.5 rounded-lg text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5 text-xs sm:text-sm font-medium shrink-0" title="Select & Move anything">
+                <i class="fa-solid fa-up-down-left-right"></i><span class="hidden md:inline">Move</span>
+            </button>
             <div class="w-px h-6 bg-slate-200 mx-1 shrink-0"></div>
             <!-- Ink to Text -->
             <button data-tool="ocr" class="tool-btn p-2 px-2.5 rounded-lg text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition flex items-center gap-1.5 text-xs sm:text-sm font-medium shrink-0" title="Select handwritten ink to convert to text">
@@ -291,13 +294,18 @@
         const ocrAiBtn = document.getElementById('ocrAiBtn');
         const ocrKeepInk = document.getElementById('ocrKeepInk');
         const voiceBtn = document.getElementById('voiceBtn');
-
         let currentTool = 'pen';
         let activeStamp = null;
         let isDrawing = false;
         let lastOcrDataUrl = '';
         let startX = 0, startY = 0;
         let snapshot = null;
+        // Move / Select tool state
+        let moveState = 'idle'; // 'idle' | 'selecting' | 'moving'
+        let moveRect = null;
+        let moveImgData = null;
+        let moveBgSnapshot = null;
+        let moveOffsetX = 0, moveOffsetY = 0;
         let undoStack = [];
         const MAX_UNDO = 25;
         let gridModes = ['bg-grid', 'bg-dots', 'bg-blank'];
@@ -481,92 +489,156 @@
                 return;
             }
 
-            if (currentTool === 'pen' || currentTool === 'eraser') {
-                saveState();
-                ctx.beginPath();
-                ctx.moveTo(x, y);
-            } else {
-                saveState();
-                snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            }
-        }
-
-        function draw(e) {
-            if (!isDrawing) return;
-            const { x, y } = getCoords(e);
-
-            if (currentTool === 'ocr') {
-                const bx = Math.min(startX, x);
-                const by = Math.min(startY, y);
-                const bw = Math.abs(x - startX);
-                const bh = Math.abs(y - startY);
-                ocrBox.style.left = `${bx}px`;
-                ocrBox.style.top = `${by}px`;
-                ocrBox.style.width = `${bw}px`;
-                ocrBox.style.height = `${bh}px`;
+            if (currentTool === 'move') {
+                // If clicking inside an active selection, start dragging it
+                if (moveRect && moveImgData &&
+                    x >= moveRect.x && x <= moveRect.x + moveRect.w &&
+                    y >= moveRect.y && y <= moveRect.y + moveRect.h) {
+                    moveState = 'moving';
+                    moveOffsetX = x - moveRect.x;
+                    moveOffsetY = y - moveRect.y;
+                } else {
+                    // Drop any existing selection first
+                    commitMove();
+                    moveState = 'selecting';
+                    ocrBox.style.left = `${x}px`;
+                    ocrBox.style.top = `${y}px`;
+                    ocrBox.style.width = '0px';
+                    ocrBox.style.height = '0px';
+                    ocrBox.classList.remove('hidden');
+                }
                 return;
             }
 
+            snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            ctx.beginPath();
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
-            ctx.lineWidth = Number(sizeSlider.value);
+            ctx.lineWidth = currentTool === 'eraser' ? Number(sizeSlider.value) * 4 : Number(sizeSlider.value);
+            ctx.strokeStyle = colorPicker.value;
+            ctx.globalCompositeOperation = currentTool === 'eraser' ? 'destination-out' : 'source-over';
 
-            if (currentTool === 'eraser') {
-                ctx.globalCompositeOperation = 'destination-out';
-                ctx.lineWidth = Number(sizeSlider.value) * 4;
-                ctx.lineTo(x, y);
-                ctx.stroke();
-                ctx.globalCompositeOperation = 'source-over';
+            if (currentTool === 'pen' || currentTool === 'eraser') {
+                ctx.moveTo(x, y);
+            }
+        }
+
+        // Draw while moving pointer
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const { x, y } = getCoords(e);
+
+            if (currentTool === 'ocr' || (currentTool === 'move' && moveState === 'selecting')) {
+                const left = Math.min(startX, x);
+                const top = Math.min(startY, y);
+                const width = Math.abs(x - startX);
+                const height = Math.abs(y - startY);
+                ocrBox.style.left = `${left}px`;
+                ocrBox.style.top = `${top}px`;
+                ocrBox.style.width = `${width}px`;
+                ocrBox.style.height = `${height}px`;
                 return;
             }
 
-            ctx.strokeStyle = colorPicker.value;
-            if (currentTool === 'pen') {
+            if (currentTool === 'move' && moveState === 'moving' && moveImgData) {
+                moveRect.x = x - moveOffsetX;
+                moveRect.y = y - moveOffsetY;
+                ctx.putImageData(moveBgSnapshot, 0, 0);
+                // Draw moved content using a temp canvas so transparency is preserved
+                const temp = document.createElement('canvas');
+                temp.width = moveImgData.width;
+                temp.height = moveImgData.height;
+                temp.getContext('2d').putImageData(moveImgData, 0, 0);
+                ctx.drawImage(temp, moveRect.x, moveRect.y);
+                ocrBox.style.left = `${moveRect.x}px`;
+                ocrBox.style.top = `${moveRect.y}px`;
+                return;
+            }
+
+            if (currentTool === 'pen' || currentTool === 'eraser') {
                 ctx.lineTo(x, y);
                 ctx.stroke();
-            } else if (snapshot) {
+            } else if (currentTool === 'line') {
                 ctx.putImageData(snapshot, 0, 0);
                 ctx.beginPath();
-                if (currentTool === 'line') {
-                    ctx.moveTo(startX, startY);
-                    ctx.lineTo(x, y);
-                } else if (currentTool === 'rect') {
-                    ctx.rect(startX, startY, x - startX, y - startY);
-                } else if (currentTool === 'circle') {
-                    const radius = Math.hypot(x - startX, y - startY);
-                    ctx.arc(startX, startY, radius, 0, Math.PI * 2);
-                }
+                ctx.moveTo(startX, startY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            } else if (currentTool === 'rect') {
+                ctx.putImageData(snapshot, 0, 0);
+                ctx.strokeRect(startX, startY, x - startX, y - startY);
+            } else if (currentTool === 'circle') {
+                ctx.putImageData(snapshot, 0, 0);
+                const r = Math.hypot(x - startX, y - startY);
+                ctx.beginPath();
+                ctx.arc(startX, startY, r, 0, Math.PI * 2);
                 ctx.stroke();
             }
         }
 
+        // Stop drawing / trigger OCR or finalize Move selection
         function stopDraw(e) {
             if (!isDrawing) return;
             isDrawing = false;
 
             if (currentTool === 'ocr') {
-                const bx = parseFloat(ocrBox.style.left);
-                const by = parseFloat(ocrBox.style.top);
-                const bw = parseFloat(ocrBox.style.width);
-                const bh = parseFloat(ocrBox.style.height);
+                const left = parseFloat(ocrBox.style.left);
+                const top = parseFloat(ocrBox.style.top);
+                const width = parseFloat(ocrBox.style.width);
+                const height = parseFloat(ocrBox.style.height);
                 ocrBox.classList.add('hidden');
-                if (bw > 15 && bh > 15) {
-                    runOCR(bx, by, bw, bh);
+                if (width > 12 && height > 12) {
+                    runOCR(left, top, width, height);
                 }
                 return;
             }
 
-            ctx.closePath();
-            snapshot = null;
+            if (currentTool === 'move') {
+                if (moveState === 'selecting') {
+                    const left = Math.floor(parseFloat(ocrBox.style.left));
+                    const top = Math.floor(parseFloat(ocrBox.style.top));
+                    const width = Math.floor(parseFloat(ocrBox.style.width));
+                    const height = Math.floor(parseFloat(ocrBox.style.height));
+                    if (width > 10 && height > 10) {
+                        saveState();
+                        moveImgData = ctx.getImageData(left, top, width, height);
+                        ctx.clearRect(left, top, width, height);
+                        moveBgSnapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                        moveRect = { x: left, y: top, w: width, h: height };
+                        const temp = document.createElement('canvas');
+                        temp.width = width;
+                        temp.height = height;
+                        temp.getContext('2d').putImageData(moveImgData, 0, 0);
+                        ctx.drawImage(temp, left, top);
+                        showToast('Drag inside the box to move. Click outside to drop.', 'fa-up-down-left-right');
+                    } else {
+                        ocrBox.classList.add('hidden');
+                    }
+                }
+                moveState = 'idle';
+                return;
+            }
+
+            ctx.globalCompositeOperation = 'source-over';
+            saveState();
         }
 
-        // Canvas mouse & touch listeners
+        function commitMove() {
+            moveRect = null;
+            moveImgData = null;
+            moveBgSnapshot = null;
+            moveState = 'idle';
+            ocrBox.classList.add('hidden');
+        }
+
+        // Mouse & Touch listeners
         canvas.addEventListener('mousedown', startDraw);
         canvas.addEventListener('mousemove', draw);
         window.addEventListener('mouseup', stopDraw);
 
-        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDraw(e); }, { passive: false });
-        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); }, { passive: false });
+        canvas.addEventListener('touchstart', startDraw, { passive: false });
+        canvas.addEventListener('touchmove', draw, { passive: false });
         window.addEventListener('touchend', stopDraw);
 
         // Place direct canvas text on Enter
