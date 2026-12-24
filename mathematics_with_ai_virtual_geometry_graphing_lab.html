@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MATHEMATICS WITH AI – Virtual Geometry & Graphing Lab</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter & Noto Sans Telugu -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'Noto Sans Telugu', 'sans-serif'],
+            },
+            colors: {
+              brand: {
+                blue: '#2563eb',
+                cyan: '#06b6d4',
+                purple: '#7c3aed',
+                orange: '#f97316',
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', 'Noto Sans Telugu', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    canvas {
+      touch-action: none;
+      display: block;
+    }
+    .glass {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+    }
+    .tool-btn.active {
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 2px 10px rgba(6, 182, 212, 0.4);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 999px; }
+    @media print {
+      header, nav, .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- TOP HEADER & BRANDING -->
+  <header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 glass">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-purple-600 to-cyan-500 flex items-center justify-center text-white shadow-lg">
+          <i class="fa-solid fa-compass-drafting text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight bg-gradient-to-r from-blue-600 via-purple-500 to-cyan-500 bg-clip-text text-transparent leading-tight">
+            MATHEMATICS WITH AI
+          </h1>
+          <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium" data-i18n="subtitle">
+            Virtual Geometry & Graphing Lab • Learn Smart. Think Deep.
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Controls -->
+      <div class="flex items-center gap-2">
+        <span class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
+          <i class="fa-solid fa-chalkboard-user"></i>
+          RAVI KUMAR AGUNOOR • TGT MATHS
+        </span>
+
+        <!-- Language Toggle -->
+        <button id="langToggle" onclick="toggleLanguage()" title="Switch English / Telugu"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-language text-cyan-500"></i>
+          <span id="langLabel">తెలుగు</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggle" onclick="toggleTheme()" title="Dark / Light Theme"
+          class="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center justify-center">
+          <i class="fa-solid fa-sun text-amber-400 dark:inline hidden"></i>
+          <i class="fa-solid fa-moon text-indigo-600 dark:hidden inline"></i>
+        </button>
+
+        <!-- Fullscreen Smart Board Mode -->
+        <button onclick="toggleFullScreen()" title="Full-Screen Smart Board Mode"
+          class="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center justify-center">
+          <i class="fa-solid fa-expand text-purple-500"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN NAVIGATION TABS -->
+    <nav class="max-w-[1600px] mx-auto px-3 sm:px-5 pb-2 overflow-x-auto flex items-center gap-1.5 no-scrollbar">
+      <button class="tab-btn active whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5" data-tab="home" onclick="switchTab('home')">
+        <i class="fa-solid fa-house"></i> <span data-i18n="nav_home">HOME</span>
+      </button>
+      <button class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition flex items-center gap-1.5" data-tab="instruments" onclick="switchTab('instruments')">
+        <i class="fa-solid fa-ruler-combined"></i> <span data-i18n="nav_instruments">GEOMETRY INSTRUMENTS</span>
+      </button>
+      <button class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition flex items-center gap-1.5" data-tab="construction" onclick="switchTab('construction')">
+        <i class="fa-solid fa-drafting-compass"></i> <span data-i18n="nav_construction">CONSTRUCTION LAB</span>
+      </button>
+      <button class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition flex items-center gap-1.5" data-tab="graphing" onclick="switchTab('graphing')">
+        <i class="fa-solid fa-chart-line"></i> <span data-i18n="nav_graphing">GRAPHING BOARD</span>
+      </button>
+      <button class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition flex items-center gap-1.5" data-tab="freehand" onclick="switchTab('freehand')">
+        <i class="fa-solid fa-pen-nib"></i> <span data-i18n="nav_freehand">FREEHAND BOARD</span>
+      </button>
+      <button class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition flex items-center gap-1.5" data-tab="learning" onclick="switchTab('learning')">
+        <i class="fa-solid fa-brain"></i> <span data-i18n="nav_learning">GUIDED LEARNING</span>
+      </button>
+      <button class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition flex items-center gap-1.5" data-tab="practice" onclick="switchTab('practice')">
+        <i class="fa-solid fa-trophy"></i> <span data-i18n="nav_practice">PRACTICE ZONE</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- TOAST MESSAGE BOX (replaces alert/confirm) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl shadow-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold flex items-center gap-2 transition-all">
+    <i class="fa-solid fa-circle-check text-cyan-400 dark:text-cyan-600"></i>
+    <span id="toastMsg">Ready!</span>
+  </div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5">
+
+    <!-- ==================== 1. HOME TAB ==================== -->
+    <section id="tab-home" class="tab-section space-y-6">
+      <div class="relative overflow-hidden rounded-3xl p-6 sm:p-10 bg-gradient-to-br from-blue-600 via-purple-700 to-cyan-600 text-white shadow-2xl">
+        <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-white/10 blur-3xl"></div>
+        <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-orange-400/20 blur-3xl"></div>
+        <div class="relative z-10 max-w-3xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide">
+            <i class="fa-solid fa-sparkles text-amber-300"></i> Explore • Visualize • Practise • Master
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-extrabold leading-tight">
+            Virtual Geometry & Graphing Lab
+          </h2>
+          <p class="text-sm sm:text-lg text-blue-100 leading-relaxed">
+            "Explore Geometry. Construct Precisely. Visualize Mathematics." Designed for Classes VI to X students and teachers with real interactive instruments, step-by-step constructions, and a live Cartesian graphing calculator.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="switchTab('instruments')" class="px-5 py-3 rounded-xl bg-white text-blue-700 font-bold text-sm shadow-lg hover:scale-105 transition flex items-center gap-2">
+              <i class="fa-solid fa-ruler-combined"></i> Open Geometry Box
+            </button>
+            <button onclick="switchTab('construction')" class="px-5 py-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-white font-bold text-sm shadow-lg hover:scale-105 transition flex items-center gap-2">
+              <i class="fa-solid fa-drafting-compass"></i> Construction Lab
+            </button>
+            <button onclick="switchTab('graphing')" class="px-5 py-3 rounded-xl bg-slate-900/40 hover:bg-slate-900/60 border border-white/30 text-white font-bold text-sm hover:scale-105 transition flex items-center gap-2">
+              <i class="fa-solid fa-chart-line"></i> Graphing Board
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Launch Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div onclick="switchTab('instruments')" class="cursor-pointer group rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 shadow-sm hover:shadow-xl transition">
+          <div class="w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-ruler-combined"></i>
+          </div>
+          <h3 class="font-bold text-lg mb-1">Virtual Instruments</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Draggable & rotatable Ruler (cm/mm), Compass, 180°/360° Protractor, and 30°–60° / 45° Set Squares with live measurements.</p>
+        </div>
+
+        <div onclick="switchTab('construction')" class="cursor-pointer group rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-purple-500 shadow-sm hover:shadow-xl transition">
+          <div class="w-12 h-12 rounded-2xl bg-purple-500/10 text-purple-500 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-compass-drafting"></i>
+          </div>
+          <h3 class="font-bold text-lg mb-1">Construction Lab</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400">15+ step-by-step animated constructions: bisectors, perpendiculars, angles, triangles (SSS/SAS/ASA/RHS), polygons & circle tangents.</p>
+        </div>
+
+        <div onclick="switchTab('graphing')" class="cursor-pointer group rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-cyan-500 shadow-sm hover:shadow-xl transition">
+          <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+          <h3 class="font-bold text-lg mb-1">Interactive Graphing Board</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Plot equations like y=2x+3, y=x²-4, 1/x, |x|. Drag points, find distance, midpoint, slope, intercepts & tables of values.</p>
+        </div>
+
+        <div onclick="switchTab('freehand')" class="cursor-pointer group rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-orange-500 shadow-sm hover:shadow-xl transition">
+          <div class="w-12 h-12 rounded-2xl bg-orange-500/10 text-orange-500 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-chalkboard"></i>
+          </div>
+          <h3 class="font-bold text-lg mb-1">Freehand Blackboard</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Stylus-ready drawing board with shapes, math symbol stamps (∠, △, ⊥, π), undo/redo, PNG export & print support.</p>
+        </div>
+
+        <div onclick="switchTab('learning')" class="cursor-pointer group rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 shadow-sm hover:shadow-xl transition">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-book-open-reader"></i>
+          </div>
+          <h3 class="font-bold text-lg mb-1">Guided Learning</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400">AI-style concept notes, real-life applications, common mistakes, worked examples & quick revision cards.</p>
+        </div>
+
+        <div onclick="switchTab('practice')" class="cursor-pointer group rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-pink-500 shadow-sm hover:shadow-xl transition">
+          <div class="w-12 h-12 rounded-2xl bg-pink-500/10 text-pink-500 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-trophy"></i>
+          </div>
+          <h3 class="font-bold text-lg mb-1">Practice & Assessment</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Interactive MCQs, timed challenges, instant feedback, and live score tracking for Classes VI to X.</p>
+        </div>
+      </div>
+
+      <!-- Footer Branding Card -->
+      <div class="rounded-2xl p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold text-orange-500 uppercase tracking-wider">Prepared by</p>
+          <p class="text-base font-extrabold">RAVI KUMAR AGUNOOR • TGT MATHEMATICS</p>
+        </div>
+        <div class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-3">
+          <span><i class="fa-solid fa-shield-halved text-emerald-500"></i> Works Offline</span>
+          <span><i class="fa-solid fa-mobile-screen text-blue-500"></i> Mobile & Smart Board Ready</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. GEOMETRY INSTRUMENTS TAB ==================== -->
+    <section id="tab-instruments" class="tab-section hidden space-y-3">
+      <!-- Instrument Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button class="tool-btn active px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700" data-geo-tool="ruler" onclick="toggleGeoInstrument('ruler')" title="Toggle Virtual Ruler">
+            <i class="fa-solid fa-ruler-horizontal"></i> Ruler
+          </button>
+          <button class="tool-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700" data-geo-tool="compass" onclick="toggleGeoInstrument('compass')" title="Toggle Virtual Compass">
+            <i class="fa-solid fa-compass-drafting"></i> Compass
+          </button>
+          <button class="tool-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700" data-geo-tool="protractor" onclick="toggleGeoInstrument('protractor')" title="Toggle Virtual Protractor">
+            <i class="fa-solid fa-circle-half-stroke"></i> Protractor
+          </button>
+          <button class="tool-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700" data-geo-tool="setSquare30" onclick="toggleGeoInstrument('setSquare30')" title="Toggle 30°-60° Set Square">
+            <i class="fa-solid fa-play fa-rotate-270"></i> 30°-60°
+          </button>
+          <button class="tool-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700" data-geo-tool="setSquare45" onclick="toggleGeoInstrument('setSquare45')" title="Toggle 45° Set Square">
+            <i class="fa-solid fa-triangle-exclamation"></i> 45°
+          </button>
+          <span class="h-5 w-px bg-slate-300 dark:bg-slate-700 mx-1"></span>
+          <button class="draw-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white" data-mode="move" onclick="setGeoMode('move')">
+            <i class="fa-solid fa-hand-pointer"></i> Move
+          </button>
+          <button class="draw-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800" data-mode="line" onclick="setGeoMode('line')">
+            <i class="fa-solid fa-slash"></i> Line
+          </button>
+          <button class="draw-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800" data-mode="point" onclick="setGeoMode('point')">
+            <i class="fa-solid fa-circle-dot"></i> Point
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button onclick="geoUndo()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700" title="Undo">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+          <button onclick="geoClear()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-red-500/10 text-red-500 hover:bg-red-500/20" title="Clear Canvas">
+            <i class="fa-solid fa-trash"></i> Clear
+          </button>
+          <button onclick="downloadCanvas('geoCanvas', 'geometry-lab.png')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20" title="Save PNG">
+            <i class="fa-solid fa-download"></i> PNG
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-3">
+        <!-- Canvas Area -->
+        <div class="lg:col-span-3 relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-inner" style="height: 560px;">
+          <canvas id="geoCanvas" class="w-full h-full cursor-crosshair"></canvas>
+          <div class="absolute bottom-3 left-3 px-3 py-1.5 rounded-xl bg-slate-900/75 text-white text-[11px] font-medium pointer-events-none">
+            MathsPad-Style Tip: Drag instrument body to move, drag the blue handle to rotate, or drag the purple compass tip to resize/draw arcs!
+          </div>
+        </div>
+
+        <!-- Live Controls & Measurement Panel -->
+        <div class="space-y-3">
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+            <h3 class="font-bold text-sm flex items-center gap-2 text-blue-500">
+              <i class="fa-solid fa-sliders"></i> Active Instrument Controls
+            </h3>
+            <div>
+              <label class="text-xs font-semibold flex justify-between">
+                <span>Selected Instrument Angle</span>
+                <span id="instAngleVal" class="text-cyan-500 font-mono">0°</span>
+              </label>
+              <input id="instAngleSlider" type="range" min="-180" max="180" value="0" oninput="updateSelectedInstrumentAngle(this.value)" class="w-full accent-cyan-500 mt-1" />
+              <div class="flex flex-wrap gap-1 mt-1.5">
+                <button onclick="updateSelectedInstrumentAngle(0)" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20 text-[10px] font-mono font-bold">0°</button>
+                <button onclick="updateSelectedInstrumentAngle(30)" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20 text-[10px] font-mono font-bold">30°</button>
+                <button onclick="updateSelectedInstrumentAngle(45)" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20 text-[10px] font-mono font-bold">45°</button>
+                <button onclick="updateSelectedInstrumentAngle(60)" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20 text-[10px] font-mono font-bold">60°</button>
+                <button onclick="updateSelectedInstrumentAngle(90)" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20 text-[10px] font-mono font-bold">90°</button>
+                <button onclick="updateSelectedInstrumentAngle(120)" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20 text-[10px] font-mono font-bold">120°</button>
+                <button onclick="updateSelectedInstrumentAngle(135)" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20 text-[10px] font-mono font-bold">135°</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <input id="segLenInput" type="number" min="1" max="12" step="0.5" value="5" class="w-20 px-2 py-1.5 rounded-lg text-xs border border-slate-300 dark:border-slate-700 bg-transparent font-mono" />
+              <button onclick="constructSegmentByLength()" class="flex-1 px-2 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white">
+                Draw Segment (cm)
+              </button>
+            </div>
+            <button onclick="centerInstruments()" class="w-full px-2 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              <i class="fa-solid fa-crosshairs text-blue-500"></i> Center All Instruments
+            </button>
+          </div>
+
+          <!-- Compass & Protractor Controls -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+            <h3 class="font-bold text-sm flex items-center gap-2 text-purple-500">
+              <i class="fa-solid fa-compass-drafting"></i> Compass & Protractor
+            </h3>
+            <div>
+              <label class="text-xs font-semibold flex justify-between">
+                <span>Compass Radius</span>
+                <span id="compassRadiusVal" class="text-purple-500 font-mono">3.0 cm</span>
+              </label>
+              <input id="compassRadiusSlider" type="range" min="1" max="7" step="0.1" value="3" oninput="updateCompassRadius(this.value)" class="w-full accent-purple-500 mt-1" />
+            </div>
+            <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input type="checkbox" id="compassLockRadius" class="accent-purple-500" />
+              Lock Compass Radius (sweep arcs)
+            </label>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="drawCompassCircle()" class="flex-1 px-2 py-1.5 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white">Circle</button>
+              <button onclick="drawCompassArc(90)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-purple-500/15 text-purple-500 hover:bg-purple-500/25">90° Arc</button>
+              <button onclick="drawCompassArc(180)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-purple-500/15 text-purple-500 hover:bg-purple-500/25">180° Arc</button>
+            </div>
+            <button id="protModeBtn" onclick="toggleProtractorMode()" class="w-full px-2 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/25">
+              180° Semi
+            </button>
+          </div>
+
+          <!-- Live Measurement Panel -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
+            <h3 class="font-bold text-sm flex items-center gap-2 text-orange-500">
+              <i class="fa-solid fa-ruler"></i> Live Measurements
+            </h3>
+            <div class="flex justify-between"><span class="text-slate-500">Active Tool:</span><span id="measTool" class="font-mono font-bold capitalize">ruler</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Angle:</span><span id="measAngle" class="font-mono font-bold">0° (Zero)</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Length:</span><span id="measLen" class="font-mono font-bold">—</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Diameter (2r):</span><span id="measDia" class="font-mono font-bold">6.0 cm</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. CONSTRUCTION LAB TAB ==================== -->
+    <section id="tab-construction" class="tab-section hidden space-y-3">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-3">
+        <!-- Construction List & Principle -->
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+          <h3 class="font-bold text-sm text-purple-500 flex items-center gap-2">
+            <i class="fa-solid fa-drafting-compass"></i> Construction Activities
+          </h3>
+          <div id="constructionList" class="space-y-1.5"></div>
+          <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+            <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input type="checkbox" id="showConstLines" checked onchange="renderConstruction()" class="accent-purple-500" />
+              Show Construction Arcs & Lines
+            </label>
+            <div class="p-2.5 rounded-xl bg-purple-500/10 text-xs text-slate-700 dark:text-slate-200">
+              <div class="font-bold text-purple-500 mb-0.5">Mathematical Principle:</div>
+              <div id="constPrinciple">Select a construction to begin.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Construction Canvas & Controls -->
+        <div class="lg:col-span-3 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center gap-2">
+              <span id="constTitleBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-purple-500/15 text-purple-500">Perpendicular Bisector</span>
+              <span id="constStepCounter" class="text-xs font-mono font-bold text-slate-500">Step 1 / 4</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="constPrev()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700" title="Previous Step">
+                <i class="fa-solid fa-backward-step"></i> Prev
+              </button>
+              <button id="constPlayBtn" onclick="constTogglePlay()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white">
+                <i class="fa-solid fa-play"></i> Animate
+              </button>
+              <button onclick="constNext()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700" title="Next Step">
+                Next <i class="fa-solid fa-forward-step"></i>
+              </button>
+              <button onclick="constReset()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-red-500/10 text-red-500 hover:bg-red-500/20" title="Reset">
+                <i class="fa-solid fa-rotate-left"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-inner" style="height: 460px;">
+            <canvas id="constCanvas" class="w-full h-full"></canvas>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-circle-info text-cyan-500"></i>
+              <span id="constStepText">Step instructions will appear here.</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="speakConstructionStep('en')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 hover:bg-blue-500/25 transition" title="Read step in English">
+                <i class="fa-solid fa-volume-high"></i> EN
+              </button>
+              <button onclick="speakConstructionStep('te')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-500/15 text-orange-600 dark:text-orange-400 hover:bg-orange-500/25 transition" title="Read step in Telugu">
+                <i class="fa-solid fa-volume-high"></i> తెలుగు
+              </button>
+              <button onclick="stopVoiceover()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-500/10 text-red-500 hover:bg-red-500/20 transition" title="Stop Voiceover">
+                <i class="fa-solid fa-stop"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. GRAPHING BOARD TAB ==================== -->
+    <section id="tab-graphing" class="tab-section hidden space-y-3">
+      <!-- Mode Toggle: Algebra vs Statistics -->
+      <div class="flex flex-wrap items-center gap-2 p-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+        <button id="graphModeAlgebra" onclick="setGraphMode('algebra')" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-cyan-600 text-white transition">
+          <i class="fa-solid fa-square-root-variable mr-1"></i> Algebra & Coordinates
+        </button>
+        <button id="graphModeStats" onclick="setGraphMode('stats')" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <i class="fa-solid fa-chart-column mr-1"></i> Statistical Graphs
+        </button>
+      </div>
+
+      <!-- Algebra / Coordinate Panel -->
+      <div id="graphAlgebraPanel" class="grid grid-cols-1 lg:grid-cols-4 gap-3">
+        <!-- Equation Controls -->
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+          <h3 class="font-bold text-sm text-cyan-500 flex items-center gap-2">
+            <i class="fa-solid fa-square-root-variable"></i> Equation Plotter
+          </h3>
+          <div class="space-y-2">
+            <div class="flex gap-1.5">
+              <input id="eqInput" type="text" value="x^2 - 4" placeholder="e.g. 2*x + 3, x^2, |x|"
+                class="flex-1 px-3 py-2 rounded-xl text-xs font-mono border border-slate-300 dark:border-slate-700 bg-transparent" />
+              <button onclick="addEquation()" class="px-3 py-2 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white">
+                Plot
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              <button onclick="quickEq('x')" class="px-2 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20">x</button>
+              <button onclick="quickEq('2*x+3')" class="px-2 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20">2x+3</button>
+              <button onclick="quickEq('x^2')" class="px-2 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20">x²</button>
+              <button onclick="quickEq('x^2-4')" class="px-2 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20">x²-4</button>
+              <button onclick="quickEq('1/x')" class="px-2 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20">1/x</button>
+              <button onclick="quickEq('abs(x)')" class="px-2 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20">|x|</button>
+              <button onclick="quickEq('sin(x)')" class="px-2 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20">sin(x)</button>
+            </div>
+          </div>
+
+          <div id="eqList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+
+          <div class="border-t border-slate-200 dark:border-slate-800 pt-2 space-y-2">
+            <h4 class="text-xs font-bold text-orange-500">Plot Point / Coordinate Tool</h4>
+            <div class="flex gap-1.5">
+              <input id="ptX" type="number" step="0.5" value="2" class="w-16 px-2 py-1 rounded-lg text-xs border border-slate-300 dark:border-slate-700 bg-transparent font-mono" placeholder="x" />
+              <input id="ptY" type="number" step="0.5" value="3" class="w-16 px-2 py-1 rounded-lg text-xs border border-slate-300 dark:border-slate-700 bg-transparent font-mono" placeholder="y" />
+              <button onclick="addGraphPointFromInput()" class="flex-1 px-2 py-1 rounded-lg text-xs font-bold bg-orange-500 text-white">Add Pt</button>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="graphZoom(1.2)" class="flex-1 px-2 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-magnifying-glass-plus"></i> Zoom In</button>
+              <button onclick="graphZoom(0.8)" class="flex-1 px-2 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-magnifying-glass-minus"></i> Out</button>
+              <button onclick="resetGraph()" class="px-2.5 py-1.5 rounded-lg text-xs bg-red-500/10 text-red-500" title="Clear All"><i class="fa-solid fa-trash"></i></button>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1">
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="graphShowGrid" checked onchange="renderGraph()" class="accent-cyan-500" /> Grid
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="graphShowLabels" checked onchange="renderGraph()" class="accent-cyan-500" /> Labels
+              </label>
+              <button onclick="clearGraphPoints()" class="text-[11px] font-semibold text-orange-500 hover:underline">Clear Pts</button>
+            </div>
+          </div>
+
+          <!-- Distance / Midpoint / Slope readout -->
+          <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] space-y-1 font-mono" id="graphStats">
+            <div>Click on graph to plot points!</div>
+          </div>
+        </div>
+
+        <!-- Graph Canvas -->
+        <div class="lg:col-span-3 flex flex-col gap-3">
+          <div class="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-inner" style="height: 460px;">
+            <canvas id="graphCanvas" class="w-full h-full cursor-crosshair"></canvas>
+            <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-mono" id="graphCoordHover">
+              (x, y) = (0.0, 0.0)
+            </div>
+          </div>
+          <!-- Table of values -->
+          <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-x-auto">
+            <div class="text-xs font-bold mb-1.5 text-cyan-500">Table of Values (Active Equation):</div>
+            <table class="w-full text-xs font-mono text-center" id="graphValueTable"></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistical Graphs Panel -->
+      <div id="graphStatsPanel" class="hidden grid grid-cols-1 lg:grid-cols-4 gap-3">
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+          <h3 class="font-bold text-sm text-purple-500 flex items-center gap-2">
+            <i class="fa-solid fa-chart-pie"></i> Statistics Plotter
+          </h3>
+          <div class="space-y-2">
+            <label class="text-xs font-semibold block">Chart Type</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button class="stat-type-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-purple-600 text-white" data-stat-type="bar" onclick="setStatChartType('bar')">
+                <i class="fa-solid fa-chart-column"></i> Bar
+              </button>
+              <button class="stat-type-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800" data-stat-type="line" onclick="setStatChartType('line')">
+                <i class="fa-solid fa-chart-line"></i> Line
+              </button>
+              <button class="stat-type-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800" data-stat-type="pie" onclick="setStatChartType('pie')">
+                <i class="fa-solid fa-chart-pie"></i> Pie
+              </button>
+              <button class="stat-type-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800" data-stat-type="histogram" onclick="setStatChartType('histogram')">
+                <i class="fa-solid fa-chart-simple"></i> Histogram
+              </button>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold block">Data (Label:Value, ...)</label>
+            <textarea id="statDataInput" rows="4" class="w-full px-3 py-2 rounded-xl text-xs font-mono border border-slate-300 dark:border-slate-700 bg-transparent" placeholder="Maths:85, Science:90, English:78">Maths:85, Science:92, English:78, Telugu:88, Social:80</textarea>
+            <button onclick="renderStatChart()" class="w-full py-2 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white transition">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Plot Chart
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-1 pt-1">
+            <button onclick="loadStatPreset('marks')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-purple-500/20">Marks</button>
+            <button onclick="loadStatPreset('rain')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-purple-500/20">Rainfall</button>
+            <button onclick="loadStatPreset('freq')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-purple-500/20">Class Intervals</button>
+          </div>
+          <button onclick="downloadCanvas('statCanvas', 'statistical-chart.png')" class="w-full py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20">
+            <i class="fa-solid fa-download"></i> Download Chart PNG
+          </button>
+        </div>
+
+        <div class="lg:col-span-3 flex flex-col gap-3">
+          <div class="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-inner" style="height: 460px;">
+            <canvas id="statCanvas" class="w-full h-full"></canvas>
+          </div>
+          <!-- Summary Statistics -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2" id="statSummary"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. FREEHAND BOARD TAB ==================== -->
+    <section id="tab-freehand" class="tab-section hidden space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button class="fh-tool-btn active px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-blue-600 text-white" data-fh="pen" onclick="setFhTool('pen')">
+            <i class="fa-solid fa-pen"></i> Pen
+          </button>
+          <button class="fh-tool-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700" data-fh="line" onclick="setFhTool('line')">
+            <i class="fa-solid fa-slash"></i> Line
+          </button>
+          <button class="fh-tool-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700" data-fh="circle" onclick="setFhTool('circle')">
+            <i class="fa-regular fa-circle"></i> Circle
+          </button>
+          <button class="fh-tool-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700" data-fh="rect" onclick="setFhTool('rect')">
+            <i class="fa-regular fa-square"></i> Rect
+          </button>
+          <button class="fh-tool-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700" data-fh="text" onclick="setFhTool('text')" title="Click anywhere on board to type">
+            <i class="fa-solid fa-font"></i> Text
+          </button>
+          <button class="fh-tool-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700" data-fh="eraser" onclick="setFhTool('eraser')">
+            <i class="fa-solid fa-eraser"></i> Eraser
+          </button>
+          <span class="h-5 w-px bg-slate-300 dark:bg-slate-700 mx-1"></span>
+          <input type="color" id="fhColor" value="#06b6d4" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" title="Color" />
+          <input type="range" id="fhSize" min="1" max="16" value="3" class="w-20 accent-cyan-500" title="Stroke Width" />
+          <span class="h-5 w-px bg-slate-300 dark:bg-slate-700 mx-1"></span>
+          <button onclick="stampSymbol('∠')" class="px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">∠</button>
+          <button onclick="stampSymbol('△')" class="px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">△</button>
+          <button onclick="stampSymbol('⊥')" class="px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">⊥</button>
+          <button onclick="stampSymbol('∥')" class="px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">∥</button>
+          <button onclick="stampSymbol('π')" class="px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">π</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="fhClear()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-red-500/10 text-red-500"><i class="fa-solid fa-trash"></i> Clear</button>
+          <button onclick="downloadCanvas('fhCanvas', 'blackboard.png')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-500"><i class="fa-solid fa-download"></i> PNG</button>
+          <button onclick="window.print()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-blue-500/10 text-blue-500"><i class="fa-solid fa-print"></i> Print</button>
+        </div>
+      </div>
+      <div class="rounded-2xl overflow-hidden border border-slate-700 bg-slate-900 shadow-xl relative" style="height: 540px;">
+        <canvas id="fhCanvas" class="w-full h-full cursor-crosshair"></canvas>
+        <input id="fhTextInput" type="text" placeholder="Type & press Enter..."
+          class="hidden absolute z-20 px-2.5 py-1 rounded-lg bg-slate-800/95 text-white border border-cyan-400 text-sm font-semibold shadow-lg outline-none min-w-[160px]" />
+      </div>
+    </section>
+
+    <!-- ==================== 6. GUIDED LEARNING TAB ==================== -->
+    <section id="tab-learning" class="tab-section hidden space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="learningCards"></div>
+    </section>
+
+    <!-- ==================== 7. PRACTICE ZONE TAB ==================== -->
+    <section id="tab-practice" class="tab-section hidden max-w-3xl mx-auto space-y-4">
+      <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-lg flex items-center gap-2 text-pink-500">
+            <i class="fa-solid fa-trophy"></i> Math Challenge Quiz
+          </h3>
+          <div class="flex items-center gap-3 text-xs font-bold">
+            <span class="px-3 py-1 rounded-full bg-blue-500/10 text-blue-500" id="quizScore">Score: 0 / 0</span>
+            <button onclick="nextQuestion()" class="px-3 py-1 rounded-full bg-purple-600 text-white hover:bg-purple-500">Next Q</button>
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-base font-bold" id="quizQuestion">
+          Loading question...
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="quizOptions"></div>
+        <div id="quizFeedback" class="hidden p-3 rounded-xl text-sm font-semibold"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== GLOBAL STATE & I18N ====================
+    let currentLang = 'en';
+    const i18n = {
+      en: {
+        subtitle: "Virtual Geometry & Graphing Lab • Learn Smart. Think Deep.",
+        nav_home: "HOME",
+        nav_instruments: "GEOMETRY INSTRUMENTS",
+        nav_construction: "CONSTRUCTION LAB",
+        nav_graphing: "GRAPHING BOARD",
+        nav_freehand: "FREEHAND BOARD",
+        nav_learning: "GUIDED LEARNING",
+        nav_practice: "PRACTICE ZONE",
+      },
+      te: {
+        subtitle: "వర్చువల్ జ్యామితి & గ్రాఫింగ్ ల్యాబ్ • స్మార్ట్‌గా నేర్చుకోండి.",
+        nav_home: "హోమ్",
+        nav_instruments: "జ్యామితి పరికరాలు",
+        nav_construction: "నిర్మాణ ల్యాబ్",
+        nav_graphing: "గ్రాఫింగ్ బోర్డ్",
+        nav_freehand: "ఫ్రీహ్యాండ్ బోర్డ్",
+        nav_learning: "మార్గదర్శక అభ్యాసం",
+        nav_practice: "ప్రాక్టీస్ జోన్",
+      }
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      renderGeo(); renderConstruction(); renderGraph();
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'te' : 'en';
+      document.getElementById('langLabel').textContent = currentLang === 'en' ? 'తెలుగు' : 'English';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+      showToast(currentLang === 'te' ? 'తెలుగు భాష ఎంచుకోబడింది' : 'English selected');
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function switchTab(tabId) {
+      stopVoiceover();
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-tab') === tabId);
+      });
+      setTimeout(() => {
+        resizeAllCanvases();
+        if (tabId === 'instruments') renderGeo();
+        if (tabId === 'construction') renderConstruction();
+        if (tabId === 'graphing') renderGraph();
+      }, 40);
+    }
+
+    function downloadCanvas(canvasId, filename) {
+      const canvas = document.getElementById(canvasId);
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Saved ' + filename);
+    }
+
+    // ==================== 2. GEOMETRY INSTRUMENTS CANVAS ====================
+    const geoCanvas = document.getElementById('geoCanvas');
+    const gCtx = geoCanvas.getContext('2d');
+    const PX_PER_CM = 42;
+
+    let geoMode = 'move'; // move | line | point
+    let selectedInst = 'ruler';
+    let geoShapes = []; // {type:'line'|'point'|'circle'|'arc', ...}
+    let geoDrag = null;
+    let isDrawingLine = false;
+    let lineStart = null;
+    let linePreviewEnd = null;
+    let compassArcStart = null;
+    let compassArcEnd = null;
+    let instruments = {
+      ruler: { visible: true, x: 320, y: 300, angle: 0, lenCm: 10 },
+      compass: { visible: false, x: 360, y: 220, angle: 0, radiusCm: 3 },
+      protractor: { visible: false, x: 320, y: 280, angle: 0, full: false },
+      setSquare30: { visible: false, x: 240, y: 260, angle: 0 },
+      setSquare45: { visible: false, x: 420, y: 260, angle: 0 },
+    };
+
+    function resizeCanvas(c) {
+      if (!c || !c.parentElement) return;
+      const r = c.parentElement.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        c.width = r.width;
+        c.height = r.height;
+      }
+    }
+
+    function resizeAllCanvases() {
+      resizeCanvas(geoCanvas);
+      resizeCanvas(document.getElementById('constCanvas'));
+      resizeCanvas(document.getElementById('graphCanvas'));
+      resizeCanvas(document.getElementById('statCanvas'));
+      const fh = document.getElementById('fhCanvas');
+      if (fh && fh.width === 300) resizeCanvas(fh);
+    }
+
+    function toggleGeoInstrument(name) {
+      instruments[name].visible = !instruments[name].visible;
+      if (instruments[name].visible) selectedInst = name;
+      document.querySelectorAll('[data-geo-tool]').forEach(btn => {
+        btn.classList.toggle('active', instruments[btn.getAttribute('data-geo-tool')].visible);
+      });
+      document.getElementById('measTool').textContent = selectedInst;
+      document.getElementById('instAngleSlider').value = Math.round(instruments[selectedInst].angle || 0);
+      document.getElementById('instAngleVal').textContent = Math.round(instruments[selectedInst].angle || 0) + '°';
+      renderGeo();
+    }
+
+    function setGeoMode(mode) {
+      geoMode = mode;
+      document.querySelectorAll('.draw-mode-btn').forEach(b => {
+        const active = b.getAttribute('data-mode') === mode;
+        b.className = `draw-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold ${active ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}`;
+      });
+    }
+
+    function updateSelectedInstrumentAngle(val) {
+      const a = parseFloat(val);
+      if (instruments[selectedInst]) {
+        instruments[selectedInst].angle = a;
+        document.getElementById('instAngleSlider').value = a;
+        document.getElementById('instAngleVal').textContent = a + '°';
+        const absA = Math.abs(a);
+        const type = absA === 0 ? 'Zero' : absA < 90 ? 'Acute' : absA === 90 ? 'Right' : absA < 180 ? 'Obtuse' : 'Straight';
+        document.getElementById('measAngle').textContent = `${a}° (${type})`;
+        renderGeo();
+      }
+    }
+
+    function centerInstruments() {
+      const cx = geoCanvas.width / 2 || 320;
+      const cy = geoCanvas.height / 2 || 260;
+      Object.values(instruments).forEach(inst => {
+        inst.x = cx;
+        inst.y = cy;
+      });
+      renderGeo();
+      showToast('All instruments centered');
+    }
+
+    function updateCompassRadius(val) {
+      const r = parseFloat(val);
+      instruments.compass.radiusCm = r;
+      document.getElementById('compassRadiusVal').textContent = r.toFixed(1) + ' cm';
+      document.getElementById('measDia').textContent = (r * 2).toFixed(1) + ' cm';
+      renderGeo();
+    }
+
+    function toggleProtractorMode() {
+      instruments.protractor.full = !instruments.protractor.full;
+      document.getElementById('protModeBtn').textContent = instruments.protractor.full ? '360° Full' : '180° Semi';
+      renderGeo();
+    }
+
+    function drawCompassCircle() {
+      const c = instruments.compass;
+      geoShapes.push({ type: 'circle', cx: c.x, cy: c.y, r: c.radiusCm * PX_PER_CM });
+      renderGeo();
+      showToast(`Circle drawn (r = ${c.radiusCm} cm)`);
+    }
+
+    function drawCompassArc(deg) {
+      const c = instruments.compass;
+      const start = (c.angle * Math.PI) / 180;
+      const end = start + (deg * Math.PI) / 180;
+      geoShapes.push({ type: 'arc', cx: c.x, cy: c.y, r: c.radiusCm * PX_PER_CM, start, end });
+      renderGeo();
+      showToast(`Arc drawn (${deg}°)`);
+    }
+
+    function constructSegmentByLength() {
+      const cm = parseFloat(document.getElementById('segLenInput').value) || 5;
+      const r = instruments.ruler;
+      const rad = (r.angle * Math.PI) / 180;
+      const x1 = r.x - (cm * PX_PER_CM) / 2 * Math.cos(rad);
+      const y1 = r.y - (cm * PX_PER_CM) / 2 * Math.sin(rad);
+      const x2 = r.x + (cm * PX_PER_CM) / 2 * Math.cos(rad);
+      const y2 = r.y + (cm * PX_PER_CM) / 2 * Math.sin(rad);
+      geoShapes.push({ type: 'line', x1, y1, x2, y2, label: `${cm.toFixed(1)} cm` });
+      document.getElementById('measLen').textContent = `${cm.toFixed(1)} cm`;
+      renderGeo();
+      showToast(`Constructed segment ${cm} cm`);
+    }
+
+    function geoUndo() { geoShapes.pop(); renderGeo(); }
+    function geoClear() { geoShapes = []; renderGeo(); showToast('Canvas cleared'); }
+
+    function drawGrid(ctx, w, h, step = 21) {
+      const dark = document.documentElement.classList.contains('dark');
+      ctx.strokeStyle = dark ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+      for (let y = 0; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+      ctx.stroke();
+    }
+
+    function renderGeo() {
+      const w = geoCanvas.width, h = geoCanvas.height;
+      if (!w || !h) return;
+      const dark = document.documentElement.classList.contains('dark');
+      gCtx.clearRect(0, 0, w, h);
+      drawGrid(gCtx, w, h, PX_PER_CM / 2);
+
+      // Draw Shapes
+      geoShapes.forEach(s => {
+        gCtx.save();
+        if (s.type === 'line') {
+          gCtx.strokeStyle = '#06b6d4';
+          gCtx.lineWidth = 2.5;
+          gCtx.beginPath();
+          gCtx.moveTo(s.x1, s.y1);
+          gCtx.lineTo(s.x2, s.y2);
+          gCtx.stroke();
+          // endpoints
+          gCtx.fillStyle = '#f97316';
+          gCtx.beginPath(); gCtx.arc(s.x1, s.y1, 3.5, 0, Math.PI * 2); gCtx.fill();
+          gCtx.beginPath(); gCtx.arc(s.x2, s.y2, 3.5, 0, Math.PI * 2); gCtx.fill();
+          if (s.label) {
+            gCtx.fillStyle = dark ? '#f8fafc' : '#0f172a';
+            gCtx.font = 'bold 12px Inter';
+            gCtx.fillText(s.label, (s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2 - 8);
+          }
+        } else if (s.type === 'point') {
+          gCtx.fillStyle = '#f97316';
+          gCtx.beginPath(); gCtx.arc(s.x, s.y, 4.5, 0, Math.PI * 2); gCtx.fill();
+        } else if (s.type === 'circle') {
+          gCtx.strokeStyle = '#a855f7';
+          gCtx.lineWidth = 2.2;
+          gCtx.beginPath(); gCtx.arc(s.cx, s.cy, s.r, 0, Math.PI * 2); gCtx.stroke();
+          gCtx.fillStyle = '#ef4444';
+          gCtx.beginPath(); gCtx.arc(s.cx, s.cy, 3.5, 0, Math.PI * 2); gCtx.fill();
+        } else if (s.type === 'arc') {
+          gCtx.strokeStyle = '#a855f7';
+          gCtx.lineWidth = 2.2;
+          gCtx.beginPath(); gCtx.arc(s.cx, s.cy, s.r, s.start, s.end); gCtx.stroke();
+        }
+        gCtx.restore();
+      });
+
+      // Draw Ruler
+      if (instruments.ruler.visible) {
+        const r = instruments.ruler;
+        const lenPx = r.lenCm * PX_PER_CM;
+        gCtx.save();
+        gCtx.translate(r.x, r.y);
+        gCtx.rotate((r.angle * Math.PI) / 180);
+        gCtx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+        gCtx.strokeStyle = selectedInst === 'ruler' ? '#2563eb' : '#d97706';
+        gCtx.lineWidth = 2;
+        gCtx.fillRect(-lenPx / 2, -26, lenPx, 52);
+        gCtx.strokeRect(-lenPx / 2, -26, lenPx, 52);
+        gCtx.fillStyle = dark ? '#fef3c7' : '#78350f';
+        gCtx.font = 'bold 11px Inter';
+        for (let i = 0; i <= r.lenCm * 10; i++) {
+          const x = -lenPx / 2 + (i * PX_PER_CM) / 10;
+          const th = i % 10 === 0 ? 18 : i % 5 === 0 ? 12 : 7;
+          gCtx.beginPath(); gCtx.moveTo(x, -26); gCtx.lineTo(x, -26 + th); gCtx.stroke();
+          if (i % 10 === 0) gCtx.fillText(i / 10, x - 3, 2);
+        }
+        // Direct rotate handle on right end
+        gCtx.fillStyle = '#2563eb';
+        gCtx.beginPath(); gCtx.arc(lenPx / 2 + 16, 0, 8, 0, Math.PI * 2); gCtx.fill();
+        gCtx.fillStyle = '#fff';
+        gCtx.font = 'bold 10px Inter';
+        gCtx.fillText('↻', lenPx / 2 + 11.5, 3.5);
+        gCtx.restore();
+      }
+
+      // Draw Protractor
+      if (instruments.protractor.visible) {
+        const p = instruments.protractor;
+        const R = 120;
+        gCtx.save();
+        gCtx.translate(p.x, p.y);
+        gCtx.rotate((p.angle * Math.PI) / 180);
+        gCtx.fillStyle = 'rgba(6, 182, 212, 0.16)';
+        gCtx.strokeStyle = selectedInst === 'protractor' ? '#2563eb' : '#0891b2';
+        gCtx.lineWidth = 2;
+        gCtx.beginPath();
+        gCtx.arc(0, 0, R, p.full ? 0 : Math.PI, p.full ? Math.PI * 2 : 0, false);
+        gCtx.closePath();
+        gCtx.fill();
+        gCtx.stroke();
+        gCtx.fillStyle = dark ? '#e0f2fe' : '#0e7490';
+        gCtx.font = '10px Inter';
+        const maxDeg = p.full ? 360 : 180;
+        for (let d = 0; d < maxDeg; d += 10) {
+          const rad = (-d * Math.PI) / 180;
+          const inner = d % 30 === 0 ? R - 18 : R - 10;
+          gCtx.beginPath();
+          gCtx.moveTo(Math.cos(rad) * inner, Math.sin(rad) * inner);
+          gCtx.lineTo(Math.cos(rad) * R, Math.sin(rad) * R);
+          gCtx.stroke();
+          if (d % 30 === 0) {
+            gCtx.fillText(d + '°', Math.cos(rad) * (R - 32) - 8, Math.sin(rad) * (R - 32) + 3);
+          }
+        }
+        gCtx.fillStyle = '#ef4444';
+        gCtx.beginPath(); gCtx.arc(0, 0, 4, 0, Math.PI * 2); gCtx.fill();
+        // Direct rotate handle
+        gCtx.fillStyle = '#2563eb';
+        gCtx.beginPath(); gCtx.arc(R + 16, 0, 8, 0, Math.PI * 2); gCtx.fill();
+        gCtx.fillStyle = '#fff';
+        gCtx.font = 'bold 10px Inter';
+        gCtx.fillText('↻', R + 11.5, 3.5);
+        gCtx.restore();
+      }
+
+      // Draw Compass
+      if (instruments.compass.visible) {
+        const c = instruments.compass;
+        const rPx = c.radiusCm * PX_PER_CM;
+        const rad = (c.angle * Math.PI) / 180;
+        const px = c.x + Math.cos(rad) * rPx;
+        const py = c.y + Math.sin(rad) * rPx;
+        const mx = (c.x + px) / 2 - Math.sin(rad) * 45;
+        const my = (c.y + py) / 2 + Math.cos(rad) * 45;
+        gCtx.save();
+        gCtx.strokeStyle = '#64748b';
+        gCtx.lineWidth = 6;
+        gCtx.lineCap = 'round';
+        gCtx.beginPath(); gCtx.moveTo(c.x, c.y); gCtx.lineTo(mx, my); gCtx.lineTo(px, py); gCtx.stroke();
+        // Needle pivot handle
+        gCtx.fillStyle = '#ef4444';
+        gCtx.beginPath(); gCtx.arc(c.x, c.y, 7, 0, Math.PI * 2); gCtx.fill();
+        // Pencil tip handle (drag to resize or sweep arc)
+        gCtx.fillStyle = '#a855f7';
+        gCtx.beginPath(); gCtx.arc(px, py, 9, 0, Math.PI * 2); gCtx.fill();
+        gCtx.strokeStyle = '#fff'; gCtx.lineWidth = 1.5; gCtx.stroke();
+        gCtx.strokeStyle = 'rgba(168,85,247,0.4)';
+        gCtx.setLineDash([4, 4]);
+        gCtx.lineWidth = 1.5;
+        gCtx.beginPath(); gCtx.arc(c.x, c.y, rPx, 0, Math.PI * 2); gCtx.stroke();
+        gCtx.restore();
+      }
+
+      // Live preview line when drawing
+      if (isDrawingLine && lineStart && linePreviewEnd) {
+        gCtx.save();
+        gCtx.strokeStyle = '#06b6d4';
+        gCtx.setLineDash([6, 4]);
+        gCtx.lineWidth = 2;
+        gCtx.beginPath();
+        gCtx.moveTo(lineStart.x, lineStart.y);
+        gCtx.lineTo(linePreviewEnd.x, linePreviewEnd.y);
+        gCtx.stroke();
+        gCtx.restore();
+      }
+
+      // Draw Set Squares
+      ['setSquare30', 'setSquare45'].forEach(k => {
+        if (!instruments[k].visible) return;
+        const s = instruments[k];
+        gCtx.save();
+        gCtx.translate(s.x, s.y);
+        gCtx.rotate((s.angle * Math.PI) / 180);
+        gCtx.fillStyle = k === 'setSquare30' ? 'rgba(124,58,237,0.2)' : 'rgba(249,115,22,0.2)';
+        gCtx.strokeStyle = k === 'setSquare30' ? '#7c3aed' : '#f97316';
+        gCtx.lineWidth = 2;
+        gCtx.beginPath();
+        gCtx.moveTo(0, 0);
+        if (k === 'setSquare30') { gCtx.lineTo(180, 0); gCtx.lineTo(0, -104); }
+        else { gCtx.lineTo(140, 0); gCtx.lineTo(0, -140); }
+        gCtx.closePath();
+        gCtx.fill();
+        gCtx.stroke();
+        gCtx.restore();
+      });
+    }
+
+    function getCanvasPos(canvas, e) {
+      const r = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - r.left, y: clientY - r.top };
+    }
+
+    function geoPointerDown(e) {
+      const p = getCanvasPos(geoCanvas, e);
+      if (geoMode === 'point') {
+        geoShapes.push({ type: 'point', x: p.x, y: p.y });
+        renderGeo();
+        return;
+      }
+      if (geoMode === 'line') {
+        isDrawingLine = true;
+        lineStart = p;
+        linePreviewEnd = p;
+        return;
+      }
+
+      // Direct compass pencil tip handle: drag to resize or sweep arc when locked
+      if (instruments.compass.visible) {
+        const c = instruments.compass;
+        const rPx = c.radiusCm * PX_PER_CM;
+        const rad = (c.angle * Math.PI) / 180;
+        const px = c.x + Math.cos(rad) * rPx;
+        const py = c.y + Math.sin(rad) * rPx;
+        if (Math.hypot(p.x - px, p.y - py) < 16) {
+          selectedInst = 'compass';
+          const locked = document.getElementById('compassLockRadius').checked;
+          if (locked) {
+            geoDrag = { type: 'compassArc', key: 'compass' };
+            compassArcStart = rad;
+            compassArcEnd = rad;
+          } else {
+            geoDrag = { type: 'compassResize', key: 'compass' };
+          }
+          document.getElementById('measTool').textContent = 'compass';
+          return;
+        }
+      }
+
+      // Direct rotate handle hit test for ruler & protractor
+      if (instruments.ruler.visible) {
+        const r = instruments.ruler;
+        const lenPx = r.lenCm * PX_PER_CM;
+        const rad = (r.angle * Math.PI) / 180;
+        const hx = r.x + Math.cos(rad) * (lenPx / 2 + 16);
+        const hy = r.y + Math.sin(rad) * (lenPx / 2 + 16);
+        if (Math.hypot(p.x - hx, p.y - hy) < 16) {
+          selectedInst = 'ruler';
+          geoDrag = { type: 'rotate', key: 'ruler' };
+          return;
+        }
+      }
+      if (instruments.protractor.visible) {
+        const pr = instruments.protractor;
+        const rad = (pr.angle * Math.PI) / 180;
+        const hx = pr.x + Math.cos(rad) * 136;
+        const hy = pr.y + Math.sin(rad) * 136;
+        if (Math.hypot(p.x - hx, p.y - hy) < 16) {
+          selectedInst = 'protractor';
+          geoDrag = { type: 'rotate', key: 'protractor' };
+          return;
+        }
+      }
+
+      // Hit test visible instruments for dragging body
+      for (const key of ['compass', 'protractor', 'setSquare45', 'setSquare30', 'ruler']) {
+        const inst = instruments[key];
+        if (!inst.visible) continue;
+        if (Math.hypot(p.x - inst.x, p.y - inst.y) < 110) {
+          selectedInst = key;
+          geoDrag = { type: 'move', key, dx: p.x - inst.x, dy: p.y - inst.y };
+          document.getElementById('measTool').textContent = key;
+          document.getElementById('instAngleSlider').value = Math.round(inst.angle);
+          document.getElementById('instAngleVal').textContent = Math.round(inst.angle) + '°';
+          renderGeo();
+          return;
+        }
+      }
+    }
+
+    function geoPointerMove(e) {
+      const p = getCanvasPos(geoCanvas, e);
+      if (isDrawingLine && lineStart) {
+        linePreviewEnd = p;
+        const cm = (Math.hypot(p.x - lineStart.x, p.y - lineStart.y) / PX_PER_CM).toFixed(1);
+        document.getElementById('measLen').textContent = `${cm} cm`;
+        renderGeo();
+        return;
+      }
+      if (!geoDrag) return;
+      const inst = instruments[geoDrag.key];
+      if (geoDrag.type === 'move') {
+        inst.x = p.x - geoDrag.dx;
+        inst.y = p.y - geoDrag.dy;
+      } else if (geoDrag.type === 'rotate') {
+        const deg = Math.round(Math.atan2(p.y - inst.y, p.x - inst.x) * (180 / Math.PI));
+        inst.angle = deg;
+        document.getElementById('instAngleSlider').value = deg;
+        document.getElementById('instAngleVal').textContent = deg + '°';
+        const absA = Math.abs(deg);
+        const type = absA === 0 ? 'Zero' : absA < 90 ? 'Acute' : absA === 90 ? 'Right' : absA < 180 ? 'Obtuse' : 'Straight';
+        document.getElementById('measAngle').textContent = `${deg}° (${type})`;
+      } else if (geoDrag.type === 'compassResize') {
+        const dist = Math.hypot(p.x - inst.x, p.y - inst.y);
+        const rCm = Math.max(1, Math.min(7, dist / PX_PER_CM));
+        inst.radiusCm = parseFloat(rCm.toFixed(1));
+        inst.angle = Math.round(Math.atan2(p.y - inst.y, p.x - inst.x) * (180 / Math.PI));
+        document.getElementById('compassRadiusSlider').value = inst.radiusCm;
+        document.getElementById('compassRadiusVal').textContent = inst.radiusCm.toFixed(1) + ' cm';
+        document.getElementById('measDia').textContent = (inst.radiusCm * 2).toFixed(1) + ' cm';
+      } else if (geoDrag.type === 'compassArc') {
+        const rad = Math.atan2(p.y - inst.y, p.x - inst.x);
+        inst.angle = Math.round(rad * (180 / Math.PI));
+        compassArcEnd = rad;
+      }
+      renderGeo();
+    }
+
+    function geoPointerUp(e) {
+      if (isDrawingLine && lineStart) {
+        const r = geoCanvas.getBoundingClientRect();
+        const cx = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+        const cy = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
+        const p = { x: cx - r.left, y: cy - r.top };
+        const cm = (Math.hypot(p.x - lineStart.x, p.y - lineStart.y) / PX_PER_CM).toFixed(1);
+        geoShapes.push({ type: 'line', x1: lineStart.x, y1: lineStart.y, x2: p.x, y2: p.y, label: `${cm} cm` });
+        document.getElementById('measLen').textContent = `${cm} cm`;
+        isDrawingLine = false;
+        lineStart = null;
+        linePreviewEnd = null;
+        renderGeo();
+      }
+      if (geoDrag && geoDrag.type === 'compassArc' && compassArcStart !== null && compassArcEnd !== null) {
+        const c = instruments.compass;
+        geoShapes.push({
+          type: 'arc',
+          cx: c.x,
+          cy: c.y,
+          r: c.radiusCm * PX_PER_CM,
+          start: compassArcStart,
+          end: compassArcEnd
+        });
+        compassArcStart = null;
+        compassArcEnd = null;
+        renderGeo();
+      }
+      geoDrag = null;
+    }
+
+    geoCanvas.addEventListener('mousedown', geoPointerDown);
+    geoCanvas.addEventListener('mousemove', geoPointerMove);
+    window.addEventListener('mouseup', geoPointerUp);
+    geoCanvas.addEventListener('touchstart', geoPointerDown, { passive: true });
+    geoCanvas.addEventListener('touchmove', geoPointerMove, { passive: true });
+    window.addEventListener('touchend', geoPointerUp);
+
+    // ==================== 3. CONSTRUCTION LAB ====================
+    const constructions = [
+      {
+        id: 'perpBisector',
+        name: 'Perpendicular Bisector',
+        principle: 'Every point on the perpendicular bisector is equidistant from endpoints A and B.',
+        steps: [
+          'Draw a line segment AB of convenient length.',
+          'With A as centre and radius > half of AB, draw arcs above and below AB.',
+          'With B as centre and the same radius, draw arcs intersecting previous arcs at P and Q.',
+          'Join P and Q. Line PQ is the perpendicular bisector of AB.'
+        ]
+      },
+      {
+        id: 'angle60',
+        name: 'Construct 60° Angle',
+        principle: 'An equilateral triangle has all three interior angles equal to 60°.',
+        steps: [
+          'Draw a ray OA from point O.',
+          'With O as centre, draw an arc cutting OA at B.',
+          'With B as centre and the same radius, cut the previous arc at C.',
+          'Draw ray OC. ∠COA = 60°.'
+        ]
+      },
+      {
+        id: 'angleBisector',
+        name: 'Angle Bisector',
+        principle: 'Corresponding parts of congruent triangles prove the angle is divided equally.',
+        steps: [
+          'Start with an angle ∠AOB.',
+          'With O as centre, draw an arc cutting OA at P and OB at Q.',
+          'With P and Q as centres, draw intersecting arcs at R.',
+          'Join OR. Ray OR bisects ∠AOB.'
+        ]
+      },
+      {
+        id: 'eqTriangle',
+        name: 'Equilateral Triangle',
+        principle: 'All three sides have equal length, so all three angles are 60°.',
+        steps: [
+          'Draw base segment AB.',
+          'With A as centre and radius AB, draw an arc.',
+          'With B as centre and radius AB, draw an arc intersecting at C.',
+          'Join AC and BC to form equilateral △ABC.'
+        ]
+      },
+      {
+        id: 'circleTangent',
+        name: 'Tangent to a Circle',
+        principle: 'The tangent at any point of a circle is perpendicular to the radius through the point of contact.',
+        steps: [
+          'Draw a circle with centre O and radius r.',
+          'Draw a radius OA to a point A on the circle.',
+          'Construct a 90° perpendicular line to OA at point A.',
+          'The perpendicular line XY is the tangent at A.'
+        ]
+      }
+    ];
+
+    let activeConst = 0;
+    let constStep = 1;
+    let constTimer = null;
+
+    function initConstructionList() {
+      const box = document.getElementById('constructionList');
+      box.innerHTML = constructions.map((c, idx) => `
+        <button onclick="selectConstruction(${idx})"
+          class="const-item w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition ${idx === activeConst ? 'bg-purple-600 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">
+          ${idx + 1}. ${c.name}
+        </button>
+      `).join('');
+    }
+
+    function selectConstruction(idx) {
+      activeConst = idx;
+      constStep = 1;
+      clearInterval(constTimer); constTimer = null;
+      document.getElementById('constPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i> Animate';
+      initConstructionList();
+      renderConstruction();
+    }
+
+    function constPrev() { if (constStep > 1) { constStep--; renderConstruction(); } }
+    function constNext() { if (constStep < constructions[activeConst].steps.length) { constStep++; renderConstruction(); } }
+    function constReset() { constStep = 1; renderConstruction(); }
+    function constTogglePlay() {
+      if (constTimer) {
+        clearInterval(constTimer); constTimer = null;
+        document.getElementById('constPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i> Animate';
+      } else {
+        document.getElementById('constPlayBtn').innerHTML = '<i class="fa-solid fa-pause"></i> Pause';
+        constTimer = setInterval(() => {
+          if (constStep < constructions[activeConst].steps.length) constStep++;
+          else { clearInterval(constTimer); constTimer = null; document.getElementById('constPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i> Animate'; }
+          renderConstruction();
+        }, 1200);
+      }
+    }
+
+    function renderConstruction() {
+      const canvas = document.getElementById('constCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      if (!w || !h) return;
+      const c = constructions[activeConst];
+      const showLines = document.getElementById('showConstLines').checked;
+      document.getElementById('constTitleBadge').textContent = c.name;
+      document.getElementById('constStepCounter').textContent = `Step ${constStep} / ${c.steps.length}`;
+      document.getElementById('constStepText').textContent = c.steps[constStep - 1];
+      document.getElementById('constPrinciple').textContent = c.principle;
+
+      ctx.clearRect(0, 0, w, h);
+      drawGrid(ctx, w, h, 24);
+      const cx = w / 2, cy = h / 2;
+      const dark = document.documentElement.classList.contains('dark');
+      const textCol = dark ? '#f8fafc' : '#0f172a';
+      ctx.font = 'bold 14px Inter';
+
+      if (c.id === 'perpBisector') {
+        const A = { x: cx - 120, y: cy }, B = { x: cx + 120, y: cy };
+        if (constStep >= 1) {
+          ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+          ctx.fillStyle = textCol; ctx.fillText('A', A.x - 18, A.y + 5); ctx.fillText('B', B.x + 8, B.y + 5);
+        }
+        if (constStep >= 2 && showLines) {
+          ctx.strokeStyle = 'rgba(168,85,247,0.6)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(A.x, A.y, 160, -1.1, 1.1); ctx.stroke(); ctx.setLineDash([]);
+        }
+        if (constStep >= 3 && showLines) {
+          ctx.strokeStyle = 'rgba(249,115,22,0.7)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(B.x, B.y, 160, Math.PI - 1.1, Math.PI + 1.1); ctx.stroke(); ctx.setLineDash([]);
+        }
+        if (constStep >= 4) {
+          ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(cx, cy - 135); ctx.lineTo(cx, cy + 135); ctx.stroke();
+          ctx.fillStyle = textCol; ctx.fillText('P', cx + 8, cy - 115); ctx.fillText('Q', cx + 8, cy + 125);
+        }
+      } else if (c.id === 'angle60') {
+        const O = { x: cx - 100, y: cy + 80 };
+        if (constStep >= 1) {
+          ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(O.x, O.y); ctx.lineTo(O.x + 240, O.y); ctx.stroke();
+          ctx.fillStyle = textCol; ctx.fillText('O', O.x - 18, O.y + 5); ctx.fillText('A', O.x + 245, O.y + 5);
+        }
+        if (constStep >= 2 && showLines) {
+          ctx.strokeStyle = 'rgba(168,85,247,0.7)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(O.x, O.y, 120, -1.4, 0.2); ctx.stroke(); ctx.setLineDash([]);
+        }
+        if (constStep >= 3 && showLines) {
+          ctx.strokeStyle = 'rgba(249,115,22,0.8)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(O.x + 120, O.y, 120, -2.6, -1.6); ctx.stroke(); ctx.setLineDash([]);
+        }
+        if (constStep >= 4) {
+          const rad = -Math.PI / 3;
+          ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(O.x, O.y); ctx.lineTo(O.x + Math.cos(rad) * 230, O.y + Math.sin(rad) * 230); ctx.stroke();
+          ctx.fillStyle = textCol; ctx.fillText('60°', O.x + 48, O.y - 20);
+        }
+      } else if (c.id === 'angleBisector') {
+        const O = { x: cx - 100, y: cy + 60 };
+        ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(O.x, O.y); ctx.lineTo(O.x + 240, O.y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(O.x, O.y); ctx.lineTo(O.x + 170, O.y - 170); ctx.stroke();
+        if (constStep >= 2 && showLines) {
+          ctx.strokeStyle = '#a855f7'; ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.arc(O.x, O.y, 100, -1, 0.2); ctx.stroke(); ctx.setLineDash([]);
+        }
+        if (constStep >= 3 && showLines) {
+          ctx.strokeStyle = '#f97316'; ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.arc(O.x + 100, O.y, 85, -1.9, -0.5); ctx.stroke();
+          ctx.beginPath(); ctx.arc(O.x + 71, O.y - 71, 85, -0.9, 0.4); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        if (constStep >= 4) {
+          ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(O.x, O.y); ctx.lineTo(O.x + 220, O.y - 91); ctx.stroke();
+        }
+      } else if (c.id === 'eqTriangle') {
+        const A = { x: cx - 90, y: cy + 70 }, B = { x: cx + 90, y: cy + 70 };
+        const C = { x: cx, y: cy + 70 - 156 };
+        if (constStep >= 1) {
+          ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+        }
+        if (constStep >= 2 && showLines) {
+          ctx.strokeStyle = '#a855f7'; ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.arc(A.x, A.y, 180, -1.4, -0.5); ctx.stroke(); ctx.setLineDash([]);
+        }
+        if (constStep >= 3 && showLines) {
+          ctx.strokeStyle = '#f97316'; ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.arc(B.x, B.y, 180, -2.6, -1.7); ctx.stroke(); ctx.setLineDash([]);
+        }
+        if (constStep >= 4) {
+          ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(C.x, C.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+          ctx.fillStyle = textCol; ctx.fillText('A', A.x - 16, A.y + 8); ctx.fillText('B', B.x + 8, B.y + 8); ctx.fillText('C', C.x - 5, C.y - 10);
+        }
+      } else if (c.id === 'circleTangent') {
+        const r = 95;
+        ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        if (constStep >= 2) {
+          ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + r, cy); ctx.stroke();
+        }
+        if (constStep >= 3) {
+          ctx.strokeStyle = '#f97316'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(cx + r, cy - 130); ctx.lineTo(cx + r, cy + 130); ctx.stroke();
+        }
+        if (constStep >= 4) {
+          ctx.fillStyle = textCol; ctx.fillText('O', cx - 16, cy + 5); ctx.fillText('A (90°)', cx + r + 8, cy + 4);
+        }
+      }
+    }
+
+    // ==================== 4. INTERACTIVE GRAPHING BOARD ====================
+    const graphCanvas = document.getElementById('graphCanvas');
+    const grCtx = graphCanvas.getContext('2d');
+    let graphScale = 36;
+    let equations = [
+      { expr: 'x^2 - 4', color: '#06b6d4' },
+      { expr: '2*x + 1', color: '#f97316' }
+    ];
+    let graphPoints = [{ x: 2, y: 3 }, { x: -2, y: -3 }];
+
+    function safeEval(expr, x) {
+      try {
+        let js = expr.toLowerCase()
+          .replace(/\^/g, '**')
+          .replace(/sin\(/g, 'Math.sin(')
+          .replace(/cos\(/g, 'Math.cos(')
+          .replace(/tan\(/g, 'Math.tan(')
+          .replace(/abs\(/g, 'Math.abs(')
+          .replace(/sqrt\(/g, 'Math.sqrt(')
+          .replace(/pi/g, 'Math.PI');
+        const fn = new Function('x', `return (${js});`);
+        const v = fn(x);
+        return Number.isFinite(v) ? v : NaN;
+      } catch {
+        return NaN;
+      }
+    }
+
+    function addEquation() {
+      const val = document.getElementById('eqInput').value.trim();
+      if (!val) return;
+      const palette = ['#06b6d4', '#f97316', '#a855f7', '#22c55e', '#ec4899'];
+      equations.push({ expr: val, color: palette[equations.length % palette.length] });
+      renderEqList(); renderGraph();
+    }
+
+    function quickEq(expr) {
+      document.getElementById('eqInput').value = expr;
+      addEquation();
+    }
+
+    function removeEq(i) {
+      equations.splice(i, 1);
+      renderEqList(); renderGraph();
+    }
+
+    function renderEqList() {
+      document.getElementById('eqList').innerHTML = equations.map((eq, i) => `
+        <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-mono">
+          <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${eq.color}"></span>y = ${eq.expr}</span>
+          <button onclick="removeEq(${i})" class="text-red-400 hover:text-red-500"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      `).join('');
+    }
+
+    function addGraphPointFromInput() {
+      const x = parseFloat(document.getElementById('ptX').value);
+      const y = parseFloat(document.getElementById('ptY').value);
+      if (!isNaN(x) && !isNaN(y)) {
+        graphPoints.push({ x, y });
+        renderGraph();
+      }
+    }
+
+    function graphZoom(f) {
+      graphScale = Math.max(15, Math.min(90, graphScale * f));
+      renderGraph();
+    }
+
+    function resetGraph() {
+      equations = []; graphPoints = [];
+      renderEqList(); renderGraph();
+    }
+
+    function clearGraphPoints() {
+      graphPoints = [];
+      renderGraph();
+      showToast('Plotted points cleared');
+    }
+
+    function renderGraph() {
+      const w = graphCanvas.width, h = graphCanvas.height;
+      if (!w || !h) return;
+      const dark = document.documentElement.classList.contains('dark');
+      const ox = w / 2, oy = h / 2;
+      const showGrid = document.getElementById('graphShowGrid')?.checked !== false;
+      const showLabels = document.getElementById('graphShowLabels')?.checked !== false;
+      grCtx.clearRect(0, 0, w, h);
+
+      // Grid
+      if (showGrid) {
+        grCtx.strokeStyle = dark ? 'rgba(148,163,184,0.15)' : 'rgba(100,116,139,0.18)';
+        grCtx.lineWidth = 1;
+        for (let x = ox % graphScale; x < w; x += graphScale) {
+          grCtx.beginPath(); grCtx.moveTo(x, 0); grCtx.lineTo(x, h); grCtx.stroke();
+        }
+        for (let y = oy % graphScale; y < h; y += graphScale) {
+          grCtx.beginPath(); grCtx.moveTo(0, y); grCtx.lineTo(w, y); grCtx.stroke();
+        }
+      }
+
+      // Axes
+      grCtx.strokeStyle = dark ? '#94a3b8' : '#334155';
+      grCtx.lineWidth = 2;
+      grCtx.beginPath(); grCtx.moveTo(0, oy); grCtx.lineTo(w, oy); grCtx.stroke();
+      grCtx.beginPath(); grCtx.moveTo(ox, 0); grCtx.lineTo(ox, h); grCtx.stroke();
+
+      // Numbers
+      if (showLabels) {
+        grCtx.fillStyle = dark ? '#94a3b8' : '#475569';
+        grCtx.font = '10px Inter';
+        const maxX = Math.floor(ox / graphScale);
+        for (let i = -maxX; i <= maxX; i++) {
+          if (i === 0) continue;
+          grCtx.fillText(i, ox + i * graphScale - 4, oy + 12);
+        }
+        const maxY = Math.floor(oy / graphScale);
+        for (let i = -maxY; i <= maxY; i++) {
+          if (i === 0) continue;
+          grCtx.fillText(i, ox + 5, oy - i * graphScale + 3);
+        }
+      }
+
+      // Equations
+      equations.forEach(eq => {
+        grCtx.strokeStyle = eq.color;
+        grCtx.lineWidth = 2.5;
+        grCtx.beginPath();
+        let started = false;
+        for (let px = 0; px <= w; px += 2) {
+          const x = (px - ox) / graphScale;
+          const y = safeEval(eq.expr, x);
+          if (!Number.isFinite(y) || Math.abs(y) > 50) { started = false; continue; }
+          const py = oy - y * graphScale;
+          if (!started) { grCtx.moveTo(px, py); started = true; }
+          else grCtx.lineTo(px, py);
+        }
+        grCtx.stroke();
+      });
+
+      // Points
+      graphPoints.forEach(pt => {
+        const px = ox + pt.x * graphScale;
+        const py = oy - pt.y * graphScale;
+        grCtx.fillStyle = '#f97316';
+        grCtx.beginPath(); grCtx.arc(px, py, 5, 0, Math.PI * 2); grCtx.fill();
+        grCtx.fillStyle = dark ? '#fff' : '#0f172a';
+        grCtx.font = 'bold 11px Inter';
+        grCtx.fillText(`(${pt.x}, ${pt.y})`, px + 7, py - 6);
+      });
+
+      // Stats
+      const statsEl = document.getElementById('graphStats');
+      if (graphPoints.length >= 2) {
+        const a = graphPoints[graphPoints.length - 2], b = graphPoints[graphPoints.length - 1];
+        const dist = Math.hypot(b.x - a.x, b.y - a.y).toFixed(2);
+        const mx = ((a.x + b.x) / 2).toFixed(1), my = ((a.y + b.y) / 2).toFixed(1);
+        const slope = b.x === a.x ? '∞' : ((b.y - a.y) / (b.x - a.x)).toFixed(2);
+        statsEl.innerHTML = `<div>Last 2 pts: (${a.x},${a.y}) → (${b.x},${b.y})</div><div>Distance: <b>${dist}</b> | Mid: <b>(${mx},${my})</b></div><div>Slope (m): <b>${slope}</b></div>`;
+      } else {
+        statsEl.innerHTML = `<div>Click on graph to plot points!</div>`;
+      }
+
+      // Table of values
+      const tbl = document.getElementById('graphValueTable');
+      if (equations.length > 0) {
+        const eq = equations[equations.length - 1];
+        const xs = [-3, -2, -1, 0, 1, 2, 3];
+        tbl.innerHTML = `<tr class="border-b border-slate-200 dark:border-slate-800"><th class="p-1 text-left">x</th>${xs.map(x => `<th class="p-1">${x}</th>`).join('')}</tr>
+                         <tr><td class="p-1 text-left font-bold">y</td>${xs.map(x => { const v = safeEval(eq.expr, x); return `<td class="p-1">${Number.isFinite(v) ? v.toFixed(1) : '—'}</td>`; }).join('')}</tr>`;
+      } else {
+        tbl.innerHTML = '';
+      }
+    }
+
+    graphCanvas.addEventListener('mousemove', e => {
+      const p = getCanvasPos(graphCanvas, e);
+      const x = ((p.x - graphCanvas.width / 2) / graphScale).toFixed(1);
+      const y = ((graphCanvas.height / 2 - p.y) / graphScale).toFixed(1);
+      document.getElementById('graphCoordHover').textContent = `(x, y) = (${x}, ${y})`;
+    });
+    graphCanvas.addEventListener('click', e => {
+      const p = getCanvasPos(graphCanvas, e);
+      const x = Math.round(((p.x - graphCanvas.width / 2) / graphScale) * 2) / 2;
+      const y = Math.round(((graphCanvas.height / 2 - p.y) / graphScale) * 2) / 2;
+      graphPoints.push({ x, y });
+      renderGraph();
+    });
+
+    // ==================== 4B. STATISTICAL GRAPHS ====================
+    let statChartType = 'bar';
+    const statPalette = ['#06b6d4', '#7c3aed', '#f97316', '#22c55e', '#ec4899', '#3b82f6', '#eab308', '#14b8a6'];
+
+    function setGraphMode(mode) {
+      const algPanel = document.getElementById('graphAlgebraPanel');
+      const statPanel = document.getElementById('graphStatsPanel');
+      const btnAlg = document.getElementById('graphModeAlgebra');
+      const btnStat = document.getElementById('graphModeStats');
+      if (mode === 'stats') {
+        algPanel.classList.add('hidden');
+        statPanel.classList.remove('hidden');
+        btnStat.className = 'px-4 py-1.5 rounded-xl text-xs font-bold bg-purple-600 text-white transition';
+        btnAlg.className = 'px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+        setTimeout(() => { resizeCanvas(document.getElementById('statCanvas')); renderStatChart(); }, 30);
+      } else {
+        statPanel.classList.add('hidden');
+        algPanel.classList.remove('hidden');
+        btnAlg.className = 'px-4 py-1.5 rounded-xl text-xs font-bold bg-cyan-600 text-white transition';
+        btnStat.className = 'px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+        setTimeout(() => { resizeCanvas(graphCanvas); renderGraph(); }, 30);
+      }
+    }
+
+    function setStatChartType(type) {
+      statChartType = type;
+      document.querySelectorAll('.stat-type-btn').forEach(b => {
+        const active = b.getAttribute('data-stat-type') === type;
+        b.className = `stat-type-btn px-2 py-1.5 rounded-lg text-xs font-bold ${active ? 'bg-purple-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}`;
+      });
+      renderStatChart();
+    }
+
+    function loadStatPreset(name) {
+      const inp = document.getElementById('statDataInput');
+      if (name === 'marks') inp.value = 'Maths:85, Science:92, English:78, Telugu:88, Social:80';
+      else if (name === 'rain') inp.value = 'Jun:120, Jul:210, Aug:195, Sep:140, Oct:65';
+      else if (name === 'freq') { inp.value = '0-10:4, 10-20:9, 20-30:14, 30-40:8, 40-50:5'; setStatChartType('histogram'); return; }
+      renderStatChart();
+    }
+
+    function parseStatData() {
+      const raw = document.getElementById('statDataInput').value;
+      return raw.split(',').map(s => s.trim()).filter(Boolean).map(pair => {
+        const [lbl, valStr] = pair.split(':');
+        const value = parseFloat(valStr);
+        return { label: (lbl || '').trim(), value: isNaN(value) ? 0 : value };
+      }).filter(d => d.label);
+    }
+
+    function renderStatChart() {
+      const canvas = document.getElementById('statCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      if (!w || !h) return;
+      const data = parseStatData();
+      const dark = document.documentElement.classList.contains('dark');
+      const textCol = dark ? '#f1f5f9' : '#0f172a';
+      const gridCol = dark ? 'rgba(148,163,184,0.18)' : 'rgba(100,116,139,0.2)';
+      ctx.clearRect(0, 0, w, h);
+
+      if (data.length === 0) {
+        ctx.fillStyle = textCol; ctx.font = 'bold 14px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('Enter valid data like Label:Value, Label:Value', w / 2, h / 2);
+        return;
+      }
+
+      // Compute summary stats
+      const vals = data.map(d => d.value);
+      const sum = vals.reduce((a, b) => a + b, 0);
+      const mean = sum / vals.length;
+      const sorted = [...vals].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      const median = sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+      const min = sorted[0], max = sorted[sorted.length - 1], range = max - min;
+      const freq = {}; vals.forEach(v => freq[v] = (freq[v] || 0) + 1);
+      const maxF = Math.max(...Object.values(freq));
+      const mode = maxF > 1 ? Object.keys(freq).filter(k => freq[k] === maxF).join(', ') : 'None';
+
+      document.getElementById('statSummary').innerHTML = [
+        ['Mean', mean.toFixed(2), 'text-cyan-500'],
+        ['Median', median.toFixed(2), 'text-purple-500'],
+        ['Mode', mode, 'text-orange-500'],
+        ['Sum (Σ)', sum.toFixed(1), 'text-emerald-500'],
+        ['Min / Max', `${min} / ${max}`, 'text-blue-500'],
+        ['Range', range.toFixed(1), 'text-pink-500']
+      ].map(([k, v, col]) => `
+        <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-[10px] font-semibold text-slate-500 uppercase">${k}</div>
+          <div class="text-sm font-extrabold font-mono ${col}">${v}</div>
+        </div>
+      `).join('');
+
+      if (statChartType === 'pie') {
+        const cx = w * 0.42, cy = h / 2, r = Math.min(w * 0.3, h * 0.38);
+        let start = -Math.PI / 2;
+        data.forEach((d, i) => {
+          const slice = sum > 0 ? (d.value / sum) * Math.PI * 2 : 0;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, start, start + slice); ctx.closePath();
+          ctx.fillStyle = statPalette[i % statPalette.length]; ctx.fill();
+          ctx.strokeStyle = dark ? '#0f172a' : '#fff'; ctx.lineWidth = 2; ctx.stroke();
+          const midA = start + slice / 2;
+          const pct = sum > 0 ? ((d.value / sum) * 100).toFixed(1) + '%' : '0%';
+          if (slice > 0.25) {
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Inter'; ctx.textAlign = 'center';
+            ctx.fillText(pct, cx + Math.cos(midA) * (r * 0.65), cy + Math.sin(midA) * (r * 0.65) + 4);
+          }
+          start += slice;
+        });
+        // Legend
+        const lx = cx + r + 32;
+        data.forEach((d, i) => {
+          const ly = cy - (data.length * 22) / 2 + i * 24;
+          ctx.fillStyle = statPalette[i % statPalette.length];
+          ctx.fillRect(lx, ly - 9, 12, 12);
+          ctx.fillStyle = textCol; ctx.font = '12px Inter'; ctx.textAlign = 'left';
+          const deg = sum > 0 ? ((d.value / sum) * 360).toFixed(0) : 0;
+          ctx.fillText(`${d.label}: ${d.value} (${deg}°)`, lx + 18, ly + 1);
+        });
+        return;
+      }
+
+      // Axes for Bar / Histogram / Line
+      const padL = 56, padR = 30, padT = 36, padB = 54;
+      const cw = w - padL - padR, ch = h - padT - padB;
+      const maxVal = Math.max(max, 1) * 1.15;
+
+      // Grid & Y labels
+      ctx.font = '11px Inter'; ctx.textAlign = 'right';
+      for (let i = 0; i <= 5; i++) {
+        const y = padT + ch - (i / 5) * ch;
+        const val = (maxVal * i) / 5;
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillStyle = dark ? '#94a3b8' : '#475569';
+        ctx.fillText(val.toFixed(0), padL - 8, y + 4);
+      }
+
+      // Axes lines
+      ctx.strokeStyle = dark ? '#94a3b8' : '#334155'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ch); ctx.lineTo(w - padR, padT + ch); ctx.stroke();
+
+      const slot = cw / data.length;
+      if (statChartType === 'bar' || statChartType === 'histogram') {
+        const gap = statChartType === 'histogram' ? 1 : slot * 0.25;
+        const bw = slot - gap;
+        data.forEach((d, i) => {
+          const bh = (d.value / maxVal) * ch;
+          const x = padL + i * slot + gap / 2;
+          const y = padT + ch - bh;
+          ctx.fillStyle = statPalette[i % statPalette.length];
+          ctx.fillRect(x, y, bw, bh);
+          ctx.fillStyle = textCol; ctx.font = 'bold 11px Inter'; ctx.textAlign = 'center';
+          ctx.fillText(d.value, x + bw / 2, y - 6);
+          ctx.font = '11px Inter';
+          ctx.fillText(d.label, x + bw / 2, padT + ch + 18);
+        });
+      } else if (statChartType === 'line') {
+        ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        data.forEach((d, i) => {
+          const x = padL + i * slot + slot / 2;
+          const y = padT + ch - (d.value / maxVal) * ch;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Draw points & labels
+        data.forEach((d, i) => {
+          const x = padL + i * slot + slot / 2;
+          const y = padT + ch - (d.value / maxVal) * ch;
+          ctx.fillStyle = statPalette[i % statPalette.length];
+          ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = textCol; ctx.font = 'bold 11px Inter'; ctx.textAlign = 'center';
+          ctx.fillText(d.value, x, y - 10);
+          ctx.font = '11px Inter';
+          ctx.fillText(d.label, x, padT + ch + 18);
+        });
+      }
+    }
+
+    // ==================== VOICEOVER ENGINE (EN & TE) ====================
+    function speakText(text, lang = 'en') {
+      if (!('speechSynthesis' in window)) {
+        showToast('Voiceover is not supported in this browser.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang === 'te' ? 'te-IN' : 'en-IN';
+      utter.rate = lang === 'te' ? 0.9 : 0.95;
+      const voices = window.speechSynthesis.getVoices();
+      const match = voices.find(v => v.lang.toLowerCase().startsWith(lang === 'te' ? 'te' : 'en-in'))
+                 || voices.find(v => v.lang.toLowerCase().startsWith(lang === 'te' ? 'te' : 'en'));
+      if (match) utter.voice = match;
+      window.speechSynthesis.speak(utter);
+      showToast(lang === 'te' ? 'తెలుగు వాయిస్‌ఓవర్ ప్లే అవుతోంది...' : 'Playing English voiceover...');
+    }
+
+    function stopVoiceover() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function speakConstructionStep(lang) {
+      const c = constructions[activeConst];
+      const textEn = `${c.name}. Step ${constStep}. ${c.steps[constStep - 1]}`;
+      const teMap = {
+        perpBisector: [
+          'అనుకూలమైన పొడవు గల AB రేఖాఖండాన్ని గీయండి.',
+          'A కేంద్రంగా AB లో సగానికంటే ఎక్కువ వ్యాసార్థంతో పైన మరియు కింద చాపాలు గీయండి.',
+          'B కేంద్రంగా అదే వ్యాసార్థంతో ముందు గీసిన చాపాలను P మరియు Q వద్ద ఖండించే చాపాలు గీయండి.',
+          'P మరియు Q ను కలపండి. PQ రేఖ AB కి లంబ సమద్విఖండన రేఖ.'
+        ],
+        angle60: [
+          'O బిందువు నుండి OA కిరణాన్ని గీయండి.',
+          'O కేంద్రంగా OA ను B వద్ద ఖండించే చాపాన్ని గీయండి.',
+          'B కేంద్రంగా అదే వ్యాసార్థంతో మొదటి చాపాన్ని C వద్ద ఖండించండి.',
+          'OC కిరణాన్ని గీయండి. కోణం COA = 60 డిగ్రీలు.'
+        ],
+        angleBisector: [
+          'AOB కోణాన్ని గీయండి.',
+          'O కేంద్రంగా OA ను P వద్ద మరియు OB ను Q వద్ద ఖండించే చాపాన్ని గీయండి.',
+          'P మరియు Q కేంద్రాలతో R వద్ద ఖండించే చాపాలు గీయండి.',
+          'OR ను కలపండి. OR కిరణం AOB కోణాన్ని సమద్విఖండన చేస్తుంది.'
+        ],
+        eqTriangle: [
+          'AB భూమి రేఖాఖండాన్ని గీయండి.',
+          'A కేంద్రంగా AB వ్యాసార్థంతో చాపాన్ని గీయండి.',
+          'B కేంద్రంగా AB వ్యాసార్థంతో C వద్ద ఖండించే చాపాన్ని గీయండి.',
+          'AC మరియు BC లను కలిపి సమబాహు త్రిభుజం ABC ను నిర్మించండి.'
+        ],
+        circleTangent: [
+          'O కేంద్రంతో r వ్యాసార్థం గల వృత్తాన్ని గీయండి.',
+          'వృత్తంపై A బిందువుకు OA వ్యాసార్థాన్ని గీయండి.',
+          'A బిందువు వద్ద OA కు 90 డిగ్రీల లంబ రేఖను గీయండి.',
+          'ఈ లంబ రేఖ XY వృత్తానికి A వద్ద స్పర్శరేఖ.'
+        ]
+      };
+      if (lang === 'te') {
+        const teSteps = teMap[c.id];
+        speakText(teSteps && teSteps[constStep - 1] ? teSteps[constStep - 1] : c.steps[constStep - 1], 'te');
+      } else {
+        speakText(textEn, 'en');
+      }
+    }
+
+    // ==================== 6. GUIDED LEARNING ====================
+    const lessons = [
+      {
+        title: 'Perpendicular Bisector', icon: 'fa-ruler-combined', color: 'blue',
+        desc: 'A line that divides a segment into two equal halves at a 90° angle.',
+        tip: 'Always keep compass radius more than half the segment length.',
+        teVoice: 'లంబ సమద్విఖండన రేఖ ఒక రేఖాఖండాన్ని 90 డిగ్రీల కోణంలో రెండు సమాన భాగాలుగా విభజిస్తుంది. కంపాస్ వ్యాసార్థాన్ని ఎల్లప్పుడూ రేఖాఖండంలో సగానికంటే ఎక్కువగా ఉంచాలి.'
+      },
+      {
+        title: 'Angle Bisector', icon: 'fa-compass-drafting', color: 'purple',
+        desc: 'A ray that splits an angle into two congruent (equal) angles.',
+        tip: 'Every point on the bisector is equidistant from both arms.',
+        teVoice: 'కోణ సమద్విఖండన రేఖ ఒక కోణాన్ని రెండు సమాన కోణాలుగా విభజిస్తుంది. ఈ రేఖపై ఉన్న ప్రతి బిందువు రెండు భుజాల నుండి సమాన దూరంలో ఉంటుంది.'
+      },
+      {
+        title: 'Linear Equations (y = mx + c)', icon: 'fa-chart-line', color: 'cyan',
+        desc: 'm is the slope (steepness) and c is the y-intercept.',
+        tip: 'Positive slope rises left to right; negative slope falls.',
+        teVoice: 'రేఖీయ సమీకరణం y = mx + c లో, m అనేది వాలు మరియు c అనేది y-అంతరఖండం. ధన వాలు ఉన్న రేఖ ఎడమ నుండి కుడికి పైకి వెళ్తుంది.'
+      },
+      {
+        title: 'Quadratic Curves (y = ax² + c)', icon: 'fa-wave-square', color: 'orange',
+        desc: 'Forms a smooth U-shaped curve called a parabola.',
+        tip: 'Changing c shifts the parabola up or down the y-axis.',
+        teVoice: 'వర్గ సమీకరణం y = ax² + c యొక్క గ్రాఫ్ ఒక U-ఆకారపు వక్రం, దీనిని పరావలయం అంటారు. c విలువను మార్చితే పరావలయం పైకి లేదా కిందికి కదులుతుంది.'
+      },
+      {
+        title: 'Circle Tangents', icon: 'fa-circle-dot', color: 'emerald',
+        desc: 'A line that touches a circle at exactly one point.',
+        tip: 'The tangent is always perpendicular (90°) to the radius.',
+        teVoice: 'స్పర్శరేఖ వృత్తాన్ని ఖచ్చితంగా ఒకే ఒక బిందువు వద్ద తాకుతుంది. స్పర్శరేఖ ఎల్లప్పుడూ వ్యాసార్థానికి 90 డిగ్రీల లంబంగా ఉంటుంది.'
+      },
+      {
+        title: 'Coordinate Quadrants', icon: 'fa-border-all', color: 'pink',
+        desc: 'I (+,+), II (−,+), III (−,−), IV (+,−).',
+        tip: 'Origin (0, 0) lies at the intersection of X and Y axes.',
+        teVoice: 'నిరూపక తలంలో నాలుగు పాదాలు ఉంటాయి: మొదటి పాదం (+,+), రెండవ పాదం (-,+), మూడవ పాదం (-,-), నాలుగవ పాదం (+,-). మూలబిందువు (0, 0) వద్ద X మరియు Y అక్షాలు ఖండించుకుంటాయి.'
+      }
+    ];
+
+    function speakLesson(idx, lang) {
+      const l = lessons[idx];
+      if (!l) return;
+      if (lang === 'te') speakText(l.teVoice, 'te');
+      else speakText(`${l.title}. ${l.desc} Tip: ${l.tip}`, 'en');
+    }
+
+    function initLearning() {
+      document.getElementById('learningCards').innerHTML = lessons.map((l, idx) => `
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5 shadow-sm flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-${l.color}-500/10 text-${l.color}-500 flex items-center justify-center text-lg">
+              <i class="fa-solid ${l.icon}"></i>
+            </div>
+            <h4 class="font-bold text-base">${l.title}</h4>
+            <p class="text-sm text-slate-600 dark:text-slate-300">${l.desc}</p>
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">
+              <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> ${l.tip}
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <button onclick="speakLesson(${idx}, 'en')" class="flex-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 hover:bg-blue-500/25 transition">
+              <i class="fa-solid fa-volume-high mr-1"></i> Listen (EN)
+            </button>
+            <button onclick="speakLesson(${idx}, 'te')" class="flex-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-orange-500/15 text-orange-600 dark:text-orange-400 hover:bg-orange-500/25 transition">
+              <i class="fa-solid fa-volume-high mr-1"></i> వినండి (TE)
+            </button>
+            <button onclick="stopVoiceover()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-red-500/10 text-red-500 hover:bg-red-500/20 transition" title="Stop Voiceover">
+              <i class="fa-solid fa-stop"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== 7. PRACTICE QUIZ ====================
+    const questions = [
+      { q: 'What is the measure of a right angle?', opts: ['45°', '60°', '90°', '180°'], ans: 2 },
+      { q: 'In y = 2x + 3, what is the slope (m) of the line?', opts: ['2', '3', '5', '1'], ans: 0 },
+      { q: 'Which angle is formed when you bisect a 60° angle?', opts: ['15°', '30°', '45°', '90°'], ans: 1 },
+      { q: 'In which quadrant does the point (-3, 4) lie?', opts: ['Quadrant I', 'Quadrant II', 'Quadrant III', 'Quadrant IV'], ans: 1 },
+      { q: 'What is the angle between a radius and a tangent at the point of contact?', opts: ['30°', '60°', '90°', '120°'], ans: 2 },
+      { q: 'If the radius of a circle is 5 cm, what is its diameter?', opts: ['2.5 cm', '5 cm', '10 cm', '15 cm'], ans: 2 },
+    ];
+    let qIdx = 0, qScore = 0, qTotal = 0;
+
+    function loadQuestion() {
+      const q = questions[qIdx];
+      document.getElementById('quizQuestion').textContent = `Q${qIdx + 1}. ${q.q}`;
+      document.getElementById('quizFeedback').classList.add('hidden');
+      document.getElementById('quizOptions').innerHTML = q.opts.map((o, i) => `
+        <button onclick="answerQuestion(${i})" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-blue-500/10 font-semibold text-sm text-left transition">
+          ${String.fromCharCode(65 + i)}. ${o}
+        </button>
+      `).join('');
+    }
+
+    function answerQuestion(i) {
+      const q = questions[qIdx];
+      const fb = document.getElementById('quizFeedback');
+      qTotal++;
+      if (i === q.ans) {
+        qScore++;
+        fb.className = 'p-3 rounded-xl text-sm font-semibold bg-emerald-500/15 text-emerald-500';
+        fb.textContent = 'Correct! Great job!';
+      } else {
+        fb.className = 'p-3 rounded-xl text-sm font-semibold bg-red-500/15 text-red-500';
+        fb.textContent = `Not quite. The correct answer is ${q.opts[q.ans]}.`;
+      }
+      fb.classList.remove('hidden');
+      document.getElementById('quizScore').textContent = `Score: ${qScore} / ${qTotal}`;
+    }
+
+    function nextQuestion() {
+      qIdx = (qIdx + 1) % questions.length;
+      loadQuestion();
+    }
+
+    // ==================== INITIALIZATION ====================
+    function initApp() {
+      try {
+        initConstructionList();
+        renderEqList();
+        initLearning();
+        loadQuestion();
+        resizeAllCanvases();
+        renderGeo();
+        renderConstruction();
+        renderGraph();
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      resizeAllCanvases();
+      renderGeo(); renderConstruction(); renderGraph();
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
