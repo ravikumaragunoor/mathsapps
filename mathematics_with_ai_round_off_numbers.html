@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MATHEMATICS WITH AI – Round Off Numbers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Poppins:wght@600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    /* ============================================================
+       THEME VARIABLES (DARK COSMIC DEFAULT & BRIGHT CLASSROOM LIGHT)
+       ============================================================ */
+    :root {
+      --bg-base: #07091a;
+      --bg-gradient: linear-gradient(155deg, #07091a 0%, #110c2e 45%, #190d3a 100%);
+      --blob-1: rgba(0, 180, 255, 0.24);
+      --blob-2: rgba(236, 72, 153, 0.20);
+      --blob-3: rgba(124, 58, 237, 0.26);
+      --blob-4: rgba(6, 182, 212, 0.18);
+
+      --glass-bg: rgba(255, 255, 255, 0.065);
+      --glass-bg-strong: rgba(18, 22, 54, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.15);
+      --glass-shadow: 0 16px 42px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+      --text-main: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --surface-inset: rgba(0, 0, 0, 0.34);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+
+      --electric-blue: #00b4ff;
+      --royal-violet: #7c3aed;
+      --cyan: #06b6d4;
+      --magenta: #ec4899;
+      --gold: #fbbf24;
+      --emerald: #10b981;
+
+      --nl-track: rgba(255, 255, 255, 0.35);
+      --nl-label: #e2e8f0;
+      --nl-badge-bg: #0f172a;
+      --nl-badge-text: #67e8f9;
+      --nl-badge-stroke: #22d3ee;
+    }
+
+    html.light-mode {
+      --bg-base: #eef4ff;
+      --bg-gradient: linear-gradient(155deg, #f0f9ff 0%, #e8eeff 48%, #f5efff 100%);
+      --blob-1: rgba(0, 180, 255, 0.16);
+      --blob-2: rgba(236, 72, 153, 0.12);
+      --blob-3: rgba(124, 58, 237, 0.14);
+      --blob-4: rgba(6, 182, 212, 0.14);
+
+      --glass-bg: rgba(255, 255, 255, 0.80);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-border: rgba(30, 58, 138, 0.14);
+      --glass-shadow: 0 12px 34px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --text-subtle: #475569;
+      --surface-inset: rgba(241, 245, 249, 0.92);
+      --border-subtle: rgba(15, 23, 42, 0.12);
+
+      --nl-track: rgba(30, 41, 59, 0.35);
+      --nl-label: #0f172a;
+      --nl-badge-bg: #ffffff;
+      --nl-badge-text: #0369a1;
+      --nl-badge-stroke: #0284c7;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      overflow-x: clip;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'Nunito', 'Noto Sans Telugu', sans-serif;
+      transition: background-color 280ms ease, color 280ms ease;
+    }
+
+    .font-display { font-family: 'Poppins', 'Noto Sans Telugu', sans-serif; }
+    .font-mono-num { font-family: 'Space Mono', 'Noto Sans Telugu', monospace; }
+    .telugu-text { font-family: 'Noto Sans Telugu', sans-serif; line-height: 1.72; }
+
+    /* Animated Ambient Background */
+    .cosmic-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 80% 60% at 12% 10%, var(--blob-1), transparent 60%),
+        radial-gradient(ellipse 70% 60% at 88% 12%, var(--blob-2), transparent 60%),
+        radial-gradient(ellipse 75% 65% at 50% 88%, var(--blob-3), transparent 65%),
+        radial-gradient(ellipse 50% 45% at 82% 72%, var(--blob-4), transparent 60%),
+        var(--bg-gradient);
+      animation: ambientShift 18s ease-in-out infinite alternate;
+    }
+    @keyframes ambientShift {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(12deg); }
+    }
+
+    .cosmic-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 30%, transparent 100%);
+      pointer-events: none;
+    }
+
+    /* Glassmorphism Cards + 3D Tilt */
+    .glass-card {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.25rem;
+      box-shadow: var(--glass-shadow);
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 220ms ease, box-shadow 220ms ease, background 280ms ease;
+    }
+
+    .glass-card-strong {
+      position: relative;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.5rem;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .inset-panel {
+      background: var(--surface-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1rem;
+    }
+
+    .tilt-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+      overflow: hidden;
+    }
+    .tilt-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 220ms ease;
+      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.22) 0%, transparent 58%);
+      border-radius: inherit;
+      z-index: 1;
+    }
+    html.light-mode .tilt-glare {
+      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.65) 0%, transparent 60%);
+    }
+    .tilt-card:hover .tilt-glare { opacity: 1; }
+    .tilt-content { position: relative; z-index: 2; }
+
+    /* Color-Coded Card Accents */
+    .card-cyan    { border-color: rgba(6, 182, 212, 0.45); }
+    .card-gold    { border-color: rgba(251, 191, 36, 0.48); }
+    .card-violet  { border-color: rgba(124, 58, 237, 0.45); }
+    .card-magenta { border-color: rgba(236, 72, 153, 0.45); }
+    .card-emerald { border-color: rgba(16, 185, 129, 0.45); }
+
+    /* Gradient Title */
+    .gradient-title {
+      background: linear-gradient(115deg, #00b4ff 0%, #a855f7 38%, #ec4899 72%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    html.light-mode .gradient-title {
+      background: linear-gradient(115deg, #0284c7 0%, #6d28d9 40%, #db2777 75%, #d97706 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Floating Parallax Shapes & Symbols */
+    .parallax-layer {
+      transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+      user-select: none;
+    }
+    .float-anim {
+      animation: floatBob 6.8s ease-in-out infinite;
+    }
+    .float-anim.slow { animation-duration: 9.6s; }
+    .float-anim.fast { animation-duration: 5.2s; }
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(5deg); }
+    }
+
+    /* Glowing Buttons */
+    .btn-glow-primary {
+      background: linear-gradient(135deg, #00b4ff 0%, #7c3aed 52%, #ec4899 100%);
+      color: #ffffff;
+      box-shadow: 0 0 24px rgba(124, 58, 237, 0.42), 0 6px 18px rgba(0, 0, 0, 0.25);
+      transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+    }
+    .btn-glow-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px rgba(236, 72, 153, 0.55), 0 10px 24px rgba(0, 0, 0, 0.3);
+      filter: brightness(1.06);
+    }
+
+    .btn-glow-cyan {
+      background: linear-gradient(135deg, #06b6d4 0%, #00b4ff 100%);
+      color: #07091a;
+      box-shadow: 0 0 18px rgba(6, 182, 212, 0.35);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+    .btn-glow-cyan:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 28px rgba(6, 182, 212, 0.55);
+    }
+
+    .btn-glow-gold {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #0f172a;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+    .btn-glow-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 28px rgba(251, 191, 36, 0.55);
+    }
+
+    .btn-soft {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      transition: background 180ms ease, transform 180ms ease;
+    }
+    .btn-soft:hover {
+      transform: translateY(-1px);
+      border-color: rgba(6, 182, 212, 0.55);
+    }
+
+    /* Navigation Tabs */
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-height: 48px;
+      padding: 0.6rem 1.1rem;
+      border-radius: 1rem;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-muted);
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 200ms ease;
+    }
+    .nav-tab:hover {
+      color: var(--text-main);
+      transform: translateY(-2px);
+      border-color: rgba(124, 58, 237, 0.55);
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(0, 180, 255, 0.28), rgba(124, 58, 237, 0.38), rgba(236, 72, 153, 0.28));
+      border-color: rgba(168, 85, 247, 0.85);
+      color: #ffffff;
+      box-shadow: 0 0 22px rgba(124, 58, 237, 0.36);
+    }
+    html.light-mode .nav-tab.active {
+      background: linear-gradient(135deg, #0284c7, #7c3aed, #db2777);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    /* Mode Switcher Pills */
+    .mode-pill {
+      min-height: 40px;
+      padding: 0 1rem;
+      border-radius: 9999px;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 0.82rem;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 180ms ease;
+    }
+    .mode-pill:hover { color: var(--text-main); border-color: rgba(6, 182, 212, 0.5); }
+    .mode-pill.active {
+      background: linear-gradient(135deg, #06b6d4, #00b4ff);
+      border-color: transparent;
+      color: #07091a;
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.42);
+    }
+
+    /* Tab Panels */
+    .tab-panel { display: none; }
+    .tab-panel.active {
+      display: grid;
+      gap: 1.5rem;
+      animation: panelSlide 320ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes panelSlide {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Equalizer Bars */
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+      width: 16px;
+    }
+    .eq-bars span {
+      display: block;
+      width: 3px;
+      height: 4px;
+      background: currentColor;
+      border-radius: 2px;
+    }
+    .speaking .eq-bars span:nth-child(1) { animation: eqBounce 0.5s infinite alternate; }
+    .speaking .eq-bars span:nth-child(2) { animation: eqBounce 0.38s 0.12s infinite alternate; }
+    .speaking .eq-bars span:nth-child(3) { animation: eqBounce 0.55s 0.05s infinite alternate; }
+    @keyframes eqBounce {
+      from { height: 4px; }
+      to { height: 14px; }
+    }
+
+    /* Interactive Neighbor Digit Pills */
+    .digit-pill {
+      width: 48px;
+      height: 48px;
+      border-radius: 0.85rem;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-main);
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+    .digit-pill:hover { transform: translateY(-3px); border-color: rgba(124, 58, 237, 0.6); }
+    .digit-pill.selected-chill {
+      background: linear-gradient(135deg, #06b6d4, #00b4ff);
+      color: #07091a;
+      border-color: transparent;
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+      transform: scale(1.08);
+    }
+    .digit-pill.selected-boost {
+      background: linear-gradient(135deg, #ec4899, #fbbf24);
+      color: #07091a;
+      border-color: transparent;
+      box-shadow: 0 0 20px rgba(236, 72, 153, 0.5);
+      transform: scale(1.08);
+    }
+
+    /* Animated Digit Theater */
+    .digit-theater {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 1.2rem 0.5rem;
+    }
+    .digit-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 56px;
+      position: relative;
+    }
+    .place-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-subtle);
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+    .place-tag.is-target {
+      background: rgba(251, 191, 36, 0.22);
+      color: #d97706;
+      border-color: rgba(251, 191, 36, 0.6);
+    }
+    html:not(.light-mode) .place-tag.is-target { color: #fde047; }
+    .place-tag.is-check {
+      background: rgba(236, 72, 153, 0.22);
+      color: #db2777;
+      border-color: rgba(236, 72, 153, 0.6);
+    }
+    html:not(.light-mode) .place-tag.is-check { color: #f9a8d4; }
+
+    .digit-tile {
+      width: 60px;
+      height: 76px;
+      border-radius: 1rem;
+      background: var(--glass-bg);
+      border: 1.5px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 900;
+      font-size: 2.15rem;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      position: relative;
+      transition: all 280ms cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+    }
+    .digit-tile.state-target {
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.35), rgba(245, 158, 11, 0.20));
+      border-color: #fbbf24;
+      color: #92400e;
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.42);
+      transform: translateY(-5px) scale(1.05);
+    }
+    html:not(.light-mode) .digit-tile.state-target { color: #fef08a; }
+    .digit-tile.state-check {
+      background: linear-gradient(145deg, rgba(236, 72, 153, 0.32), rgba(124, 58, 237, 0.22));
+      border-color: #f472b6;
+      color: #9d174d;
+      box-shadow: 0 0 24px rgba(236, 72, 153, 0.42);
+      transform: translateY(-5px) scale(1.06);
+    }
+    html:not(.light-mode) .digit-tile.state-check { color: #fce7f3; }
+    .digit-tile.state-zero {
+      background: linear-gradient(145deg, rgba(6, 182, 212, 0.26), rgba(0, 180, 255, 0.20));
+      border-color: #06b6d4;
+      color: #0e7490;
+      animation: zapZero 300ms ease-out;
+    }
+    html:not(.light-mode) .digit-tile.state-zero { color: #67e8f9; }
+    .digit-tile.state-boosted {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.32), rgba(6, 182, 212, 0.24));
+      border-color: #10b981;
+      color: #065f46;
+      box-shadow: 0 0 26px rgba(16, 185, 129, 0.45);
+      animation: popBoost 360ms ease-out;
+    }
+    html:not(.light-mode) .digit-tile.state-boosted { color: #a7f3d0; }
+
+    @keyframes zapZero {
+      0% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+    @keyframes popBoost {
+      0% { transform: scale(0.86); }
+      60% { transform: scale(1.14) translateY(-6px); }
+      100% { transform: scale(1.05) translateY(-4px); }
+    }
+
+    .underline-bar {
+      width: 50px;
+      height: 5px;
+      border-radius: 9999px;
+      background: var(--border-subtle);
+    }
+    .underline-bar.active-target {
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.75);
+    }
+    .underline-bar.active-check {
+      background: linear-gradient(90deg, #ec4899, #7c3aed);
+      box-shadow: 0 0 10px rgba(236, 72, 153, 0.75);
+    }
+    .role-caption {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-align: center;
+      min-height: 2.2em;
+      color: var(--text-subtle);
+      max-width: 82px;
+      line-height: 1.25;
+    }
+    .comic-callout {
+      position: absolute;
+      top: -12px;
+      right: -10px;
+      background: linear-gradient(135deg, #ec4899, #7c3aed);
+      color: #ffffff;
+      border-radius: 9999px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      z-index: 2;
+      box-shadow: 0 0 12px rgba(236, 72, 153, 0.55);
+    }
+    .comic-callout.boost {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
+    }
+
+    .chip-btn {
+      min-height: 42px;
+      padding: 0 1rem;
+      border-radius: 9999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-main);
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 180ms ease;
+    }
+    .chip-btn:hover { transform: translateY(-2px); border-color: rgba(124, 58, 237, 0.6); }
+    .chip-btn.active {
+      background: linear-gradient(135deg, #00b4ff, #7c3aed);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(124, 58, 237, 0.45);
+    }
+
+    .step-pill {
+      min-height: 40px;
+      padding: 0 0.85rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 180ms ease;
+    }
+    .step-pill.active {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #07091a;
+      border-color: transparent;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+    }
+
+    /* Quiz Options */
+    .quiz-opt-btn {
+      min-height: 60px;
+      padding: 0.85rem 1rem;
+      border-radius: 1rem;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 1.35rem;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: all 180ms ease;
+    }
+    .quiz-opt-btn:hover:not([disabled]) {
+      background: rgba(124, 58, 237, 0.22);
+      border-color: rgba(124, 58, 237, 0.7);
+      transform: translateY(-2px);
+    }
+    .quiz-opt-btn.is-correct {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: #10b981;
+      color: #065f46;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+    }
+    html:not(.light-mode) .quiz-opt-btn.is-correct { color: #a7f3d0; }
+    .quiz-opt-btn.is-wrong {
+      background: rgba(244, 63, 94, 0.24);
+      border-color: #f43f5e;
+      color: #9f1239;
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.35);
+    }
+    html:not(.light-mode) .quiz-opt-btn.is-wrong { color: #fecdd3; }
+
+    .quiz-feedback { display: none; }
+    .quiz-feedback.show { display: grid; gap: 0.45rem; }
+    .quiz-feedback.good {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+    }
+    .quiz-feedback.bad {
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+    }
+
+    /* Comparison Table */
+    .ai-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .ai-table th {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--glass-border);
+      color: #0284c7;
+      background: var(--surface-inset);
+    }
+    html:not(.light-mode) .ai-table th { color: #67e8f9; }
+    .ai-table td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      .digit-tile { width: 46px; height: 60px; font-size: 1.7rem; }
+      .digit-col { min-width: 44px; }
+      .underline-bar { width: 40px; }
+    }
+
+    @media print {
+      .cosmic-bg, .cosmic-grid, #voice-bar, #main-nav, #hero-actions, .hero-deco { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .glass-card, .glass-card-strong { background: #ffffff !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; color: #0f172a !important; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+      .tilt-card { transform: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-fuchsia-500/40 selection:text-white">
+  <div class="cosmic-bg"></div>
+  <div class="cosmic-grid"></div>
+
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6">
+
+    <!-- ========================================================= -->
+    <!-- 1. CINEMATIC HERO SECTION                                 -->
+    <!-- ========================================================= -->
+    <header id="hero-section" class="glass-card-strong overflow-hidden p-6 sm:p-10 lg:p-12">
+      <!-- Floating 3D SVG Shapes & Symbols with Mouse Parallax -->
+      <div class="hero-deco absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <!-- 3D Cube -->
+        <svg class="parallax-layer float-anim absolute top-6 right-12 w-16 h-16 opacity-35" data-depth="18" viewBox="0 0 80 80">
+          <polygon points="40,8 68,24 68,56 40,72 12,56 12,24" fill="rgba(0,180,255,0.18)" stroke="#00b4ff" stroke-width="2"/>
+          <polygon points="40,8 68,24 40,40 12,24" fill="rgba(6,182,212,0.32)" stroke="#67e8f9" stroke-width="1.5"/>
+          <line x1="40" y1="40" x2="40" y2="72" stroke="#00b4ff" stroke-width="2"/>
+        </svg>
+        <!-- 3D Sphere -->
+        <svg class="parallax-layer float-anim slow absolute bottom-8 right-1/4 w-14 h-14 opacity-35" data-depth="24" viewBox="0 0 64 64">
+          <defs>
+            <radialGradient id="heroSphere" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#f472b6"/>
+              <stop offset="55%" stop-color="#7c3aed"/>
+              <stop offset="100%" stop-color="#1e1b4b"/>
+            </radialGradient>
+          </defs>
+          <circle cx="32" cy="32" r="24" fill="url(#heroSphere)" opacity="0.85"/>
+        </svg>
+        <!-- 3D Prism -->
+        <svg class="parallax-layer float-anim fast absolute top-14 left-1/2 w-12 h-12 opacity-30" data-depth="14" viewBox="0 0 64 64">
+          <polygon points="32,8 56,52 8,52" fill="rgba(251,191,36,0.2)" stroke="#fbbf24" stroke-width="2"/>
+          <line x1="32" y1="8" x2="32" y2="52" stroke="#fde047" stroke-width="1.5" stroke-dasharray="4 3"/>
+        </svg>
+        <!-- Math Symbols -->
+        <span class="parallax-layer float-anim absolute top-6 left-8 font-mono-num font-bold text-4xl opacity-15" data-depth="12">+</span>
+        <span class="parallax-layer float-anim slow absolute top-1/2 right-8 font-mono-num font-bold text-3xl opacity-15" data-depth="20">≈</span>
+        <span class="parallax-layer float-anim fast absolute bottom-6 left-12 font-mono-num font-bold text-2xl opacity-15" data-depth="16">100</span>
+        <span class="parallax-layer float-anim slow absolute top-8 left-1/3 font-mono-num font-bold text-2xl opacity-15" data-depth="10">×</span>
+        <span class="parallax-layer float-anim absolute bottom-10 left-1/2 font-mono-num font-bold text-xl opacity-15" data-depth="22">1000</span>
+        <span class="parallax-layer float-anim fast absolute bottom-5 right-8 font-mono-num font-bold text-3xl opacity-15" data-depth="15">÷</span>
+        <span class="parallax-layer float-anim slow absolute top-1/3 left-6 font-mono-num font-bold text-3xl opacity-15" data-depth="18">∑</span>
+        <span class="parallax-layer float-anim absolute top-2/3 right-1/3 font-mono-num font-bold text-2xl opacity-15" data-depth="12">π</span>
+      </div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-sky-500/20 via-purple-500/20 to-pink-500/20 border border-cyan-400/40 font-mono-num font-bold text-xs tracking-widest uppercase text-cyan-500 dark:text-cyan-300">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              MATHEMATICS WITH AI
+            </span>
+            <span class="inline-flex items-center px-3 py-1.5 rounded-full bg-amber-400/20 border border-amber-400/45 font-mono-num font-bold text-xs text-amber-600 dark:text-amber-300">
+              Learn Smart. Think Deep.
+            </span>
+          </div>
+
+          <div class="text-xs sm:text-sm font-mono-num font-bold tracking-widest uppercase text-fuchsia-600 dark:text-fuchsia-300">
+            Explore • Visualize • Practise • Master
+          </div>
+
+          <h1 class="font-display font-black text-4xl sm:text-5xl lg:text-6xl leading-[1.08] tracking-tight gradient-title">
+            Round Off Numbers
+          </h1>
+
+          <p class="text-base sm:text-lg max-w-2xl leading-relaxed" style="color: var(--text-muted);">
+            Master rounding to the nearest <strong class="text-sky-500 dark:text-cyan-300">10</strong>, <strong class="text-violet-600 dark:text-purple-300">100</strong>, and <strong class="text-amber-600 dark:text-amber-300">1,000</strong> with interactive 3D-style stages, animated number lines, and English + Telugu voiceover.
+          </p>
+          <p class="telugu-text text-sm sm:text-base font-medium max-w-2xl" style="color: var(--text-subtle);">
+            దగ్గరి 10, 100 మరియు 1,000 లకు సంఖ్యలను రౌండ్ ఆఫ్ చేయడం — 3D యానిమేటెడ్ స్టెప్స్, నంబర్ లైన్లు, మరియు తెలుగు &amp; ఇంగ్లీష్ వాయిస్‌ఓవర్‌తో సులభంగా నేర్చుకోండి!
+          </p>
+
+          <div id="hero-actions" class="flex flex-wrap items-center gap-3 pt-2">
+            <button type="button" onclick="startLearning()" class="btn-glow-primary inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl font-display font-bold text-sm sm:text-base tracking-wide uppercase">
+              <i data-lucide="rocket" class="w-5 h-5"></i>
+              <span>Start Learning</span>
+            </button>
+            <button type="button" onclick="speakActiveTab()" class="btn-soft inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl font-display font-bold text-sm sm:text-base">
+              <i data-lucide="volume-2" class="w-5 h-5 text-cyan-500"></i>
+              <span>Play Voiceover</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Author Branding Card -->
+        <div class="lg:col-span-4">
+          <div class="glass-card tilt-card card-gold p-5 sm:p-6">
+            <div class="tilt-glare"></div>
+            <div class="tilt-content space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono-num text-xs font-bold uppercase tracking-widest text-amber-600 dark:text-amber-300">Prepared By</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              </div>
+              <div>
+                <div class="font-display font-extrabold text-xl tracking-tight">RAVI KUMAR AGUNOOR</div>
+                <div class="font-mono-num text-xs sm:text-sm font-bold text-sky-600 dark:text-cyan-300 mt-1">TGT MATHEMATICS</div>
+              </div>
+              <div class="pt-2 border-t flex items-center justify-between text-xs font-mono-num" style="border-color: var(--border-subtle); color: var(--text-muted);">
+                <span class="inline-flex items-center gap-1.5">
+                  <i data-lucide="phone" class="w-3.5 h-3.5 text-fuchsia-500"></i>
+                  8333966609
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-200 font-bold">Class VI–X</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- 2. STICKY VOICEOVER & AUDIO STUDIO BAR                    -->
+    <!-- ========================================================= -->
+    <section id="voice-bar" class="sticky top-3 z-40 glass-card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3" aria-label="Voiceover and Sound Controls">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-mono-num text-xs font-bold uppercase tracking-wider mr-1" style="color: var(--text-subtle);">Voice</span>
+        <div class="inline-flex p-1 rounded-full inset-panel gap-1" role="group" aria-label="Choose voiceover language">
+          <button type="button" id="lang-both" onclick="setVoiceLang('both')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950">EN + తెలుగు</button>
+          <button type="button" id="lang-en" onclick="setVoiceLang('en')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition" style="color: var(--text-muted);">English</button>
+          <button type="button" id="lang-te" onclick="setVoiceLang('te')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition" style="color: var(--text-muted);">తెలుగు</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="global-speak-btn" onclick="speakActiveTab()" class="btn-glow-primary inline-flex items-center gap-2 px-4 py-2 rounded-xl font-mono-num text-xs font-bold uppercase">
+          <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span id="global-speak-label">Play Voiceover</span>
+        </button>
+        <button type="button" onclick="stopSpeech()" class="btn-soft inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-mono-num text-xs font-bold uppercase">
+          <i data-lucide="square" class="w-3.5 h-3.5 text-rose-500"></i>
+          <span>Stop</span>
+        </button>
+        <button type="button" onclick="toggleVoiceSpeed()" class="btn-soft inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-mono-num text-xs font-bold">
+          <i data-lucide="gauge" class="w-3.5 h-3.5 text-amber-500"></i>
+          <span id="speed-label">Normal 1.0x</span>
+        </button>
+        <button type="button" onclick="toggleSfx()" class="btn-soft inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-mono-num text-xs font-bold">
+          <i data-lucide="volume-2" class="w-3.5 h-3.5 text-emerald-500"></i>
+          <span id="sfx-label">SFX On</span>
+        </button>
+        <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" class="btn-soft inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-mono-num text-xs font-bold" aria-label="Toggle Light or Dark Mode">
+          <i id="theme-icon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="theme-label">Light</span>
+        </button>
+      </div>
+
+      <div id="voice-status" aria-live="polite" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full inset-panel font-mono-num text-xs" style="color: var(--text-muted);">
+        <i data-lucide="mic" class="w-3.5 h-3.5 text-cyan-500"></i>
+        <span id="voice-status-text">Voiceover ready</span>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 3. NAVIGATION TABS                                        -->
+    <!-- ========================================================= -->
+    <nav id="main-nav" class="flex items-center gap-2.5 overflow-x-auto pb-1" role="tablist" aria-label="Learning Sections">
+      <button type="button" role="tab" aria-selected="true" aria-controls="panel-learn" id="tab-learn" class="nav-tab active" onclick="switchTab('learn')">
+        <i data-lucide="book-open" class="w-4 h-4 text-cyan-400"></i>
+        <span>LEARN</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="panel-explore" id="tab-explore" class="nav-tab" onclick="switchTab('explore')">
+        <i data-lucide="compass" class="w-4 h-4 text-violet-400"></i>
+        <span>EXPLORE</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="panel-visual" id="tab-visual" class="nav-tab" onclick="switchTab('visual')">
+        <i data-lucide="activity" class="w-4 h-4 text-amber-400"></i>
+        <span>VISUALISATION</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="panel-lesson" id="tab-lesson" class="nav-tab" onclick="switchTab('lesson')">
+        <i data-lucide="clipboard-list" class="w-4 h-4 text-emerald-400"></i>
+        <span>LESSON PLAN</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="panel-quiz" id="tab-quiz" class="nav-tab ml-auto" onclick="switchTab('quiz')">
+        <i data-lucide="trophy" class="w-4 h-4 text-pink-400"></i>
+        <span>QUIZ ARENA</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- MAIN WORKSPACE                                            -->
+    <!-- ========================================================= -->
+    <main id="workspace">
+
+      <!-- TAB 1: LEARN -->
+      <section id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" class="tab-panel active">
+        <div class="glass-card p-6 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4" style="border-color: var(--border-subtle);">
+            <div>
+              <span class="font-mono-num text-xs font-bold uppercase tracking-widest text-amber-600 dark:text-amber-300">Core Concept • The Golden Rule</span>
+              <h2 class="font-display font-extrabold text-2xl sm:text-3xl mt-1">Two Digit Teams: 0–4 vs 5–9</h2>
+            </div>
+            <button type="button" onclick="speakRuleOverview()" class="btn-glow-gold inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-mono-num text-xs font-bold uppercase">
+              <i data-lucide="volume-2" class="w-4 h-4"></i>
+              <span>Explain Rule (EN / TE)</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="glass-card tilt-card card-cyan p-6">
+              <div class="tilt-glare"></div>
+              <div class="tilt-content space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-600 dark:text-cyan-300 font-mono-num text-xs font-bold uppercase">Less than 5</span>
+                    <h3 class="font-display font-extrabold text-xl mt-2">Team Chill: 0, 1, 2, 3, 4</h3>
+                  </div>
+                  <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-600 dark:text-cyan-300 font-mono-num font-bold text-xl">=</div>
+                </div>
+                <p class="text-sm sm:text-base" style="color: var(--text-muted);">
+                  If the digit <strong>just to the right</strong> of your underlined rounding place is <strong>0, 1, 2, 3, or 4</strong>:
+                </p>
+                <div class="p-3.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35 font-semibold text-sm">
+                  No change in the rounding place! All right-side digits become 0.
+                </div>
+                <p class="telugu-text text-sm font-medium" style="color: var(--text-muted);">
+                  కుడివైపు అంకె 0, 1, 2, 3, 4 అయితే — రౌండింగ్ స్థానంలో మార్పు ఉండదు! కుడివైపు అంకెలు 0 అవుతాయి.
+                </p>
+              </div>
+            </div>
+
+            <div class="glass-card tilt-card card-magenta p-6">
+              <div class="tilt-glare"></div>
+              <div class="tilt-content space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-600 dark:text-pink-300 font-mono-num text-xs font-bold uppercase">5 or Greater</span>
+                    <h3 class="font-display font-extrabold text-xl mt-2">Team Boost: 5, 6, 7, 8, 9</h3>
+                  </div>
+                  <div class="w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-600 dark:text-amber-300 font-mono-num font-bold text-lg">+1</div>
+                </div>
+                <p class="text-sm sm:text-base" style="color: var(--text-muted);">
+                  If the digit <strong>just to the right</strong> of your underlined rounding place is <strong>5, 6, 7, 8, or 9</strong>:
+                </p>
+                <div class="p-3.5 rounded-xl bg-pink-500/15 border border-pink-400/35 font-semibold text-sm">
+                  Add +1 to the rounding place! All right-side digits become 0.
+                </div>
+                <p class="telugu-text text-sm font-medium" style="color: var(--text-muted);">
+                  కుడివైపు అంకె 5, 6, 7, 8, 9 అయితే — రౌండింగ్ స్థానానికి +1 కలపండి! కుడివైపు అంకెలు 0 అవుతాయి.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Neighbor Digit Tester -->
+        <div class="glass-card card-violet p-6 sm:p-8 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="font-mono-num text-xs font-bold uppercase tracking-widest text-violet-600 dark:text-violet-300">Interactive Activity</span>
+              <h2 class="font-display font-extrabold text-2xl mt-1">Neighbor Digit Tester (0–9)</h2>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/40 font-mono-num text-xs font-bold text-violet-700 dark:text-violet-200">Tap Any Digit</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5" id="decider-digits">
+            <button type="button" class="digit-pill" onclick="pickDeciderDigit(0)">0</button>
+            <button type="button" class="digit-pill" onclick="pickDeciderDigit(1)">1</button>
+            <button type="button" class="digit-pill" onclick="pickDeciderDigit(2)">2</button>
+            <button type="button" class="digit-pill" onclick="pickDeciderDigit(3)">3</button>
+            <button type="button" class="digit-pill" onclick="pickDeciderDigit(4)">4</button>
+            <button type="button" class="digit-pill" onclick="pickDeciderDigit(5)">5</button>
+            <button type="button" class="digit-pill selected-boost" onclick="pickDeciderDigit(6)">6</button>
+            <button type="button" class="digit-pill" onclick="pickDeciderDigit(7)">7</button>
+            <button type="button" class="digit-pill" onclick="pickDeciderDigit(8)">8</button>
+            <button type="button" class="digit-pill" onclick="pickDeciderDigit(9)">9</button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-5 p-5 inset-panel" aria-live="polite">
+            <div id="decider-num" class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-300 to-pink-500 text-slate-950 font-display font-black text-4xl flex items-center justify-center shadow-lg shrink-0">6</div>
+            <div class="flex-1 text-center sm:text-left">
+              <div id="decider-verdict-en" class="font-display font-bold text-lg">
+                6 is 5 or greater → Team Boost! Add +1 to the rounding digit.
+              </div>
+              <p id="decider-verdict-te" class="telugu-text text-sm sm:text-base mt-1" style="color: var(--text-muted);">
+                6 అనేది 5 లేదా అంతకంటే పెద్దది → రౌండింగ్ స్థానానికి +1 కలపండి!
+              </p>
+            </div>
+            <button type="button" onclick="speakDeciderDigit()" class="btn-glow-cyan inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-mono-num text-xs font-bold uppercase shrink-0">
+              <i data-lucide="volume-2" class="w-4 h-4"></i>
+              <span>Hear</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-Step Comic Strip -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <article class="glass-card tilt-card card-cyan p-6">
+            <div class="tilt-glare"></div>
+            <div class="tilt-content space-y-2.5">
+              <span class="inline-block px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 font-mono-num text-xs font-bold uppercase">Step 1</span>
+              <h3 class="font-display font-bold text-lg">Underline Rounding Place</h3>
+              <p class="text-sm" style="color: var(--text-muted);">Find the place asked in the question (Tens, Hundreds, or Thousands) and draw a line under it.</p>
+              <p class="telugu-text text-xs sm:text-sm" style="color: var(--text-subtle);">అడిగిన స్థానం (పదులు / వందలు / వేలు) కింద గీత గీయండి.</p>
+            </div>
+          </article>
+          <article class="glass-card tilt-card card-gold p-6">
+            <div class="tilt-glare"></div>
+            <div class="tilt-content space-y-2.5">
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-300 font-mono-num text-xs font-bold uppercase">Step 2</span>
+              <h3 class="font-display font-bold text-lg">Check Right Neighbor</h3>
+              <p class="text-sm" style="color: var(--text-muted);">Look ONLY at the digit immediately to its right. Is it 0–4 (stay same) or 5–9 (add +1)?</p>
+              <p class="telugu-text text-xs sm:text-sm" style="color: var(--text-subtle);">దాని పక్కనే కుడివైపు ఉన్న అంకెను చూడండి (0–4 మార్పు లేదు, 5–9 అయితే +1).</p>
+            </div>
+          </article>
+          <article class="glass-card tilt-card card-emerald p-6">
+            <div class="tilt-glare"></div>
+            <div class="tilt-content space-y-2.5">
+              <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 font-mono-num text-xs font-bold uppercase">Step 3</span>
+              <h3 class="font-display font-bold text-lg">Right Becomes Zero!</h3>
+              <p class="text-sm" style="color: var(--text-muted);">Keep left digits unchanged, apply +0 or +1 to the underlined digit, and turn all right-side digits to 0.</p>
+              <p class="telugu-text text-xs sm:text-sm" style="color: var(--text-subtle);">ఎడమ అంకెలు అలాగే ఉంటాయి, కుడివైపు ఉన్న అన్ని అంకెలు 0 అవుతాయి.</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Comparison Table for 1,346 -->
+        <div class="glass-card card-gold p-6 sm:p-8 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="font-mono-num text-xs font-bold uppercase tracking-widest text-amber-600 dark:text-amber-300">Important Example</span>
+              <h2 class="font-display font-extrabold text-2xl mt-1">Watch One Number (1,346) Round Three Ways!</h2>
+            </div>
+            <button type="button" onclick="speakComparisonTable()" class="btn-glow-cyan inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-mono-num text-xs font-bold uppercase">
+              <i data-lucide="volume-2" class="w-4 h-4"></i>
+              <span>Hear Comparison</span>
+            </button>
+          </div>
+          <div class="overflow-x-auto rounded-xl border" style="border-color: var(--border-subtle);">
+            <table class="ai-table">
+              <thead>
+                <tr>
+                  <th>Target Place</th>
+                  <th>Underlined Digit</th>
+                  <th>Right Neighbor Checked</th>
+                  <th>Rule Applied</th>
+                  <th>Rounded Answer</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="text-sky-600 dark:text-cyan-300 font-bold">Nearest 10</td>
+                  <td>1,3<strong class="underline decoration-amber-500 decoration-2">4</strong>6 (4 in Tens)</td>
+                  <td>6 (Ones)</td>
+                  <td>6 ≥ 5 → Add +1 to 4</td>
+                  <td><strong class="text-emerald-600 dark:text-emerald-300 font-mono-num text-lg">1,350</strong></td>
+                </tr>
+                <tr>
+                  <td class="text-violet-600 dark:text-purple-300 font-bold">Nearest 100</td>
+                  <td>1,<strong class="underline decoration-amber-500 decoration-2">3</strong>46 (3 in Hundreds)</td>
+                  <td>4 (Tens)</td>
+                  <td>4 &lt; 5 → No change to 3</td>
+                  <td><strong class="text-emerald-600 dark:text-emerald-300 font-mono-num text-lg">1,300</strong></td>
+                </tr>
+                <tr>
+                  <td class="text-pink-600 dark:text-fuchsia-300 font-bold">Nearest 1,000</td>
+                  <td><strong class="underline decoration-amber-500 decoration-2">1</strong>,346 (1 in Thousands)</td>
+                  <td>3 (Hundreds)</td>
+                  <td>3 &lt; 5 → No change to 1</td>
+                  <td><strong class="text-emerald-600 dark:text-emerald-300 font-mono-num text-lg">1,000</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: EXPLORE -->
+      <section id="panel-explore" role="tabpanel" aria-labelledby="tab-explore" class="tab-panel">
+        <div class="glass-card p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono-num text-xs font-bold uppercase tracking-wider mr-1" style="color: var(--text-subtle);">Rounding Place:</span>
+            <button type="button" id="explore-mode-10" onclick="setExplorePlace(10)" class="mode-pill active">Nearest 10</button>
+            <button type="button" id="explore-mode-100" onclick="setExplorePlace(100)" class="mode-pill">Nearest 100</button>
+            <button type="button" id="explore-mode-1000" onclick="setExplorePlace(1000)" class="mode-pill">Nearest 1,000</button>
+          </div>
+          <button type="button" onclick="playConceptAnimation(appState.explorePlace)" class="btn-glow-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-mono-num text-xs font-bold uppercase">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>Animate Steps</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-8 glass-card card-violet p-6 space-y-6">
+            <div>
+              <span id="explore-badge" class="inline-block px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 font-mono-num text-xs font-bold uppercase text-cyan-600 dark:text-cyan-300">Rounding Place: Tens • Check: Ones</span>
+              <h2 id="explore-title" class="font-display font-extrabold text-2xl sm:text-3xl mt-2">Round Off to the Nearest 10</h2>
+            </div>
+
+            <div class="space-y-2">
+              <div class="font-mono-num text-xs font-bold uppercase tracking-wider" style="color: var(--text-subtle);">Source Lesson Examples (Tap Any Number)</div>
+              <div class="flex flex-wrap gap-2" id="explore-chips"></div>
+            </div>
+
+            <div class="flex flex-wrap items-end gap-3">
+              <div class="flex-1 min-w-[200px]">
+                <label id="explore-input-label" for="explore-custom-input" class="block font-mono-num text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-subtle);">Try Your Own Number (10 – 999,999)</label>
+                <input type="number" id="explore-custom-input" min="10" max="999999" value="1346" oninput="clearExploreError()" class="w-full min-h-[46px] px-4 rounded-xl inset-panel font-mono-num font-bold text-lg focus:outline-none focus:border-cyan-400" style="color: var(--text-main);">
+              </div>
+              <button type="button" onclick="applyExploreCustomNumber()" class="btn-glow-gold min-h-[46px] px-6 rounded-xl font-mono-num text-xs font-bold uppercase">Round It!</button>
+            </div>
+            <div id="explore-err" class="font-mono-num text-xs font-bold text-rose-500 min-h-[1em]" aria-live="polite"></div>
+
+            <div class="p-5 inset-panel space-y-5">
+              <div class="flex flex-wrap gap-2" id="explore-steps">
+                <button type="button" class="step-pill active" onclick="setConceptStep(appState.explorePlace, 1)">1. Underline</button>
+                <button type="button" class="step-pill" onclick="setConceptStep(appState.explorePlace, 2)">2. Check Right</button>
+                <button type="button" class="step-pill" onclick="setConceptStep(appState.explorePlace, 3)">3. Apply Rule</button>
+                <button type="button" class="step-pill" onclick="setConceptStep(appState.explorePlace, 4)">4. Final Zeros</button>
+              </div>
+
+              <div class="digit-theater" id="explore-theater"></div>
+
+              <div id="explore-result" class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border" style="border-color: var(--glass-border); background: var(--glass-bg);"></div>
+
+              <div class="p-4 rounded-xl border" style="border-color: var(--border-subtle); background: var(--glass-bg);">
+                <h3 id="explore-nl-title" class="font-mono-num text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-cyan-300 mb-2">Animated Number Line Jump</h3>
+                <svg id="explore-nl" class="w-full h-32 block" viewBox="0 0 600 125" aria-label="Number line showing rounding jump"></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Captain Roundo Bilingual Guide -->
+          <aside class="lg:col-span-4 glass-card tilt-card card-cyan p-6">
+            <div class="tilt-glare"></div>
+            <div class="tilt-content space-y-5">
+              <div class="flex items-center gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 via-sky-500 to-purple-600 p-0.5 shrink-0 shadow-lg">
+                  <svg class="w-full h-full rounded-[14px] bg-[#0c122e]" viewBox="0 0 80 80" aria-hidden="true">
+                    <circle cx="40" cy="40" r="32" fill="rgba(6,182,212,0.18)" stroke="#22d3ee" stroke-width="2.5"/>
+                    <rect x="20" y="28" width="16" height="12" rx="4" fill="#0f172a" stroke="#fbbf24" stroke-width="2.5"/>
+                    <rect x="44" y="28" width="16" height="12" rx="4" fill="#0f172a" stroke="#fbbf24" stroke-width="2.5"/>
+                    <line x1="36" y1="34" x2="44" y2="34" stroke="#fbbf24" stroke-width="2.5"/>
+                    <circle cx="28" cy="34" r="3" fill="#22d3ee"/>
+                    <circle cx="52" cy="34" r="3" fill="#22d3ee"/>
+                    <path d="M28 52 Q40 60 52 52" fill="none" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-300 font-mono-num text-[11px] font-bold uppercase">AI Guide</span>
+                  <h3 class="font-display font-extrabold text-xl mt-0.5">Captain Roundo</h3>
+                </div>
+              </div>
+
+              <div class="space-y-3" aria-live="polite">
+                <div class="p-4 rounded-xl bg-sky-500/12 border border-sky-400/35 space-y-1.5">
+                  <span class="inline-block px-2 py-0.5 rounded-full bg-sky-500 text-white font-mono-num text-[10px] font-bold uppercase">English</span>
+                  <p id="explore-bubble-en" class="text-sm leading-relaxed"></p>
+                </div>
+                <div class="p-4 rounded-xl bg-pink-500/12 border border-pink-400/35 space-y-1.5">
+                  <span class="inline-block px-2 py-0.5 rounded-full bg-pink-500 text-white font-mono-num text-[10px] font-bold uppercase">తెలుగు (Telugu)</span>
+                  <p id="explore-bubble-te" class="telugu-text text-sm leading-relaxed"></p>
+                </div>
+              </div>
+
+              <button type="button" onclick="speakConcept(appState.explorePlace)" class="btn-glow-cyan w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-mono-num text-xs font-bold uppercase">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                <span>Hear Voiceover (EN / TE)</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB 3: VISUALISATION -->
+      <section id="panel-visual" role="tabpanel" aria-labelledby="tab-visual" class="tab-panel">
+        <div class="glass-card card-gold p-6 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="font-mono-num text-xs font-bold uppercase tracking-widest text-amber-600 dark:text-amber-300">Live Visual Lab</span>
+              <h2 class="font-display font-extrabold text-2xl sm:text-3xl mt-1">Side-by-Side Number Line Visualiser</h2>
+              <p class="text-sm mt-1" style="color: var(--text-muted);">Compare how any number jumps to the nearest <strong>10</strong>, <strong>100</strong>, and <strong>1,000</strong> simultaneously!</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="number" id="visual-input" min="1000" max="999999" value="1346" class="w-40 min-h-[44px] px-4 rounded-xl inset-panel font-mono-num font-bold text-base focus:outline-none focus:border-amber-400" style="color: var(--text-main);">
+              <button type="button" onclick="renderVisualLab()" class="btn-glow-gold min-h-[44px] px-5 rounded-xl font-mono-num text-xs font-bold uppercase">Visualise</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <span class="font-mono-num text-xs self-center mr-1" style="color: var(--text-subtle);">Presets:</span>
+            <button type="button" onclick="setVisualNum(1346)" class="chip-btn text-xs min-h-[36px] py-1">1,346</button>
+            <button type="button" onclick="setVisualNum(2388)" class="chip-btn text-xs min-h-[36px] py-1">2,388</button>
+            <button type="button" onclick="setVisualNum(2988)" class="chip-btn text-xs min-h-[36px] py-1">2,988</button>
+            <button type="button" onclick="setVisualNum(10145)" class="chip-btn text-xs min-h-[36px] py-1">10,145</button>
+            <button type="button" onclick="setVisualNum(92407)" class="chip-btn text-xs min-h-[36px] py-1">92,407</button>
+            <button type="button" onclick="setVisualNum(783093)" class="chip-btn text-xs min-h-[36px] py-1">783,093</button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-5">
+            <div class="glass-card card-cyan p-5">
+              <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                <h3 class="font-display font-bold text-lg text-sky-600 dark:text-cyan-300">Nearest 10 Jump</h3>
+                <span id="vis-res-10" class="font-mono-num font-bold text-sm px-3 py-1 rounded-full bg-cyan-500/20 text-sky-700 dark:text-cyan-200"></span>
+              </div>
+              <svg id="vis-nl-10" class="w-full h-32 block" viewBox="0 0 600 125"></svg>
+            </div>
+
+            <div class="glass-card card-violet p-5">
+              <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                <h3 class="font-display font-bold text-lg text-violet-600 dark:text-purple-300">Nearest 100 Jump</h3>
+                <span id="vis-res-100" class="font-mono-num font-bold text-sm px-3 py-1 rounded-full bg-violet-500/20 text-violet-700 dark:text-purple-200"></span>
+              </div>
+              <svg id="vis-nl-100" class="w-full h-32 block" viewBox="0 0 600 125"></svg>
+            </div>
+
+            <div class="glass-card card-magenta p-5">
+              <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                <h3 class="font-display font-bold text-lg text-pink-600 dark:text-fuchsia-300">Nearest 1,000 Jump</h3>
+                <span id="vis-res-1000" class="font-mono-num font-bold text-sm px-3 py-1 rounded-full bg-pink-500/20 text-pink-700 dark:text-fuchsia-200"></span>
+              </div>
+              <svg id="vis-nl-1000" class="w-full h-32 block" viewBox="0 0 600 125"></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LESSON PLAN -->
+      <section id="panel-lesson" role="tabpanel" aria-labelledby="tab-lesson" class="tab-panel">
+        <div class="glass-card card-emerald p-6 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4" style="border-color: var(--border-subtle);">
+            <div>
+              <span class="font-mono-num text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-300">SCERT Telangana • Classes VI–VIII (45 Minutes)</span>
+              <h2 class="font-display font-extrabold text-2xl sm:text-3xl mt-1">Teacher Lesson Plan: Round Off Numbers</h2>
+            </div>
+            <button type="button" onclick="window.print()" class="btn-glow-cyan inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-mono-num text-xs font-bold uppercase">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Print Lesson Plan</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="p-5 inset-panel space-y-2.5">
+              <h3 class="font-display font-bold text-lg text-emerald-600 dark:text-emerald-300">1. Learning Objectives</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1.5" style="color: var(--text-muted);">
+                <li>Identify the rounding place (Tens, Hundreds, Thousands) and its immediate right neighbor.</li>
+                <li>Apply the Golden Rule: 0–4 (Team Chill: no change) vs 5–9 (Team Boost: +1).</li>
+                <li>Round 4-, 5-, and 6-digit numbers to the nearest 10, 100, and 1,000 accurately.</li>
+                <li>Interpret rounding visually using midpoints on a number line.</li>
+              </ul>
+            </div>
+
+            <div class="p-5 inset-panel space-y-2.5">
+              <h3 class="font-display font-bold text-lg text-amber-600 dark:text-amber-300">2. Key Concepts &amp; Golden Rule</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1.5" style="color: var(--text-muted);">
+                <li><strong>Nearest 10:</strong> Underline Tens, check Ones digit.</li>
+                <li><strong>Nearest 100:</strong> Underline Hundreds, check Tens digit.</li>
+                <li><strong>Nearest 1,000:</strong> Underline Thousands, check Hundreds digit.</li>
+                <li><strong>Golden Rule:</strong> Neighbor &lt; 5 → Stay Same; ≥ 5 → Add +1; all right digits become <strong>0</strong>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="p-5 inset-panel space-y-3">
+            <h3 class="font-display font-bold text-lg text-sky-600 dark:text-cyan-300">3. Teaching-Learning Activities (45-Minute Period)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+              <div class="p-4 rounded-xl border" style="border-color: var(--border-subtle); background: var(--glass-bg);">
+                <div class="font-mono-num text-xs text-sky-600 dark:text-cyan-300 font-bold uppercase mb-1">Introduction</div>
+                <p style="color: var(--text-muted);">Connect with real-life bills and distances. Introduce <strong>Team Chill (0–4)</strong> vs <strong>Team Boost (5–9)</strong>.</p>
+              </div>
+              <div class="p-4 rounded-xl border" style="border-color: var(--border-subtle); background: var(--glass-bg);">
+                <div class="font-mono-num text-xs text-violet-600 dark:text-purple-300 font-bold uppercase mb-1">Guided Practice</div>
+                <p style="color: var(--text-muted);">Work through <strong>1,346</strong> rounded three ways (1,350 / 1,300 / 1,000) using the 4-step Digit Theater.</p>
+              </div>
+              <div class="p-4 rounded-xl border" style="border-color: var(--border-subtle); background: var(--glass-bg);">
+                <div class="font-mono-num text-xs text-amber-600 dark:text-amber-300 font-bold uppercase mb-1">Visual Demo</div>
+                <p style="color: var(--text-muted);">Show midpoint jumps in the <strong>VISUALISATION</strong> tab for 2,388, 2,988, and 10,145.</p>
+              </div>
+              <div class="p-4 rounded-xl border" style="border-color: var(--border-subtle); background: var(--glass-bg);">
+                <div class="font-mono-num text-xs text-pink-600 dark:text-fuchsia-300 font-bold uppercase mb-1">Group Activity</div>
+                <p style="color: var(--text-muted);">Pair challenge in the <strong>QUIZ ARENA</strong> with instant bilingual feedback and streak scoring.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="p-5 inset-panel space-y-2">
+              <h3 class="font-display font-bold text-lg text-violet-600 dark:text-purple-300">4. Formative Assessment Questions</h3>
+              <ol class="list-decimal pl-5 text-sm space-y-1" style="color: var(--text-muted);">
+                <li>Round <strong>2,388</strong> to the nearest 10 and nearest 100.</li>
+                <li>Round <strong>10,145</strong> to the nearest 1,000.</li>
+                <li>Round <strong>92,407</strong> to the nearest 100.</li>
+                <li>Round <strong>783,893</strong> to the nearest 1,000.</li>
+              </ol>
+            </div>
+            <div class="p-5 inset-panel space-y-2">
+              <h3 class="font-display font-bold text-lg text-pink-600 dark:text-fuchsia-300">5. Homework</h3>
+              <p class="text-sm" style="color: var(--text-muted);">Collect 5 real-life numbers (bills, distance, population) and round each to the nearest <strong>10</strong>, <strong>100</strong>, and <strong>1,000</strong>.</p>
+              <p class="telugu-text text-xs sm:text-sm pt-1" style="color: var(--text-subtle);">మీ నిత్య జీవితంలో కనిపించే 5 సంఖ్యలను సేకరించి, వాటిని దగ్గరి 10, 100, మరియు 1,000 లకు రౌండ్ ఆఫ్ చేయండి.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: QUIZ ARENA -->
+      <section id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="tab-panel">
+        <div class="glass-card card-magenta p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="font-mono-num text-xs font-bold uppercase tracking-widest text-pink-600 dark:text-fuchsia-300">15-Question Bank</span>
+              <h2 class="font-display font-extrabold text-2xl sm:text-3xl mt-1">Cosmic Quiz Arena</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span id="quiz-progress-text" class="px-3.5 py-1.5 rounded-full inset-panel font-mono-num text-xs font-bold">Question 1 / 10</span>
+              <span id="quiz-score-text" class="px-3.5 py-1.5 rounded-full bg-amber-400/20 border border-amber-400/45 font-mono-num text-xs font-bold text-amber-700 dark:text-amber-200">Score: 0</span>
+              <span id="quiz-streak-text" class="px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 font-mono-num text-xs font-bold text-emerald-700 dark:text-emerald-200">Streak: 0</span>
+            </div>
+          </div>
+
+          <div class="w-full h-3 rounded-full inset-panel overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 transition-all duration-300" style="width: 10%"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="font-mono-num text-xs font-bold uppercase mr-1" style="color: var(--text-subtle);">Filter:</span>
+            <button type="button" id="qfilter-all" onclick="setQuizFilter('all')" class="mode-pill active">All</button>
+            <button type="button" id="qfilter-10" onclick="setQuizFilter('10')" class="mode-pill">Nearest 10</button>
+            <button type="button" id="qfilter-100" onclick="setQuizFilter('100')" class="mode-pill">Nearest 100</button>
+            <button type="button" id="qfilter-1000" onclick="setQuizFilter('1000')" class="mode-pill">Nearest 1000</button>
+          </div>
+        </div>
+
+        <div class="glass-card-strong p-6 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span id="quiz-badge" class="px-3.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 font-mono-num text-xs font-bold uppercase text-sky-700 dark:text-cyan-200">Nearest 10</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="toggleQuizHint()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/45 font-mono-num text-xs font-bold uppercase transition text-amber-700 dark:text-amber-200">
+                <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                <span>Show Hint</span>
+              </button>
+              <button type="button" onclick="speakQuizQuestion()" class="btn-glow-cyan inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-mono-num text-xs font-bold uppercase">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                <span>Read Question</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h3 id="quiz-prompt-en" class="font-display font-extrabold text-2xl sm:text-3xl"></h3>
+            <p id="quiz-prompt-te" class="telugu-text text-base mt-1 font-medium" style="color: var(--text-muted);"></p>
+          </div>
+
+          <div id="quiz-hint-theater" class="digit-theater inset-panel" style="display: none;"></div>
+
+          <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+          <div id="quiz-feedback" class="quiz-feedback p-4 rounded-2xl" aria-live="polite">
+            <strong id="quiz-fb-title" class="font-display text-lg"></strong>
+            <div id="quiz-fb-en" class="text-sm"></div>
+            <div id="quiz-fb-te" class="telugu-text text-sm font-medium"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button type="button" id="quiz-reset-btn" onclick="resetQuiz(this)" class="btn-soft px-5 py-2.5 rounded-xl font-mono-num text-xs font-bold uppercase">Reset Arena</button>
+            <button type="button" id="quiz-next-btn" onclick="nextQuizQuestion()" class="btn-glow-primary inline-flex items-center gap-2 px-6 py-3 rounded-xl font-mono-num text-xs font-bold uppercase">
+              <span>Next Question</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- 4. FOOTER                                                 -->
+    <!-- ========================================================= -->
+    <footer class="glass-card p-6 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <div class="font-display font-extrabold text-base tracking-wide">
+          Prepared by <span class="text-amber-600 dark:text-amber-300">RAVI KUMAR AGUNOOR</span> | TGT MATHEMATICS | 8333966609
+        </div>
+        <div class="font-mono-num text-xs text-sky-600 dark:text-cyan-300 mt-1">
+          MATHEMATICS WITH AI • Learn Smart. Think Deep. • Explore • Visualize • Practise • Master
+        </div>
+      </div>
+      <div class="text-xs max-w-xs sm:text-right" style="color: var(--text-subtle);">
+        Interactive Bilingual Math Platform for Classes VI–X
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /* ============================================================
+       STATE & SOURCE DATA
+       ============================================================ */
+    const SOURCE_EXAMPLES = {
+      10: [1346, 2388, 10145, 92407, 783093],
+      100: [1346, 2388, 10145, 92407, 783093],
+      1000: [1346, 2988, 10145, 92407, 783893]
+    };
+
+    const PLACE_NAMES_EN = ['Ones', 'Tens', 'Hundreds', 'Thousands', 'Ten Thousands', 'Lakhs'];
+    const PLACE_SHORT = ['O', 'T', 'H', 'Th', 'T.Th', 'L'];
+    const PLACE_NAMES_TE = ['ఒకట్ల', 'పదుల', 'వందల', 'వేల', 'పదివేల', 'లక్షల'];
+
+    const appState = {
+      activeTab: 'learn',
+      explorePlace: 10,
+      voiceLang: 'both',
+      voiceRate: 1.0,
+      sfxEnabled: true,
+      deciderDigit: 6,
+      concepts: {
+        10: { num: 1346, step: 4, timer: null },
+        100: { num: 1346, step: 4, timer: null },
+        1000: { num: 1346, step: 4, timer: null }
+      },
+      quiz: {
+        filter: 'all',
+        index: 0,
+        score: 0,
+        streak: 0,
+        answered: false,
+        hintShown: false,
+        items: []
+      }
+    };
+
+    const QUIZ_BANK = [
+      { num: 1346, place: 10, answer: 1350, options: [1340, 1350, 1300, 1346] },
+      { num: 2388, place: 10, answer: 2390, options: [2380, 2390, 2400, 2388] },
+      { num: 10145, place: 10, answer: 10150, options: [10140, 10150, 10100, 10200] },
+      { num: 92407, place: 10, answer: 92410, options: [92400, 92410, 92420, 92500] },
+      { num: 783093, place: 10, answer: 783090, options: [783090, 783100, 783080, 783000] },
+      { num: 1346, place: 100, answer: 1300, options: [1300, 1400, 1350, 1000] },
+      { num: 2388, place: 100, answer: 2400, options: [2300, 2400, 2390, 2000] },
+      { num: 10145, place: 100, answer: 10100, options: [10100, 10200, 10150, 10000] },
+      { num: 92407, place: 100, answer: 92400, options: [92400, 92500, 92000, 92410] },
+      { num: 783093, place: 100, answer: 783100, options: [783000, 783100, 783090, 784000] },
+      { num: 1346, place: 1000, answer: 1000, options: [1000, 2000, 1300, 1350] },
+      { num: 2988, place: 1000, answer: 3000, options: [2000, 3000, 2900, 2990] },
+      { num: 10145, place: 1000, answer: 10000, options: [10000, 11000, 10100, 10200] },
+      { num: 92407, place: 1000, answer: 92000, options: [92000, 93000, 92400, 90000] },
+      { num: 783893, place: 1000, answer: 784000, options: [783000, 784000, 783900, 780000] }
+    ];
+
+    /* ============================================================
+       LIGHT / DARK CLASSROOM MODE TOGGLE
+       ============================================================ */
+    function applyTheme(isLight) {
+      document.documentElement.classList.toggle('light-mode', isLight);
+      const lbl = document.getElementById('theme-label');
+      const icon = document.getElementById('theme-icon');
+      if (lbl) lbl.textContent = isLight ? 'Dark' : 'Light';
+      if (icon) {
+        icon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+      renderConcept(appState.explorePlace);
+      renderVisualLab();
+    }
+
+    function toggleTheme() {
+      const nextLight = !document.documentElement.classList.contains('light-mode');
+      try { localStorage.setItem('math_ai_theme', nextLight ? 'light' : 'dark'); } catch (e) {}
+      playSfx('pop');
+      applyTheme(nextLight);
+    }
+
+    /* ============================================================
+       3D TILT CARDS & HERO PARALLAX (Desktop Non-Reduced-Motion)
+       ============================================================ */
+    function initInteractiveMotion() {
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (reduced || !finePointer) return;
+
+      document.querySelectorAll('.tilt-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rx = ((y / rect.height) - 0.5) * -7;
+          const ry = ((x / rect.width) - 0.5) * 7;
+          card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(4px)`;
+          card.style.setProperty('--gx', `${((x / rect.width) * 100).toFixed(1)}%`);
+          card.style.setProperty('--gy', `${((y / rect.height) * 100).toFixed(1)}%`);
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      });
+
+      const hero = document.getElementById('hero-section');
+      if (hero) {
+        const layers = hero.querySelectorAll('.parallax-layer');
+        hero.addEventListener('mousemove', e => {
+          const rect = hero.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / rect.width - 0.5;
+          const ny = (e.clientY - rect.top) / rect.height - 0.5;
+          layers.forEach(layer => {
+            const d = Number(layer.dataset.depth || 12);
+            layer.style.transform = `translate(${(nx * d).toFixed(1)}px, ${(ny * d).toFixed(1)}px)`;
+          });
+        });
+        hero.addEventListener('mouseleave', () => {
+          layers.forEach(layer => { layer.style.transform = ''; });
+        });
+      }
+    }
+
+    /* ============================================================
+       WEB AUDIO SFX
+       ============================================================ */
+    let audioCtx = null;
+    function playSfx(type) {
+      if (!appState.sfxEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (type === 'pop') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now); osc.stop(now + 0.1);
+        } else if (type === 'win') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.start(now); osc.stop(now + 0.35);
+        } else if (type === 'oops') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(170, now + 0.18);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.23);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSfx() {
+      appState.sfxEnabled = !appState.sfxEnabled;
+      const lbl = document.getElementById('sfx-label');
+      if (lbl) lbl.textContent = appState.sfxEnabled ? 'SFX On' : 'SFX Off';
+      if (appState.sfxEnabled) playSfx('pop');
+    }
+
+    /* ============================================================
+       BILINGUAL VOICEOVER ENGINE (SpeechSynthesis)
+       ============================================================ */
+    let availableVoices = [];
+    function refreshVoices() {
+      if ('speechSynthesis' in window) availableVoices = window.speechSynthesis.getVoices() || [];
+    }
+    if ('speechSynthesis' in window) {
+      refreshVoices();
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+
+    function pickBestVoice(langPrefix) {
+      if (!availableVoices.length) refreshVoices();
+      const lower = langPrefix.toLowerCase();
+      if (lower === 'te') return availableVoices.find(v => v.lang.toLowerCase().startsWith('te')) || null;
+      return availableVoices.find(v => v.lang.toLowerCase() === 'en-in')
+        || availableVoices.find(v => v.lang.toLowerCase().startsWith('en'))
+        || null;
+    }
+
+    function updateVoiceStatus(text, isSpeaking) {
+      const st = document.getElementById('voice-status-text');
+      const btn = document.getElementById('global-speak-btn');
+      const lbl = document.getElementById('global-speak-label');
+      if (st) st.textContent = text;
+      if (btn) btn.classList.toggle('speaking', isSpeaking);
+      if (lbl) lbl.textContent = isSpeaking ? 'Speaking…' : 'Play Voiceover';
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      updateVoiceStatus('Voiceover stopped', false);
+    }
+
+    function speakBilingual(enText, teText) {
+      if (!('speechSynthesis' in window)) {
+        updateVoiceStatus('Speech unsupported — read guide cards', false);
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const queue = [];
+      if (appState.voiceLang === 'en' || appState.voiceLang === 'both') queue.push({ text: enText, lang: 'en-IN', label: 'English' });
+      if (appState.voiceLang === 'te' || appState.voiceLang === 'both') queue.push({ text: teText, lang: 'te-IN', label: 'Telugu' });
+      if (!queue.length) return;
+
+      let idx = 0;
+      function speakNext() {
+        if (idx >= queue.length) { updateVoiceStatus('Voiceover finished', false); return; }
+        const item = queue[idx++];
+        const utt = new SpeechSynthesisUtterance(item.text);
+        utt.lang = item.lang;
+        utt.rate = appState.voiceRate;
+        const matched = pickBestVoice(item.lang.slice(0, 2));
+        if (matched) utt.voice = matched;
+        utt.onstart = () => updateVoiceStatus(`Speaking ${item.label}…`, true);
+        utt.onend = speakNext;
+        utt.onerror = speakNext;
+        window.speechSynthesis.speak(utt);
+      }
+      speakNext();
+    }
+
+    function setVoiceLang(lang) {
+      appState.voiceLang = lang;
+      ['both', 'en', 'te'].forEach(id => {
+        const el = document.getElementById(`lang-${id}`);
+        if (!el) return;
+        if (id === lang) {
+          el.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950';
+          el.style.color = '';
+        } else {
+          el.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold transition';
+          el.style.color = 'var(--text-muted)';
+        }
+      });
+      playSfx('pop');
+      stopSpeech();
+    }
+
+    function toggleVoiceSpeed() {
+      appState.voiceRate = appState.voiceRate === 1.0 ? 0.85 : 1.0;
+      const lbl = document.getElementById('speed-label');
+      if (lbl) lbl.textContent = appState.voiceRate === 1.0 ? 'Normal 1.0x' : 'Slow 0.85x';
+      playSfx('pop');
+    }
+
+    function speakActiveTab() {
+      const tab = appState.activeTab;
+      if (tab === 'learn' || tab === 'lesson') speakRuleOverview();
+      else if (tab === 'explore') speakConcept(appState.explorePlace);
+      else if (tab === 'visual') speakComparisonTable();
+      else if (tab === 'quiz') speakQuizQuestion();
+    }
+
+    /* ============================================================
+       NAVIGATION
+       ============================================================ */
+    function startLearning() {
+      switchTab('learn');
+      const nav = document.getElementById('main-nav');
+      if (nav) nav.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      stopSpeech();
+      playSfx('pop');
+      ['learn', 'explore', 'visual', 'lesson', 'quiz'].forEach(id => {
+        const btn = document.getElementById(`tab-${id}`);
+        const panel = document.getElementById(`panel-${id}`);
+        const active = id === tabId;
+        if (btn) { btn.classList.toggle('active', active); btn.setAttribute('aria-selected', active ? 'true' : 'false'); }
+        if (panel) panel.classList.toggle('active', active);
+      });
+      if (tabId === 'visual') renderVisualLab();
+    }
+
+    /* ============================================================
+       LEARN TAB LOGIC
+       ============================================================ */
+    function pickDeciderDigit(d) {
+      appState.deciderDigit = d;
+      playSfx('pop');
+      const wrap = document.getElementById('decider-digits');
+      if (wrap) {
+        wrap.querySelectorAll('.digit-pill').forEach((b, idx) => {
+          b.classList.remove('selected-chill', 'selected-boost');
+          if (idx === d) b.classList.add(d < 5 ? 'selected-chill' : 'selected-boost');
+        });
+      }
+      document.getElementById('decider-num').textContent = String(d);
+      if (d < 5) {
+        document.getElementById('decider-verdict-en').textContent = `${d} is less than 5 → Team Chill! Keep the rounding digit the SAME.`;
+        document.getElementById('decider-verdict-te').textContent = `${d} అనేది 5 కంటే చిన్నది → రౌండింగ్ స్థానంలో మార్పు లేదు!`;
+      } else {
+        document.getElementById('decider-verdict-en').textContent = `${d} is 5 or greater → Team Boost! Add +1 to the rounding digit.`;
+        document.getElementById('decider-verdict-te').textContent = `${d} అనేది 5 లేదా అంతకంటే పెద్దది → రౌండింగ్ స్థానానికి +1 కలపండి!`;
+      }
+    }
+
+    function speakDeciderDigit() {
+      const d = appState.deciderDigit;
+      if (d < 5) {
+        speakBilingual(
+          `Neighbor digit is ${d}. Since ${d} is less than 5, there is no change in the rounding place, and all digits to the right become zero.`,
+          `కుడివైపు అంకె ${d}. ${d} అనేది 5 కంటే చిన్నది కాబట్టి, రౌండింగ్ స్థానంలో మార్పు ఉండదు, కుడివైపు అంకెలు సున్నా అవుతాయి.`
+        );
+      } else {
+        speakBilingual(
+          `Neighbor digit is ${d}. Since ${d} is 5 or greater, add 1 to the rounding place, and all digits to the right become zero.`,
+          `కుడివైపు అంకె ${d}. ${d} అనేది 5 లేదా అంతకంటే పెద్దది కాబట్టి, రౌండింగ్ స్థానానికి 1 కలపండి, కుడివైపు అంకెలు సున్నా అవుతాయి.`
+        );
+      }
+    }
+
+    function speakRuleOverview() {
+      speakBilingual(
+        `Welcome to Mathematics with AI! To round off any number, first underline the rounding place. Next, check the digit just to its right. If it is 0, 1, 2, 3, or 4, keep the rounding digit the same. If it is 5, 6, 7, 8, or 9, add 1 to the rounding digit. Finally, all digits to the right become zero!`,
+        `స్వాగతం! ఒక సంఖ్యను రౌండ్ ఆఫ్ చేయడానికి, ముందుగా అడిగిన స్థానం కింద గీత గీయండి. తర్వాత దాని కుడివైపు ఉన్న అంకెను చూడండి. అది 0, 1, 2, 3, 4 అయితే రౌండింగ్ స్థానంలో మార్పు ఉండదు. అది 5, 6, 7, 8, 9 అయితే రౌండింగ్ స్థానానికి 1 కలపండి. చివరగా కుడివైపు అంకెలన్నీ సున్నా అవుతాయి!`
+      );
+    }
+
+    function speakComparisonTable() {
+      speakBilingual(
+        `Watch how 1,346 rounds three ways! To the nearest 10, look at Ones digit 6, so 1,346 becomes 1,350. To the nearest 100, look at Tens digit 4, so 1,346 becomes 1,300. To the nearest 1,000, look at Hundreds digit 3, so 1,346 becomes 1,000.`,
+        `1346 మూడు విధాలుగా ఎలా మారుతుందో చూడండి! దగ్గరి పదులకు రౌండ్ చేస్తే ఒకట్ల స్థానం 6 కాబట్టి 1350 అవుతుంది. దగ్గరి వందలకు రౌండ్ చేస్తే పదుల స్థానం 4 కాబట్టి 1300 అవుతుంది. దగ్గరి వేలకు రౌండ్ చేస్తే వందల స్థానం 3 కాబట్టి 1000 అవుతుంది.`
+      );
+    }
+
+    /* ============================================================
+       ROUNDING ENGINE & EXPLORE WORKSPACE
+       ============================================================ */
+    function computeRounding(num, place) {
+      const targetPower = place === 10 ? 1 : (place === 100 ? 2 : 3);
+      const checkPower = targetPower - 1;
+      const str = String(num);
+      const len = str.length;
+      const targetIdx = len - 1 - targetPower;
+      const checkIdx = len - 1 - checkPower;
+      const targetDigit = Number(str[targetIdx]);
+      const checkDigit = Number(str[checkIdx]);
+      const isBoost = checkDigit >= 5;
+      const lower = Math.floor(num / place) * place;
+      const upper = lower + place;
+      const midpoint = lower + place / 2;
+      const rounded = isBoost ? upper : lower;
+      return { num, place, str, len, targetPower, checkPower, targetIdx, checkIdx, targetDigit, checkDigit, isBoost, lower, upper, midpoint, rounded };
+    }
+
+    function formatComma(n) { return Number(n).toLocaleString('en-US'); }
+
+    function buildExplanations(info) {
+      const tpEn = PLACE_NAMES_EN[info.targetPower], cpEn = PLACE_NAMES_EN[info.checkPower];
+      const tpTe = PLACE_NAMES_TE[info.targetPower], cpTe = PLACE_NAMES_TE[info.checkPower];
+      if (info.isBoost) {
+        return {
+          en: `Underline ${tpEn} digit ${info.targetDigit}. Look just right at ${cpEn} digit ${info.checkDigit}. Since ${info.checkDigit} is 5 or greater, add +1 to ${info.targetDigit} and turn right digits to zero. Answer: ${formatComma(info.rounded)}!`,
+          te: `${tpTe} స్థానంలోని ${info.targetDigit} కింద గీత గీయండి. కుడివైపు ${cpTe} స్థానంలో ${info.checkDigit} ఉంది. ${info.checkDigit} అనేది 5 లేదా పెద్దది కాబట్టి ${info.targetDigit} కు +1 కలపండి, కుడి అంకెలు 0 అవుతాయి. జవాబు: ${info.rounded}!`
+        };
+      }
+      return {
+        en: `Underline ${tpEn} digit ${info.targetDigit}. Look just right at ${cpEn} digit ${info.checkDigit}. Since ${info.checkDigit} is less than 5, keep ${info.targetDigit} unchanged and turn right digits to zero. Answer: ${formatComma(info.rounded)}!`,
+        te: `${tpTe} స్థానంలోని ${info.targetDigit} కింద గీత గీయండి. కుడివైపు ${cpTe} స్థానంలో ${info.checkDigit} ఉంది. ${info.checkDigit} అనేది 5 కంటే చిన్నది కాబట్టి ${info.targetDigit} మారదు, కుడి అంకెలు 0 అవుతాయి. జవాబు: ${info.rounded}!`
+      };
+    }
+
+    function setExplorePlace(place) {
+      appState.explorePlace = place;
+      [10, 100, 1000].forEach(p => {
+        const btn = document.getElementById(`explore-mode-${p}`);
+        if (btn) btn.classList.toggle('active', p === place);
+      });
+      const badge = document.getElementById('explore-badge');
+      const title = document.getElementById('explore-title');
+      const label = document.getElementById('explore-input-label');
+      const inp = document.getElementById('explore-custom-input');
+      const nlTitle = document.getElementById('explore-nl-title');
+      if (place === 10) {
+        badge.textContent = 'Rounding Place: Tens • Check: Ones';
+        title.textContent = 'Round Off to the Nearest 10';
+        label.textContent = 'Try Your Own Number (10 – 999,999)';
+        inp.min = '10';
+        nlTitle.textContent = 'Animated Number Line Jump (Between Two Tens)';
+      } else if (place === 100) {
+        badge.textContent = 'Rounding Place: Hundreds • Check: Tens';
+        title.textContent = 'Round Off to the Nearest 100';
+        label.textContent = 'Try Your Own Number (100 – 999,999)';
+        inp.min = '100';
+        nlTitle.textContent = 'Animated Number Line Jump (Between Two Hundreds)';
+      } else {
+        badge.textContent = 'Rounding Place: Thousands • Check: Hundreds';
+        title.textContent = 'Round Off to the Nearest 1,000';
+        label.textContent = 'Try Your Own Number (1,000 – 999,999)';
+        inp.min = '1000';
+        nlTitle.textContent = 'Animated Number Line Jump (Between Two Thousands)';
+      }
+      inp.value = String(appState.concepts[place].num);
+      clearExploreError();
+      playSfx('pop');
+      renderConcept(place);
+    }
+
+    function renderConcept(place) {
+      if (place !== appState.explorePlace) return;
+      const state = appState.concepts[place];
+      const info = computeRounding(state.num, place);
+      const step = state.step;
+
+      document.getElementById('explore-chips').innerHTML = SOURCE_EXAMPLES[place]
+        .map(val => `<button type="button" class="chip-btn ${val === state.num ? 'active' : ''}" onclick="selectExample(${place}, ${val})">${formatComma(val)}</button>`)
+        .join('');
+
+      document.querySelectorAll('#explore-steps .step-pill').forEach((p, i) => p.classList.toggle('active', i + 1 === step));
+
+      const finalStr = String(info.rounded);
+      const displayChars = (step >= 3 && finalStr.length > info.str.length) ? finalStr.split('') : info.str.split('');
+      const shift = displayChars.length - info.str.length;
+      let html = '';
+
+      for (let i = 0; i < displayChars.length; i++) {
+        const origIdx = i - shift;
+        const pwr = info.len - 1 - origIdx;
+        const placeShort = PLACE_SHORT[pwr] || 'P';
+        const isTarget = origIdx === info.targetIdx;
+        const isCheck = origIdx === info.checkIdx;
+        const isRight = origIdx > info.targetIdx;
+
+        let shown = displayChars[i];
+        if (step === 4 && isRight) shown = '0';
+        else if (step >= 3 && isTarget && shift === 0) shown = finalStr[i];
+        else if (step < 3 && origIdx >= 0) shown = info.str[origIdx];
+
+        let tileClass = 'digit-tile', tagClass = 'place-tag', barClass = 'underline-bar', caption = 'Left (Same)', callout = '';
+        if (isTarget) {
+          tagClass += ' is-target'; barClass += ' active-target';
+          if (step >= 3 && info.isBoost) { tileClass += ' state-boosted'; callout = '<span class="comic-callout boost">+1!</span>'; caption = 'Rounded!'; }
+          else { tileClass += ' state-target'; caption = step >= 3 ? 'Stays Same' : 'Underline'; }
+        } else if (isCheck) {
+          tagClass += ' is-check';
+          if (step >= 2) {
+            barClass += ' active-check';
+            if (step === 4) { tileClass += ' state-zero'; caption = 'Becomes 0'; }
+            else { tileClass += ' state-check'; callout = `<span class="comic-callout">${info.isBoost ? '≥ 5' : '< 5'}</span>`; caption = info.isBoost ? 'Boost (+1)' : 'Less than 5'; }
+          } else caption = 'Right Neighbor';
+        } else if (isRight) {
+          if (step === 4) { tileClass += ' state-zero'; caption = 'Becomes 0'; }
+          else caption = 'Will → 0';
+        } else if (origIdx < 0) {
+          tileClass += ' state-boosted'; caption = 'Carry!';
+        }
+
+        html += `
+          <div class="digit-col">
+            <span class="${tagClass}">${placeShort}</span>
+            <div class="${tileClass}">${callout}<span>${shown}</span></div>
+            <div class="${barClass}"></div>
+            <span class="role-caption">${caption}</span>
+          </div>`;
+      }
+      document.getElementById('explore-theater').innerHTML = html;
+
+      const badgeText = info.isBoost ? `Neighbor ${info.checkDigit} ≥ 5 → Add +1` : `Neighbor ${info.checkDigit} < 5 → No Change`;
+      document.getElementById('explore-result').innerHTML = `
+        <div class="flex flex-wrap items-center gap-3 font-display font-black text-2xl">
+          <span>${formatComma(info.num)}</span>
+          <span class="text-sky-500">→</span>
+          <span class="px-4 py-1 rounded-xl bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 font-mono-num">${step === 4 ? formatComma(info.rounded) : `? (Step ${step}/4)`}</span>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-mono-num font-bold ${info.isBoost ? 'bg-pink-500/20 text-pink-600 dark:text-fuchsia-200 border border-pink-400/40' : 'bg-cyan-500/20 text-sky-700 dark:text-cyan-200 border border-cyan-400/40'}">${badgeText}</span>`;
+
+      renderNumberLineSVG('explore-nl', info, step);
+      const exp = buildExplanations(info);
+      document.getElementById('explore-bubble-en').textContent = exp.en;
+      document.getElementById('explore-bubble-te').textContent = exp.te;
+    }
+
+    function renderNumberLineSVG(svgId, info, step) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      const xStart = 55, xEnd = 545, span = xEnd - xStart;
+      const ratio = (info.num - info.lower) / info.place;
+      const xPos = xStart + ratio * span;
+      const xMid = xStart + 0.5 * span;
+      const xTarget = info.isBoost ? xEnd : xStart;
+      const arcCtrlX = (xPos + xTarget) / 2;
+
+      const styles = getComputedStyle(document.documentElement);
+      const trackColor = styles.getPropertyValue('--nl-track').trim() || 'rgba(255,255,255,0.35)';
+      const labelColor = styles.getPropertyValue('--nl-label').trim() || '#e2e8f0';
+      const badgeBg = styles.getPropertyValue('--nl-badge-bg').trim() || '#0f172a';
+      const badgeText = styles.getPropertyValue('--nl-badge-text').trim() || '#67e8f9';
+      const badgeStroke = styles.getPropertyValue('--nl-badge-stroke').trim() || '#22d3ee';
+
+      const jumpMarkup = step >= 3 ? `
+        <path d="M ${xPos.toFixed(1)} 68 Q ${arcCtrlX.toFixed(1)} 14 ${xTarget.toFixed(1)} 68"
+              fill="none" stroke="#ec4899" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round"/>
+        <circle cx="${xTarget.toFixed(1)}" cy="68" r="10" fill="#fbbf24" stroke="${labelColor}" stroke-width="2"/>` : '';
+
+      svg.innerHTML = `
+        <line x1="${xStart}" y1="68" x2="${xEnd}" y2="68" stroke="${trackColor}" stroke-width="4" stroke-linecap="round"/>
+        <line x1="${xStart}" y1="54" x2="${xStart}" y2="82" stroke="#06b6d4" stroke-width="4" stroke-linecap="round"/>
+        <line x1="${xMid}" y1="58" x2="${xMid}" y2="78" stroke="#ec4899" stroke-width="3" stroke-linecap="round"/>
+        <line x1="${xEnd}" y1="54" x2="${xEnd}" y2="82" stroke="#7c3aed" stroke-width="4" stroke-linecap="round"/>
+
+        <text x="${xStart}" y="106" text-anchor="middle" font-family="Space Mono, monospace" font-size="14" font-weight="700" fill="${labelColor}">${formatComma(info.lower)}</text>
+        <text x="${xMid}" y="106" text-anchor="middle" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="#ec4899">Mid: ${formatComma(info.midpoint)}</text>
+        <text x="${xEnd}" y="106" text-anchor="middle" font-family="Space Mono, monospace" font-size="14" font-weight="700" fill="${labelColor}">${formatComma(info.upper)}</text>
+
+        ${jumpMarkup}
+
+        <circle cx="${xPos.toFixed(1)}" cy="68" r="8.5" fill="#00b4ff" stroke="#ffffff" stroke-width="2.5"/>
+        <rect x="${(xPos - 44).toFixed(1)}" y="18" width="88" height="24" rx="12" fill="${badgeBg}" stroke="${badgeStroke}" stroke-width="1.8"/>
+        <text x="${xPos.toFixed(1)}" y="34" text-anchor="middle" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="${badgeText}">${formatComma(info.num)}</text>`;
+    }
+
+    function selectExample(place, val) {
+      stopConceptTimer(place);
+      appState.concepts[place].num = val;
+      appState.concepts[place].step = 4;
+      document.getElementById('explore-custom-input').value = String(val);
+      clearExploreError();
+      playSfx('pop');
+      renderConcept(place);
+    }
+
+    function clearExploreError() { document.getElementById('explore-err').textContent = ''; }
+
+    function applyExploreCustomNumber() {
+      const place = appState.explorePlace;
+      const val = Number(document.getElementById('explore-custom-input').value.trim());
+      if (!Number.isInteger(val) || val < place || val > 999999) {
+        document.getElementById('explore-err').textContent = `Please enter a whole number between ${formatComma(place)} and 999,999.`;
+        playSfx('oops'); return;
+      }
+      clearExploreError();
+      stopConceptTimer(place);
+      appState.concepts[place].num = val;
+      appState.concepts[place].step = 1;
+      playConceptAnimation(place);
+    }
+
+    function setConceptStep(place, step) {
+      stopConceptTimer(place);
+      appState.concepts[place].step = step;
+      playSfx('pop');
+      renderConcept(place);
+    }
+
+    function stopConceptTimer(place) {
+      if (appState.concepts[place].timer) { clearInterval(appState.concepts[place].timer); appState.concepts[place].timer = null; }
+    }
+
+    function playConceptAnimation(place) {
+      stopConceptTimer(place);
+      appState.concepts[place].step = 1;
+      renderConcept(place);
+      playSfx('pop');
+      let s = 1;
+      appState.concepts[place].timer = setInterval(() => {
+        s++;
+        if (s > 4) { stopConceptTimer(place); playSfx('win'); return; }
+        appState.concepts[place].step = s;
+        playSfx('pop');
+        renderConcept(place);
+      }, 950);
+    }
+
+    function speakConcept(place) {
+      const exp = buildExplanations(computeRounding(appState.concepts[place].num, place));
+      speakBilingual(exp.en, exp.te);
+    }
+
+    /* ============================================================
+       VISUALISATION LAB
+       ============================================================ */
+    function setVisualNum(n) {
+      document.getElementById('visual-input').value = String(n);
+      playSfx('pop');
+      renderVisualLab();
+    }
+
+    function renderVisualLab() {
+      let num = Number(document.getElementById('visual-input')?.value || 1346);
+      if (!Number.isInteger(num) || num < 1000) num = 1346;
+      if (num > 999999) num = 999999;
+      [10, 100, 1000].forEach(p => {
+        const info = computeRounding(num, p);
+        renderNumberLineSVG(`vis-nl-${p}`, info, 4);
+        const res = document.getElementById(`vis-res-${p}`);
+        if (res) res.textContent = `${formatComma(num)} → ${formatComma(info.rounded)}`;
+      });
+    }
+
+    /* ============================================================
+       QUIZ ARENA
+       ============================================================ */
+    function buildQuizDeck() {
+      const f = appState.quiz.filter;
+      let pool = QUIZ_BANK.filter(q => f === 'all' ? true : String(q.place) === f);
+      pool = pool.slice().sort(() => Math.random() - 0.5);
+      appState.quiz.items = pool.slice(0, 10);
+      appState.quiz.index = 0; appState.quiz.score = 0; appState.quiz.streak = 0;
+      appState.quiz.answered = false; appState.quiz.hintShown = false;
+    }
+
+    function setQuizFilter(f) {
+      appState.quiz.filter = f;
+      ['all', '10', '100', '1000'].forEach(id => {
+        const b = document.getElementById(`qfilter-${id}`);
+        if (b) b.classList.toggle('active', id === f);
+      });
+      buildQuizDeck(); playSfx('pop'); renderQuiz();
+    }
+
+    function renderQuiz() {
+      const qState = appState.quiz;
+      const item = qState.items[qState.index];
+      if (!item) return;
+      const total = qState.items.length;
+      document.getElementById('quiz-progress-text').textContent = `Question ${qState.index + 1} / ${total}`;
+      document.getElementById('quiz-score-text').textContent = `Score: ${qState.score}`;
+      document.getElementById('quiz-streak-text').textContent = `Streak: ${qState.streak}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((qState.index + 1) / total) * 100}%`;
+
+      document.getElementById('quiz-badge').textContent = `Nearest ${formatComma(item.place)}`;
+      document.getElementById('quiz-prompt-en').textContent = `Round off ${formatComma(item.num)} to the nearest ${formatComma(item.place)}:`;
+      const placeTeWord = item.place === 10 ? 'పదులకు' : (item.place === 100 ? 'వందలకు' : 'వేలకు');
+      document.getElementById('quiz-prompt-te').textContent = `${item.num} ను దగ్గరి ${placeTeWord} రౌండ్ ఆఫ్ చేయండి:`;
+
+      const hintTheater = document.getElementById('quiz-hint-theater');
+      hintTheater.style.display = qState.hintShown ? 'flex' : 'none';
+      const info = computeRounding(item.num, item.place);
+      hintTheater.innerHTML = info.str.split('').map((ch, i) => {
+        const pwr = info.len - 1 - i;
+        const isT = i === info.targetIdx, isC = i === info.checkIdx;
+        return `
+          <div class="digit-col">
+            <span class="place-tag ${isT ? 'is-target' : (isC ? 'is-check' : '')}">${PLACE_SHORT[pwr]}</span>
+            <div class="digit-tile ${isT ? 'state-target' : (isC ? 'state-check' : '')}">${ch}</div>
+            <div class="underline-bar ${isT ? 'active-target' : (isC ? 'active-check' : '')}"></div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('quiz-options').innerHTML = item.options
+        .map(opt => `<button type="button" class="quiz-opt-btn" onclick="answerQuiz(${opt}, this)">${formatComma(opt)}</button>`)
+        .join('');
+
+      document.getElementById('quiz-feedback').className = 'quiz-feedback p-4 rounded-2xl';
+      document.getElementById('quiz-next-btn').querySelector('span').textContent = qState.index === total - 1 ? 'Finish & Restart' : 'Next Question';
+    }
+
+    function toggleQuizHint() { appState.quiz.hintShown = !appState.quiz.hintShown; playSfx('pop'); renderQuiz(); }
+
+    function answerQuiz(chosen, btn) {
+      if (appState.quiz.answered) return;
+      appState.quiz.answered = true; appState.quiz.hintShown = true;
+      const item = appState.quiz.items[appState.quiz.index];
+      const exp = buildExplanations(computeRounding(item.num, item.place));
+      const isCorrect = chosen === item.answer;
+
+      document.querySelectorAll('#quiz-options .quiz-opt-btn').forEach(b => {
+        b.disabled = true;
+        const val = Number(b.textContent.replace(/,/g, ''));
+        if (val === item.answer) b.classList.add('is-correct');
+        else if (b === btn && !isCorrect) b.classList.add('is-wrong');
+      });
+
+      if (isCorrect) { appState.quiz.score += 10; appState.quiz.streak += 1; playSfx('win'); }
+      else { appState.quiz.streak = 0; playSfx('oops'); }
+
+      document.getElementById('quiz-score-text').textContent = `Score: ${appState.quiz.score}`;
+      document.getElementById('quiz-streak-text').textContent = `Streak: ${appState.quiz.streak}`;
+      document.getElementById('quiz-hint-theater').style.display = 'flex';
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.className = `quiz-feedback show p-4 rounded-2xl ${isCorrect ? 'good' : 'bad'}`;
+      document.getElementById('quiz-fb-title').textContent = isCorrect ? 'BOOM! Correct! (+10 points)' : `Almost! Correct answer is ${formatComma(item.answer)}.`;
+      document.getElementById('quiz-fb-en').textContent = exp.en;
+      document.getElementById('quiz-fb-te').textContent = exp.te;
+
+      speakBilingual((isCorrect ? 'Great job! ' : 'Nice try! ') + exp.en, (isCorrect ? 'శభాష్! సరియైన జవాబు! ' : 'పర్వాలేదు! ') + exp.te);
+    }
+
+    function nextQuizQuestion() {
+      stopSpeech(); playSfx('pop');
+      if (appState.quiz.index >= appState.quiz.items.length - 1) buildQuizDeck();
+      else { appState.quiz.index += 1; appState.quiz.answered = false; appState.quiz.hintShown = false; }
+      renderQuiz();
+    }
+
+    function resetQuiz(btn) {
+      if (btn.dataset.armed !== 'true') { btn.dataset.armed = 'true'; btn.textContent = 'Click again to reset'; return; }
+      btn.dataset.armed = 'false'; btn.textContent = 'Reset Arena';
+      stopSpeech(); buildQuizDeck(); playSfx('pop'); renderQuiz();
+    }
+
+    function speakQuizQuestion() {
+      const item = appState.quiz.items[appState.quiz.index];
+      if (!item) return;
+      const placeTeWord = item.place === 10 ? 'పదులకు' : (item.place === 100 ? 'వందలకు' : 'వేలకు');
+      speakBilingual(`Round off ${item.num} to the nearest ${item.place}.`, `${item.num} ను దగ్గరి ${placeTeWord} రౌండ్ ఆఫ్ చేయండి.`);
+    }
+
+    /* ============================================================
+       INIT
+       ============================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      let savedLight = false;
+      try { savedLight = localStorage.getItem('math_ai_theme') === 'light'; } catch (e) {}
+      applyTheme(savedLight);
+      initInteractiveMotion();
+      buildQuizDeck();
+      renderQuiz();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>
