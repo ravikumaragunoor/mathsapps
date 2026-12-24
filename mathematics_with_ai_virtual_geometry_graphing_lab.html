@@ -1804,10 +1804,6 @@
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = lang === 'te' ? 'te-IN' : 'en-IN';
       utter.rate = lang === 'te' ? 0.9 : 0.95;
-      const voices = window.speechSynthesis.getVoices();
-      const match = voices.find(v => v.lang.toLowerCase().startsWith(lang === 'te' ? 'te' : 'en-in'))
-                 || voices.find(v => v.lang.toLowerCase().startsWith(lang === 'te' ? 'te' : 'en'));
-      if (match) utter.voice = match;
       window.speechSynthesis.speak(utter);
       showToast(lang === 'te' ? 'తెలుగు వాయిస్‌ఓవర్ ప్లే అవుతోంది...' : 'Playing English voiceover...');
     }
@@ -1818,46 +1814,144 @@
 
     function speakConstructionStep(lang) {
       const c = constructions[activeConst];
-      const textEn = `${c.name}. Step ${constStep}. ${c.steps[constStep - 1]}`;
-      const teMap = {
-        perpBisector: [
-          'అనుకూలమైన పొడవు గల AB రేఖాఖండాన్ని గీయండి.',
-          'A కేంద్రంగా AB లో సగానికంటే ఎక్కువ వ్యాసార్థంతో పైన మరియు కింద చాపాలు గీయండి.',
-          'B కేంద్రంగా అదే వ్యాసార్థంతో ముందు గీసిన చాపాలను P మరియు Q వద్ద ఖండించే చాపాలు గీయండి.',
-          'P మరియు Q ను కలపండి. PQ రేఖ AB కి లంబ సమద్విఖండన రేఖ.'
-        ],
-        angle60: [
-          'O బిందువు నుండి OA కిరణాన్ని గీయండి.',
-          'O కేంద్రంగా OA ను B వద్ద ఖండించే చాపాన్ని గీయండి.',
-          'B కేంద్రంగా అదే వ్యాసార్థంతో మొదటి చాపాన్ని C వద్ద ఖండించండి.',
-          'OC కిరణాన్ని గీయండి. కోణం COA = 60 డిగ్రీలు.'
-        ],
-        angleBisector: [
-          'AOB కోణాన్ని గీయండి.',
-          'O కేంద్రంగా OA ను P వద్ద మరియు OB ను Q వద్ద ఖండించే చాపాన్ని గీయండి.',
-          'P మరియు Q కేంద్రాలతో R వద్ద ఖండించే చాపాలు గీయండి.',
-          'OR ను కలపండి. OR కిరణం AOB కోణాన్ని సమద్విఖండన చేస్తుంది.'
-        ],
-        eqTriangle: [
-          'AB భూమి రేఖాఖండాన్ని గీయండి.',
-          'A కేంద్రంగా AB వ్యాసార్థంతో చాపాన్ని గీయండి.',
-          'B కేంద్రంగా AB వ్యాసార్థంతో C వద్ద ఖండించే చాపాన్ని గీయండి.',
-          'AC మరియు BC లను కలిపి సమబాహు త్రిభుజం ABC ను నిర్మించండి.'
-        ],
-        circleTangent: [
-          'O కేంద్రంతో r వ్యాసార్థం గల వృత్తాన్ని గీయండి.',
-          'వృత్తంపై A బిందువుకు OA వ్యాసార్థాన్ని గీయండి.',
-          'A బిందువు వద్ద OA కు 90 డిగ్రీల లంబ రేఖను గీయండి.',
-          'ఈ లంబ రేఖ XY వృత్తానికి A వద్ద స్పర్శరేఖ.'
-        ]
-      };
+      if (!c) return;
+      const stepText = c.steps[constStep - 1];
       if (lang === 'te') {
-        const teSteps = teMap[c.id];
-        speakText(teSteps && teSteps[constStep - 1] ? teSteps[constStep - 1] : c.steps[constStep - 1], 'te');
+        speakText(`${c.name}. దశ ${constStep}. ${stepText}`, 'te');
       } else {
-        speakText(textEn, 'en');
+        speakText(`${c.name}. Step ${constStep}. ${stepText}`, 'en');
       }
     }
+
+    // ==================== 5. FREEHAND BLACKBOARD ====================
+    const fhCanvas = document.getElementById('fhCanvas');
+    const fhCtx = fhCanvas.getContext('2d');
+    const fhTextInput = document.getElementById('fhTextInput');
+    let fhTool = 'pen';
+    let fhDrawing = false;
+    let fhStart = { x: 0, y: 0 };
+    let fhSnapshot = null;
+
+    function setFhTool(tool) {
+      fhTool = tool;
+      document.querySelectorAll('.fh-tool-btn').forEach(b => {
+        const active = b.getAttribute('data-fh') === tool;
+        b.className = `fh-tool-btn px-3 py-1.5 rounded-xl text-xs font-semibold border ${active ? 'active border-transparent bg-blue-600 text-white' : 'border-slate-200 dark:border-slate-700'}`;
+      });
+      if (tool !== 'text') fhTextInput.classList.add('hidden');
+      fhCanvas.style.cursor = tool === 'text' ? 'text' : tool === 'eraser' ? 'cell' : 'crosshair';
+    }
+
+    function fhClear() {
+      fhCtx.clearRect(0, 0, fhCanvas.width, fhCanvas.height);
+      fhTextInput.classList.add('hidden');
+      showToast('Blackboard cleared');
+    }
+
+    function stampSymbol(sym) {
+      if (fhCanvas.width === 300) resizeCanvas(fhCanvas);
+      const color = document.getElementById('fhColor').value;
+      const size = Math.max(24, parseInt(document.getElementById('fhSize').value, 10) * 8);
+      fhCtx.save();
+      fhCtx.fillStyle = color;
+      fhCtx.font = `bold ${size}px Inter, sans-serif`;
+      fhCtx.fillText(sym, fhCanvas.width / 2 - size / 4, fhCanvas.height / 2 + size / 4);
+      fhCtx.restore();
+      showToast(`Stamped ${sym}`);
+    }
+
+    function fhCommitText() {
+      const val = fhTextInput.value.trim();
+      if (val) {
+        const color = document.getElementById('fhColor').value;
+        const size = Math.max(16, parseInt(document.getElementById('fhSize').value, 10) * 4);
+        const x = parseFloat(fhTextInput.dataset.x) || 20;
+        const y = parseFloat(fhTextInput.dataset.y) || 30;
+        fhCtx.save();
+        fhCtx.fillStyle = color;
+        fhCtx.font = `bold ${size}px Inter, Noto Sans Telugu, sans-serif`;
+        fhCtx.fillText(val, x, y + size * 0.8);
+        fhCtx.restore();
+      }
+      fhTextInput.value = '';
+      fhTextInput.classList.add('hidden');
+    }
+
+    fhTextInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        fhCommitText();
+      } else if (e.key === 'Escape') {
+        fhTextInput.value = '';
+        fhTextInput.classList.add('hidden');
+      }
+    });
+    fhTextInput.addEventListener('blur', fhCommitText);
+
+    function fhPointerDown(e) {
+      if (fhCanvas.width === 300) resizeCanvas(fhCanvas);
+      const p = getCanvasPos(fhCanvas, e);
+      if (fhTool === 'text') {
+        fhTextInput.style.left = Math.min(p.x, fhCanvas.width - 170) + 'px';
+        fhTextInput.style.top = Math.min(p.y, fhCanvas.height - 40) + 'px';
+        fhTextInput.dataset.x = p.x;
+        fhTextInput.dataset.y = p.y;
+        fhTextInput.style.color = document.getElementById('fhColor').value;
+        fhTextInput.classList.remove('hidden');
+        setTimeout(() => fhTextInput.focus(), 10);
+        return;
+      }
+      fhDrawing = true;
+      fhStart = p;
+      const color = document.getElementById('fhColor').value;
+      const width = parseInt(document.getElementById('fhSize').value, 10) || 3;
+      fhCtx.lineCap = 'round';
+      fhCtx.lineJoin = 'round';
+      if (fhTool === 'pen' || fhTool === 'eraser') {
+        fhCtx.strokeStyle = fhTool === 'eraser' ? '#0f172a' : color;
+        fhCtx.lineWidth = fhTool === 'eraser' ? width * 4 : width;
+        fhCtx.beginPath();
+        fhCtx.moveTo(p.x, p.y);
+      } else {
+        fhSnapshot = fhCtx.getImageData(0, 0, fhCanvas.width, fhCanvas.height);
+        fhCtx.strokeStyle = color;
+        fhCtx.lineWidth = width;
+      }
+    }
+
+    function fhPointerMove(e) {
+      if (!fhDrawing) return;
+      const p = getCanvasPos(fhCanvas, e);
+      if (fhTool === 'pen' || fhTool === 'eraser') {
+        fhCtx.lineTo(p.x, p.y);
+        fhCtx.stroke();
+      } else if (fhSnapshot) {
+        fhCtx.putImageData(fhSnapshot, 0, 0);
+        fhCtx.beginPath();
+        if (fhTool === 'line') {
+          fhCtx.moveTo(fhStart.x, fhStart.y);
+          fhCtx.lineTo(p.x, p.y);
+        } else if (fhTool === 'circle') {
+          const r = Math.hypot(p.x - fhStart.x, p.y - fhStart.y);
+          fhCtx.arc(fhStart.x, fhStart.y, r, 0, Math.PI * 2);
+        } else if (fhTool === 'rect') {
+          fhCtx.rect(fhStart.x, fhStart.y, p.x - fhStart.x, p.y - fhStart.y);
+        }
+        fhCtx.stroke();
+      }
+    }
+
+    function fhPointerUp() {
+      fhDrawing = false;
+      fhSnapshot = null;
+    }
+
+    fhCanvas.addEventListener('mousedown', fhPointerDown);
+    fhCanvas.addEventListener('mousemove', fhPointerMove);
+    window.addEventListener('mouseup', fhPointerUp);
+    fhCanvas.addEventListener('touchstart', fhPointerDown, { passive: true });
+    fhCanvas.addEventListener('touchmove', fhPointerMove, { passive: true });
+    window.addEventListener('touchend', fhPointerUp);
 
     // ==================== 6. GUIDED LEARNING ====================
     const lessons = [
