@@ -1,454 +1,692 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Freehand Math Board</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Tesseract.js for Ink-to-Text OCR -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-    <!-- Google Font: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            touch-action: none;
-            overflow: hidden;
-        }
-        /* Grid background styles */
+        body { font-family: 'Inter', sans-serif; overscroll-behavior: none; }
         .bg-grid {
-            background-color: #ffffff;
-            background-image:
-                linear-gradient(to right, #e2e8f0 1px, transparent 1px),
-                linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
-            background-size: 24px 24px;
+            background-image: linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+                              linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+            background-size: 28px 28px;
         }
         .bg-dots {
-            background-color: #ffffff;
             background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px);
-            background-size: 24px 24px;
+            background-size: 28px 28px;
         }
-        .bg-blank {
-            background-color: #ffffff;
+        .bg-isometric {
+            background-image: radial-gradient(#94a3b8 1.5px, transparent 1.5px),
+                              radial-gradient(#94a3b8 1.5px, transparent 1.5px);
+            background-size: 48px 28px;
+            background-position: 0 0, 24px 14px;
         }
-        /* Custom scrollbar for symbol bar */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
+        .bg-axes {
+            background-image: linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+                              linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+            background-size: 28px 28px;
         }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            cursor: crosshair;
-        }
-        /* Active tool highlight */
         .tool-btn.active {
-            background-color: #2563eb;
+            background-color: #4f46e5;
             color: #ffffff;
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+            border-color: #4f46e5;
         }
-        @keyframes pulse-ring {
-            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
-            70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        #textInputOverlay {
+            position: absolute;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.92);
+            border: 2px dashed #4f46e5;
+            border-radius: 6px;
+            outline: none;
+            padding: 2px 6px;
+            min-width: 120px;
+            font-weight: 600;
         }
-        .voice-listening {
-            background-color: #ef4444 !important;
-            color: #ffffff !important;
-            animation: pulse-ring 1.4s infinite;
-        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 h-screen w-screen flex flex-col select-none">
+<body class="h-screen w-screen overflow-hidden flex flex-col bg-slate-100 text-slate-800 select-none">
 
-    <!-- Top Header Toolbar -->
-    <header class="bg-white border-b border-slate-200 px-3 py-2 flex items-center justify-between gap-2 shadow-sm z-20 flex-wrap">
-        <!-- Brand / Title -->
-        <div class="flex items-center gap-2 shrink-0">
-            <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-sm">
-                <i class="fa-solid fa-square-root-variable text-sm"></i>
+    <!-- Header Toolbar -->
+    <header class="bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-40 shadow-sm">
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                <i class="fa-solid fa-square-root-variable"></i>
             </div>
-            <div class="leading-tight hidden sm:block">
-                <h1 class="font-bold text-sm sm:text-base tracking-tight text-slate-800">Math Board</h1>
-                <p class="text-[10px] font-medium text-slate-500">Prepared by RAVI KUMAR AGUNOOR, TGT MATHEMATICS • 8333966609</p>
+            <div class="leading-tight">
+                <h1 class="text-sm font-bold text-slate-900">Freehand Math Board</h1>
+                <p class="text-[10px] font-medium text-indigo-700">Prepared by RAVI KUMAR AGUNOOR TGT MATHEMATICS 8333966609</p>
             </div>
         </div>
 
-        <!-- Primary Drawing Tools -->
-        <div class="flex items-center gap-1 flex-wrap">
-            <button data-tool="pen" class="tool-btn active px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5" title="Pen">
-                <i class="fa-solid fa-pen"></i><span class="hidden md:inline">Pen</span>
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-1.5">
+            <button id="voiceBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 flex items-center gap-1.5 transition" title="Voice to Text">
+                <i class="fa-solid fa-microphone text-rose-500"></i><span class="hidden sm:inline">Voice</span>
             </button>
-            <button data-tool="line" class="tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5" title="Line">
-                <i class="fa-solid fa-slash"></i><span class="hidden md:inline">Line</span>
+            <button id="inkToTextBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 flex items-center gap-1.5 transition" title="Ink to Text">
+                <i class="fa-solid fa-wand-magic-sparkles"></i><span class="hidden sm:inline">Ink to Text</span>
             </button>
-            <button data-tool="circle" class="tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5" title="Circle">
-                <i class="fa-regular fa-circle"></i><span class="hidden md:inline">Circle</span>
+            <label class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer transition" title="Upload Image">
+                <i class="fa-solid fa-image text-emerald-600"></i><span class="hidden sm:inline">Image</span>
+                <input id="imageUploadInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="gridToggleBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 flex items-center gap-1.5 transition" title="Switch Background">
+                <i class="fa-solid fa-border-all text-slate-600"></i><span id="gridLabel" class="hidden sm:inline">Grid</span>
             </button>
-            <button data-tool="rect" class="tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5" title="Rectangle">
-                <i class="fa-regular fa-square"></i><span class="hidden md:inline">Rect</span>
+            <button id="undoBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 transition" title="Undo (Ctrl+Z)">
+                <i class="fa-solid fa-rotate-left"></i>
             </button>
-            <button data-tool="text" class="tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5" title="Text">
-                <i class="fa-solid fa-font"></i><span class="hidden md:inline">Text</span>
+            <button id="downloadBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 transition" title="Download PNG">
+                <i class="fa-solid fa-download"></i>
             </button>
-            <button data-tool="eraser" class="tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5" title="Eraser">
-                <i class="fa-solid fa-eraser"></i><span class="hidden md:inline">Eraser</span>
-            </button>
-            <button data-tool="move" class="tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5" title="Select & Move">
-                <i class="fa-solid fa-up-down-left-right"></i><span class="hidden md:inline">Move</span>
-            </button>
-            <button data-tool="ocr" class="tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition flex items-center gap-1.5" title="Ink to Text">
-                <i class="fa-solid fa-wand-magic-sparkles"></i><span class="hidden md:inline">Ink to Text</span>
-            </button>
-            <button id="voiceBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition flex items-center gap-1.5" title="Voice to Text">
-                <i class="fa-solid fa-microphone"></i><span class="hidden md:inline">Voice</span>
-            </button>
-        </div>
-
-        <!-- Right Actions -->
-        <div class="flex items-center gap-1">
-            <input id="imageUploadInput" type="file" accept="image/*" class="hidden" />
-            <button id="uploadImgBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-purple-700 bg-purple-50 hover:bg-purple-100 transition flex items-center gap-1" title="Upload Image">
-                <i class="fa-solid fa-image"></i><span class="hidden sm:inline">Image</span>
-            </button>
-            <button id="undoBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 transition flex items-center gap-1" title="Undo (Ctrl+Z)">
-                <i class="fa-solid fa-rotate-left"></i><span class="hidden sm:inline">Undo</span>
-            </button>
-            <button id="gridToggleBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 transition flex items-center gap-1" title="Toggle Grid / Dots / Blank">
-                <i class="fa-solid fa-border-all"></i><span class="hidden sm:inline">Grid</span>
-            </button>
-            <button id="downloadBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 transition flex items-center gap-1" title="Save as PNG">
-                <i class="fa-solid fa-download"></i><span class="hidden sm:inline">Save</span>
-            </button>
-            <button id="clearBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 transition flex items-center gap-1" title="Clear Board">
-                <i class="fa-solid fa-trash-can"></i><span class="hidden sm:inline">Clear</span>
+            <button id="clearBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition" title="Clear Board">
+                <i class="fa-solid fa-trash-can"></i>
             </button>
         </div>
     </header>
 
-    <!-- Main Canvas Area -->
-    <main id="canvasContainer" class="relative flex-1 w-full bg-grid overflow-hidden">
-        <canvas id="boardCanvas"></canvas>
-        <!-- Direct Text Typing Overlay -->
-        <input id="textInputOverlay" type="text" class="hidden absolute z-30 bg-white/90 border border-blue-500 rounded px-2 py-0.5 outline-none shadow-sm font-medium min-w-[140px]" placeholder="Type & press Enter..." />
-        <!-- OCR / Move Selection Box -->
-        <div id="ocrBox" class="hidden absolute z-20 border-2 border-dashed border-blue-500 bg-blue-500/10 pointer-events-none rounded">
-            <div id="resizeHandle" class="hidden absolute -bottom-2 -right-2 w-4 h-4 bg-blue-600 border-2 border-white rounded-full shadow pointer-events-none"></div>
+    <!-- Tools Bar -->
+    <div class="bg-white/95 border-b border-slate-200 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar z-30">
+        <button data-tool="pen" class="tool-btn active px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-pen"></i>Pen</button>
+        <button data-tool="line" class="tool-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-minus -rotate-45"></i>Line</button>
+        <button data-tool="dashed" class="tool-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-ellipsis"></i>Dashed</button>
+        <button data-tool="triangle" class="tool-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-play -rotate-90 text-[10px]"></i>Tri</button>
+        <button data-tool="circle" class="tool-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0"><i class="fa-regular fa-circle"></i>Circle</button>
+        <button data-tool="rect" class="tool-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0"><i class="fa-regular fa-square"></i>Rect</button>
+        <button data-tool="text" class="tool-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-font"></i>Text</button>
+        <button data-tool="move" class="tool-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-up-down-left-right"></i>Move</button>
+        <button data-tool="eraser" class="tool-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-eraser"></i>Eraser</button>
+
+        <div class="h-5 w-px bg-slate-200 mx-1 shrink-0"></div>
+
+        <!-- Instrument Toggles -->
+        <button id="toggleRuler" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold flex items-center gap-1.5 shrink-0 hover:bg-amber-100"><i class="fa-solid fa-ruler-horizontal"></i>Ruler</button>
+        <button id="toggleProtractor" class="px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-800 text-xs font-semibold flex items-center gap-1.5 shrink-0 hover:bg-indigo-100"><i class="fa-solid fa-compass-drafting"></i>Protractor</button>
+        <button id="toggleCompass" class="px-2.5 py-1.5 rounded-lg border border-rose-300 bg-rose-50 text-rose-800 text-xs font-semibold flex items-center gap-1.5 shrink-0 hover:bg-rose-100"><i class="fa-solid fa-circle-dot"></i>Compass</button>
+
+        <div class="h-5 w-px bg-slate-200 mx-1 shrink-0"></div>
+
+        <!-- Color & Stroke -->
+        <div class="flex items-center gap-2 shrink-0">
+            <input id="colorPicker" type="color" value="#1e293b" class="w-7 h-7 rounded border border-slate-200 cursor-pointer p-0.5 bg-white" title="Ink Color" />
+            <input id="sizeSlider" type="range" min="1" max="16" value="3" class="w-16 accent-indigo-600" title="Stroke Size" />
+            <span id="sizeVal" class="text-[11px] font-semibold text-slate-600 w-5">3</span>
         </div>
-        <!-- Floating Toast Notification -->
-        <div id="toast" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-40 bg-slate-900/90 text-white text-xs font-medium px-3.5 py-2 rounded-full shadow-lg flex items-center gap-2 pointer-events-none">
-            <i id="toastIcon" class="fa-solid fa-circle-info"></i>
-            <span id="toastMsg">Ready</span>
+    </div>
+
+    <!-- Main Canvas Area -->
+    <main id="canvasContainer" class="relative flex-1 w-full bg-white bg-grid overflow-hidden">
+        <!-- Coordinate Axes Plane SVG (visible only in axes mode) -->
+        <svg id="axesOverlay" class="hidden pointer-events-none absolute inset-0 w-full h-full z-0">
+            <line id="xAxisLine" x1="0" y1="50%" x2="100%" y2="50%" stroke="#334155" stroke-width="2" />
+            <line id="yAxisLine" x1="50%" y1="0" x2="50%" y2="100%" stroke="#334155" stroke-width="2" />
+            <text id="xAxisLabel" x="98%" y="49%" text-anchor="end" fill="#0f172a" font-size="13" font-weight="700">X</text>
+            <text id="yAxisLabel" x="51%" y="18" fill="#0f172a" font-size="13" font-weight="700">Y</text>
+            <text id="originLabel" x="50.5%" y="52.5%" fill="#334155" font-size="12" font-weight="700">O</text>
+        </svg>
+
+        <canvas id="boardCanvas" class="relative z-10 w-full h-full touch-none cursor-crosshair"></canvas>
+        <input id="textInputOverlay" type="text" class="hidden" placeholder="Type math..." />
+
+        <!-- Draggable Ruler Overlay (28px = 1 cm) -->
+        <div id="rulerTool" class="hidden absolute z-30 left-12 top-24 select-none cursor-move bg-amber-50/90 border border-amber-400 rounded-lg shadow-lg" style="width: 336px; height: 48px; transform-origin: 0 0;">
+            <div id="rulerTicks" class="relative w-full h-6 border-b border-amber-300/70 overflow-hidden"></div>
+            <div class="flex items-center justify-between px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                <span>Ruler (cm)</span>
+                <button id="rulerDrawLine" class="px-1.5 py-0.5 bg-amber-600 hover:bg-amber-700 text-white rounded text-[10px]">Draw Edge</button>
+            </div>
+            <div id="rulerResize" class="absolute -right-2 top-3 w-3.5 h-5 rounded bg-emerald-600 border-2 border-white cursor-ew-resize shadow" title="Drag to resize ruler length"></div>
+            <div id="rulerRotate" class="absolute -right-2 -bottom-2 w-4 h-4 rounded-full bg-amber-600 border-2 border-white cursor-grab shadow" title="Drag to rotate"></div>
+        </div>
+
+        <!-- Draggable Protractor Overlay -->
+        <div id="protractorTool" class="hidden absolute z-30 left-40 top-28 select-none cursor-move" style="width: 280px; height: 150px; transform-origin: 140px 140px;">
+            <svg id="protractorSvg" viewBox="0 0 280 150" class="w-full h-full drop-shadow-md">
+                <path d="M10 140 A130 130 0 0 1 270 140 Z" fill="rgba(224,231,255,0.72)" stroke="#4f46e5" stroke-width="2" />
+                <path d="M58 140 A82 82 0 0 1 222 140" fill="none" stroke="#6366f1" stroke-width="1" stroke-dasharray="3 3" />
+                <line x1="10" y1="140" x2="270" y2="140" stroke="#312e81" stroke-width="1.5" />
+                <line x1="140" y1="140" x2="140" y2="10" stroke="#6366f1" stroke-width="0.9" stroke-dasharray="3 3" />
+                <g id="protractorMarks"></g>
+                <circle cx="140" cy="140" r="3.5" fill="#4f46e5" />
+            </svg>
+            <div id="protractorResize" class="absolute -left-2 bottom-1 w-4 h-4 rounded-full bg-emerald-600 border-2 border-white cursor-nwse-resize shadow" title="Drag to resize protractor"></div>
+            <div id="protractorRotate" class="absolute right-1 bottom-1 w-4 h-4 rounded-full bg-indigo-600 border-2 border-white cursor-grab shadow" title="Drag to rotate"></div>
+        </div>
+
+        <!-- Draggable Two-Legged Compass Overlay (in cm, 28px = 1 cm) -->
+        <div id="compassTool" class="hidden absolute z-30 left-56 top-44 select-none cursor-move" style="width: 24px; height: 24px;">
+            <div class="w-6 h-6 rounded-full bg-rose-600 border-2 border-white shadow-md flex items-center justify-center text-white text-[10px] relative z-10" title="Drag center point">
+                <i class="fa-solid fa-crosshairs"></i>
+            </div>
+            <!-- Two-legged SVG compass (needle leg at center, pencil leg at radius r) -->
+            <svg id="compassLegsSvg" class="pointer-events-none absolute overflow-visible z-20" style="left: 12px; top: 12px;" width="1" height="1">
+                <line id="compassLegNeedle" x1="0" y1="0" x2="42" y2="-110" stroke="#334155" stroke-width="4.5" stroke-linecap="round" />
+                <line id="compassLegPencil" x1="42" y1="-110" x2="84" y2="0" stroke="#475569" stroke-width="4.5" stroke-linecap="round" />
+                <line id="compassLeadTip" x1="84" y1="0" x2="84" y2="-18" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round" />
+                <circle id="compassHinge" cx="42" cy="-110" r="6" fill="#0f172a" stroke="#e2e8f0" stroke-width="2" />
+            </svg>
+            <div id="compassPanel" class="absolute left-8 -top-6 bg-white/95 border border-rose-200 rounded-xl shadow-lg p-2 flex flex-col gap-1.5 text-xs whitespace-nowrap cursor-default z-30">
+                <div class="flex items-center gap-2">
+                    <label class="text-[11px] font-medium text-slate-600 w-9">r:</label>
+                    <input id="compassRadius" type="range" min="1" max="8" step="0.5" value="3" class="w-20 accent-rose-600" />
+                    <span id="compassRadiusVal" class="text-[11px] font-semibold text-rose-700 w-11">3.0 cm</span>
+                    <button id="compassDrawArc" class="px-2 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold text-[11px] transition">Draw Arc</button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="text-[11px] font-medium text-slate-600 w-9">Start:</label>
+                    <input id="compassStart" type="range" min="0" max="360" step="5" value="0" class="w-20 accent-indigo-600" />
+                    <span id="compassStartVal" class="text-[11px] font-semibold text-slate-700 w-8">0°</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="text-[11px] font-medium text-slate-600 w-9">Arc:</label>
+                    <input id="compassSweep" type="range" min="15" max="360" step="5" value="90" class="w-20 accent-emerald-600" />
+                    <span id="compassSweepVal" class="text-[11px] font-semibold text-emerald-700 w-8">90°</span>
+                </div>
+            </div>
+            <svg id="compassArcPreviewSvg" class="pointer-events-none absolute overflow-visible z-10" style="left: 12px; top: 12px;" width="1" height="1">
+                <circle id="compassRing" cx="0" cy="0" r="84" fill="none" stroke="rgba(225,29,72,0.22)" stroke-width="1" stroke-dasharray="4 4" />
+                <path id="compassArcPreview" fill="none" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 3" />
+            </svg>
         </div>
     </main>
 
-    <!-- Bottom Controls & Math Symbol Stamps -->
-    <footer class="bg-white border-t border-slate-200 px-3 py-2 flex items-center justify-between gap-3 z-20 overflow-x-auto no-scrollbar">
-        <!-- Color & Stroke Size -->
-        <div class="flex items-center gap-2 shrink-0">
-            <input id="colorPicker" type="color" value="#1e293b" class="w-7 h-7 rounded cursor-pointer border border-slate-300" title="Custom Color" />
-            <button data-color="#1e293b" class="color-swatch w-5 h-5 rounded-full bg-slate-800 border border-slate-300"></button>
-            <button data-color="#2563eb" class="color-swatch w-5 h-5 rounded-full bg-blue-600 border border-slate-300"></button>
-            <button data-color="#dc2626" class="color-swatch w-5 h-5 rounded-full bg-red-600 border border-slate-300"></button>
-            <button data-color="#16a34a" class="color-swatch w-5 h-5 rounded-full bg-green-600 border border-slate-300"></button>
-            <div class="flex items-center gap-1.5 ml-2 pl-2 border-l border-slate-200">
-                <span class="text-[11px] font-medium text-slate-500">Size:</span>
-                <input id="sizeSlider" type="range" min="1" max="12" value="3" class="w-20 accent-blue-600" />
-                <span id="sizeValue" class="text-[11px] font-semibold text-slate-700 w-4">3</span>
-            </div>
-        </div>
-
-        <!-- Math Symbol Stamps -->
-        <div class="flex items-center gap-1 shrink-0 pl-2 border-l border-slate-200">
-            <span class="text-[11px] font-medium text-slate-500 mr-1">Stamps:</span>
-            <button data-stamp="∠" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">∠</button>
-            <button data-stamp="△" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">△</button>
-            <button data-stamp="⊥" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">⊥</button>
-            <button data-stamp="∥" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">∥</button>
-            <button data-stamp="°" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">°</button>
-            <button data-stamp="≅" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">≅</button>
-            <button data-stamp="∼" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">∼</button>
-            <button data-stamp="π" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">π</button>
-            <button data-stamp="θ" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">θ</button>
-            <button data-stamp="α" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">α</button>
-            <button data-stamp="β" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">β</button>
-            <button data-stamp="Δ" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">Δ</button>
-            <button data-stamp="√" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">√</button>
-            <button data-stamp="∑" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">∑</button>
-            <button data-stamp="∫" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">∫</button>
-            <button data-stamp="∞" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">∞</button>
-            <button data-stamp="±" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">±</button>
-            <button data-stamp="≠" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">≠</button>
-            <button data-stamp="≈" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">≈</button>
-            <button data-stamp="≤" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">≤</button>
-            <button data-stamp="≥" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">≥</button>
-            <button data-stamp="∈" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">∈</button>
-            <button data-stamp="∪" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">∪</button>
-            <button data-stamp="∩" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">∩</button>
-            <button data-stamp="∴" class="stamp-btn w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 font-semibold text-sm">∴</button>
-        </div>
+    <!-- Bottom Symbol Stamps Bar -->
+    <footer class="bg-white border-t border-slate-200 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar z-30">
+        <span class="text-[11px] font-semibold text-slate-500 mr-1 shrink-0">Stamps:</span>
+        <div id="stampsBar" class="flex items-center gap-1 shrink-0"></div>
     </footer>
 
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-14 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-3.5 py-2 rounded-full shadow-lg z-50 flex items-center gap-2">
+        <i id="toastIcon" class="fa-solid fa-circle-info text-indigo-400"></i>
+        <span id="toastMsg"></span>
+    </div>
+
     <!-- Clear Confirmation Modal -->
-    <div id="clearModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 text-center">
-            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-3 text-xl">
-                <i class="fa-solid fa-trash-can"></i>
-            </div>
-            <h2 class="text-base font-bold text-slate-800 mb-1">Clear the entire board?</h2>
-            <p class="text-xs text-slate-500 mb-4">This will erase all drawings, shapes, stamps, and text. You can still Undo right after.</p>
+    <div id="clearModal" class="hidden fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl p-5 max-w-xs w-full text-center">
+            <h3 class="text-sm font-bold text-slate-900 mb-1">Clear entire board?</h3>
+            <p class="text-xs text-slate-500 mb-4">This will erase all drawings, text, and images.</p>
             <div class="flex justify-center gap-2">
-                <button id="clearCancelBtn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Cancel</button>
-                <button id="clearConfirmBtn" class="px-4 py-2 rounded-lg text-sm font-medium bg-red-600 text-white hover:bg-red-700 transition">Clear Board</button>
+                <button id="clearCancelBtn" class="px-4 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-slate-50">Cancel</button>
+                <button id="clearConfirmBtn" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700">Clear</button>
             </div>
         </div>
     </div>
 
-    <!-- Ink-to-Text Result Modal -->
-    <div id="ocrModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-5">
-            <div class="flex items-center justify-between mb-3">
-                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                    <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> Advanced Ink to Text
-                </h2>
-                <button id="ocrCloseBtn" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark"></i></button>
+    <!-- Ink to Text OCR Modal -->
+    <div id="ocrModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl p-5 max-w-md w-full flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> Ink to Text
+                </h3>
+                <button id="ocrCloseBtn" class="text-slate-400 hover:text-slate-700 text-sm"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <!-- Cropped ink preview -->
-            <div class="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-2 flex items-center justify-center min-h-[72px] max-h-[140px] overflow-hidden">
-                <img id="ocrPreviewImg" alt="Selected ink preview" class="max-h-[120px] object-contain rounded" />
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center justify-center min-h-[84px] max-h-40 overflow-hidden">
+                <img id="ocrPreviewImg" alt="Selected ink preview" class="max-h-36 object-contain" />
             </div>
-            <div class="flex items-center justify-between mb-1.5">
-                <p id="ocrStatus" class="text-xs text-slate-500">Edit the recognized text before replacing the ink:</p>
-                <button id="ocrAiBtn" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-md transition flex items-center gap-1" title="Use Gemini AI for complex math & handwriting">
+            <div class="flex items-center gap-2">
+                <button id="ocrRunAiBtn" class="flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center gap-1.5 transition">
                     <i class="fa-solid fa-sparkles"></i> AI Math OCR
                 </button>
+                <button id="ocrRunLocalBtn" class="flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-slate-50 text-slate-700 flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-bolt"></i> Fast OCR
+                </button>
             </div>
-            <textarea id="ocrResultInput" rows="2" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mb-2 focus:outline-none focus:border-indigo-500 font-medium" placeholder="Recognized text or equation..."></textarea>
-            <!-- Quick Math Symbol Inserts inside OCR Modal -->
-            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar mb-4">
-                <span class="text-[11px] font-medium text-slate-400 mr-1 shrink-0">Insert:</span>
-                <button type="button" data-ocr-sym="√" class="ocr-sym-btn px-2 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-xs font-medium shrink-0">√</button>
-                <button type="button" data-ocr-sym="π" class="ocr-sym-btn px-2 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-xs font-medium shrink-0">π</button>
-                <button type="button" data-ocr-sym="θ" class="ocr-sym-btn px-2 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-xs font-medium shrink-0">θ</button>
-                <button type="button" data-ocr-sym="∠" class="ocr-sym-btn px-2 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-xs font-medium shrink-0">∠</button>
-                <button type="button" data-ocr-sym="△" class="ocr-sym-btn px-2 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-xs font-medium shrink-0">△</button>
-                <button type="button" data-ocr-sym="±" class="ocr-sym-btn px-2 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-xs font-medium shrink-0">±</button>
-                <button type="button" data-ocr-sym="≠" class="ocr-sym-btn px-2 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-xs font-medium shrink-0">≠</button>
-                <button type="button" data-ocr-sym="≈" class="ocr-sym-btn px-2 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-xs font-medium shrink-0">≈</button>
-                <button type="button" data-ocr-sym="≤" class="ocr-sym-btn px-2 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-xs font-medium shrink-0">≤</button>
-                <button type="button" data-ocr-sym="≥" class="ocr-sym-btn px-2 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-xs font-medium shrink-0">≥</button>
-                <button type="button" data-ocr-sym="²" class="ocr-sym-btn px-2 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-xs font-medium shrink-0">²</button>
-                <button type="button" data-ocr-sym="³" class="ocr-sym-btn px-2 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-xs font-medium shrink-0">³</button>
-                <button type="button" data-ocr-sym="∞" class="ocr-sym-btn px-2 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-xs font-medium shrink-0">∞</button>
-                <button type="button" data-ocr-sym="∫" class="ocr-sym-btn px-2 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-xs font-medium shrink-0">∫</button>
-                <button type="button" data-ocr-sym="∑" class="ocr-sym-btn px-2 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-xs font-medium shrink-0">∑</button>
+            <div id="ocrStatus" class="hidden text-[11px] font-medium text-indigo-600 flex items-center gap-1.5">
+                <i class="fa-solid fa-spinner fa-spin"></i><span id="ocrStatusText">Recognizing...</span>
             </div>
-            <div class="flex items-center justify-between gap-2">
-                <label class="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
-                    <input id="ocrKeepInk" type="checkbox" class="accent-indigo-600 rounded">
-                    Keep original ink
-                </label>
-                <div class="flex justify-end gap-2">
-                    <button id="ocrCancelBtn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Cancel</button>
-                    <button id="ocrApplyBtn" class="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition">Place Text</button>
-                </div>
+            <textarea id="ocrResultText" rows="2" class="w-full border border-slate-300 rounded-lg p-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Recognized math or text will appear here..."></textarea>
+            <div class="flex flex-wrap gap-1">
+                <button data-ins="√" class="ocr-sym px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 hover:bg-indigo-100">√</button>
+                <button data-ins="π" class="ocr-sym px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 hover:bg-indigo-100">π</button>
+                <button data-ins="²" class="ocr-sym px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 hover:bg-indigo-100">²</button>
+                <button data-ins="³" class="ocr-sym px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 hover:bg-indigo-100">³</button>
+                <button data-ins="±" class="ocr-sym px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 hover:bg-indigo-100">±</button>
+                <button data-ins="×" class="ocr-sym px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 hover:bg-indigo-100">×</button>
+                <button data-ins="÷" class="ocr-sym px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 hover:bg-indigo-100">÷</button>
+                <button data-ins="θ" class="ocr-sym px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 hover:bg-indigo-100">θ</button>
+                <button data-ins="∠" class="ocr-sym px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 hover:bg-indigo-100">∠</button>
+                <button data-ins="△" class="ocr-sym px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 hover:bg-indigo-100">△</button>
+                <button data-ins="∫" class="ocr-sym px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 hover:bg-indigo-100">∫</button>
+                <button data-ins="∑" class="ocr-sym px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 hover:bg-indigo-100">∑</button>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                <input id="ocrKeepInk" type="checkbox" class="accent-indigo-600 rounded" />
+                Keep original ink on board
+            </label>
+            <div class="flex justify-end gap-2 pt-1">
+                <button id="ocrCancelBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-slate-50">Cancel</button>
+                <button id="ocrApplyBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Place on Board</button>
             </div>
         </div>
     </div>
 
     <script>
+        const PX_PER_CM = 28;
         const canvas = document.getElementById('boardCanvas');
         const ctx = canvas.getContext('2d');
         const container = document.getElementById('canvasContainer');
         const colorPicker = document.getElementById('colorPicker');
         const sizeSlider = document.getElementById('sizeSlider');
-        const sizeValue = document.getElementById('sizeValue');
-        const textInputOverlay = document.getElementById('textInputOverlay');
-        const ocrBox = document.getElementById('ocrBox');
-        const resizeHandle = document.getElementById('resizeHandle');
-        const toast = document.getElementById('toast');
-        const toastIcon = document.getElementById('toastIcon');
-        const toastMsg = document.getElementById('toastMsg');
-        const clearModal = document.getElementById('clearModal');
-        const ocrModal = document.getElementById('ocrModal');
-        const ocrResultInput = document.getElementById('ocrResultInput');
-        const ocrPreviewImg = document.getElementById('ocrPreviewImg');
-        const ocrStatus = document.getElementById('ocrStatus');
-        const ocrAiBtn = document.getElementById('ocrAiBtn');
-        const ocrKeepInk = document.getElementById('ocrKeepInk');
-        const voiceBtn = document.getElementById('voiceBtn');
+        const sizeVal = document.getElementById('sizeVal');
+        const textInput = document.getElementById('textInputOverlay');
+
         let currentTool = 'pen';
         let activeStamp = null;
         let isDrawing = false;
-        let lastOcrDataUrl = '';
         let startX = 0, startY = 0;
         let snapshot = null;
-        // Move / Select tool state
-        let moveState = 'idle'; // 'idle' | 'selecting' | 'moving' | 'resizing'
-        let moveRect = null;
-        let moveImgData = null;
-        let moveBgSnapshot = null;
-        let moveOffsetX = 0, moveOffsetY = 0;
-        let undoStack = [];
-        const MAX_UNDO = 25;
-        let gridModes = ['bg-grid', 'bg-dots', 'bg-blank'];
-        let currentGridIdx = 0;
-        let ocrRegion = null;
-        let textPos = { x: 0, y: 0 };
+        let history = [];
         let voiceCursorY = 60;
-        let isListening = false;
-        let toastTimer = null;
 
-        // Show brief floating notification
+        // Move / Resize selection state
+        let moveRect = null;
+        let moveImg = null;
+        let moveMode = null; // 'select' | 'drag' | 'resize'
+        let dragOffsetX = 0, dragOffsetY = 0;
+
+        // OCR selection state
+        let ocrRect = null;
+        let ocrBase64 = '';
+        let ocrProcessedCanvas = null;
+
+        // Toast helper
+        let toastTimer;
         function showToast(msg, icon = 'fa-circle-info') {
-            toastMsg.textContent = msg;
-            toastIcon.className = `fa-solid ${icon}`;
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            document.getElementById('toastIcon').className = `fa-solid ${icon} text-indigo-400`;
             toast.classList.remove('hidden');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
         }
 
-        // Resize canvas responsively while preserving existing drawing
         function resizeCanvas() {
-            const tempCanvas = document.createElement('canvas');
-            tempCanvas.width = canvas.width;
-            tempCanvas.height = canvas.height;
-            if (canvas.width > 0 && canvas.height > 0) {
-                tempCanvas.getContext('2d').drawImage(canvas, 0, 0);
-            }
+            const temp = canvas.width > 0 && canvas.height > 0 ? ctx.getImageData(0, 0, canvas.width, canvas.height) : null;
             canvas.width = container.clientWidth;
             canvas.height = container.clientHeight;
-            ctx.drawImage(tempCanvas, 0, 0);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            if (temp) ctx.putImageData(temp, 0, 0);
         }
         window.addEventListener('resize', resizeCanvas);
-        window.addEventListener('load', () => {
-            resizeCanvas();
-            saveState();
-        });
+        resizeCanvas();
 
-        // Save current canvas state for Undo
         function saveState() {
-            if (undoStack.length >= MAX_UNDO) undoStack.shift();
-            undoStack.push(canvas.toDataURL());
+            if (history.length > 25) history.shift();
+            history.push(canvas.toDataURL());
         }
 
-        // Undo last action
         function undo() {
-            if (undoStack.length <= 1) {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                undoStack = [canvas.toDataURL()];
-                showToast('Nothing more to undo', 'fa-rotate-left');
-                return;
-            }
-            undoStack.pop();
+            if (!history.length) return;
             const img = new Image();
             img.onload = () => {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 ctx.drawImage(img, 0, 0);
             };
-            img.src = undoStack[undoStack.length - 1];
-            showToast('Undone', 'fa-rotate-left');
+            img.src = history.pop();
         }
         document.getElementById('undoBtn').addEventListener('click', undo);
-        document.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && document.activeElement !== textInputOverlay) {
+        window.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
                 e.preventDefault();
                 undo();
             }
         });
 
-        // Tool selection
-        document.querySelectorAll('.tool-btn').forEach(btn => {
+        // Stroke size label
+        sizeSlider.addEventListener('input', () => sizeVal.textContent = sizeSlider.value);
+
+        // Tool buttons
+        const toolBtns = document.querySelectorAll('.tool-btn');
+        toolBtns.forEach(btn => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('.tool-btn, .stamp-btn').forEach(b => b.classList.remove('active'));
+                commitMove();
+                toolBtns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 currentTool = btn.dataset.tool;
                 activeStamp = null;
-                textInputOverlay.classList.add('hidden');
-                if (currentTool === 'ocr') {
-                    showToast('Drag a box around handwritten ink', 'fa-wand-magic-sparkles');
-                }
+                document.querySelectorAll('.stamp-btn').forEach(s => s.classList.remove('bg-indigo-600', 'text-white'));
+                canvas.style.cursor = currentTool === 'text' ? 'text' : currentTool === 'move' ? 'move' : 'crosshair';
             });
         });
 
-        // Symbol stamp selection
-        document.querySelectorAll('.stamp-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.tool-btn, .stamp-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
+        // Math symbol stamps
+        const symbols = [
+            '∠','△','⊥','∥','°','≅','∼','π','θ','α','β','Δ',
+            '√','∛','²','³','½','¼','×','÷','±','∑','∫','∞',
+            '≠','≈','≡','≤','≥','∝','⇒','⇔','∴','∵',
+            '∈','∉','∪','∩','⊂','⊆','∅','∀','∃','ℕ','ℤ','ℚ','ℝ'
+        ];
+        const stampsBar = document.getElementById('stampsBar');
+        symbols.forEach(sym => {
+            const b = document.createElement('button');
+            b.className = 'stamp-btn px-2 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-sm font-semibold text-slate-800 transition';
+            b.textContent = sym;
+            b.addEventListener('click', () => {
+                commitMove();
                 currentTool = 'stamp';
-                activeStamp = btn.dataset.stamp;
-                showToast(`Click canvas to place "${activeStamp}"`, 'fa-stamp');
+                activeStamp = sym;
+                toolBtns.forEach(tb => tb.classList.remove('active'));
+                document.querySelectorAll('.stamp-btn').forEach(s => s.classList.remove('bg-indigo-600', 'text-white'));
+                b.classList.add('bg-indigo-600', 'text-white');
+                showToast(`Tap canvas to stamp "${sym}"`, 'fa-stamp');
             });
+            stampsBar.appendChild(b);
         });
 
-        // Color swatches & stroke size
-        document.querySelectorAll('.color-swatch').forEach(sw => {
-            sw.addEventListener('click', () => colorPicker.value = sw.dataset.color);
-        });
-        sizeSlider.addEventListener('input', () => sizeValue.textContent = sizeSlider.value);
-
-        // Toggle Grid / Dots / Blank
+        // Background Grid Cycle
+        const bgModes = ['grid', 'dots', 'isometric', 'axes', 'blank'];
+        const bgLabels = { grid: 'Grid', dots: 'Dots', isometric: 'Iso Dots', axes: 'Axes', blank: 'Blank' };
+        let bgIdx = 0;
+        const axesOverlay = document.getElementById('axesOverlay');
         document.getElementById('gridToggleBtn').addEventListener('click', () => {
-            container.classList.remove(gridModes[currentGridIdx]);
-            currentGridIdx = (currentGridIdx + 1) % gridModes.length;
-            container.classList.add(gridModes[currentGridIdx]);
+            bgIdx = (bgIdx + 1) % bgModes.length;
+            const mode = bgModes[bgIdx];
+            container.classList.remove('bg-grid', 'bg-dots', 'bg-isometric', 'bg-axes');
+            axesOverlay.classList.add('hidden');
+            if (mode !== 'blank') container.classList.add(`bg-${mode}`);
+            if (mode === 'axes') axesOverlay.classList.remove('hidden');
+            document.getElementById('gridLabel').textContent = bgLabels[mode];
+            showToast(`Background: ${bgLabels[mode]}`, 'fa-border-all');
         });
 
-        // Download PNG
-        document.getElementById('downloadBtn').addEventListener('click', () => {
-            const exportCanvas = document.createElement('canvas');
-            exportCanvas.width = canvas.width;
-            exportCanvas.height = canvas.height;
-            const ectx = exportCanvas.getContext('2d');
-            ectx.fillStyle = '#ffffff';
-            ectx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
-            ectx.drawImage(canvas, 0, 0);
-            const link = document.createElement('a');
-            link.download = 'math-board.png';
-            link.href = exportCanvas.toDataURL('image/png');
-            link.click();
-            showToast('Saved as math-board.png', 'fa-download');
-        });
+        // Coordinate helper
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const pt = e.touches ? e.touches[0] : e;
+            return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+        }
 
-        // Upload Image onto Canvas
-        const imageUploadInput = document.getElementById('imageUploadInput');
-        document.getElementById('uploadImgBtn').addEventListener('click', () => {
-            imageUploadInput.click();
+        function commitMove() {
+            if (!moveRect || !moveImg) return;
+            ctx.putImageData(snapshot, 0, 0);
+            ctx.drawImage(moveImg, moveRect.x, moveRect.y, moveRect.w, moveRect.h);
+            moveRect = null;
+            moveImg = null;
+            moveMode = null;
+            snapshot = null;
+        }
+
+        function drawMoveOverlay() {
+            if (!moveRect || !moveImg) return;
+            ctx.putImageData(snapshot, 0, 0);
+            ctx.drawImage(moveImg, moveRect.x, moveRect.y, moveRect.w, moveRect.h);
+            ctx.save();
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([5, 4]);
+            ctx.strokeRect(moveRect.x, moveRect.y, moveRect.w, moveRect.h);
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#2563eb';
+            ctx.beginPath();
+            ctx.arc(moveRect.x + moveRect.w, moveRect.y + moveRect.h, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function startDraw(e) {
+            const { x, y } = getPos(e);
+            if (currentTool === 'stamp' && activeStamp) {
+                saveState();
+                ctx.font = `bold ${Math.max(20, Number(sizeSlider.value) * 6)}px Inter, sans-serif`;
+                ctx.fillStyle = colorPicker.value;
+                ctx.fillText(activeStamp, x, y);
+                return;
+            }
+            if (currentTool === 'text') {
+                textInput.style.left = `${x}px`;
+                textInput.style.top = `${y - 16}px`;
+                textInput.style.color = colorPicker.value;
+                textInput.style.fontSize = `${Math.max(16, Number(sizeSlider.value) * 4)}px`;
+                textInput.value = '';
+                textInput.classList.remove('hidden');
+                setTimeout(() => textInput.focus(), 10);
+                return;
+            }
+            if (currentTool === 'move') {
+                if (moveRect) {
+                    const hx = moveRect.x + moveRect.w, hy = moveRect.y + moveRect.h;
+                    if (Math.hypot(x - hx, y - hy) <= 12) { moveMode = 'resize'; return; }
+                    if (x >= moveRect.x && x <= moveRect.x + moveRect.w && y >= moveRect.y && y <= moveRect.y + moveRect.h) {
+                        moveMode = 'drag';
+                        dragOffsetX = x - moveRect.x;
+                        dragOffsetY = y - moveRect.y;
+                        return;
+                    }
+                    commitMove();
+                }
+                moveMode = 'select';
+                startX = x; startY = y;
+                snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                return;
+            }
+            if (currentTool === 'ocr') {
+                startX = x; startY = y;
+                isDrawing = true;
+                snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                return;
+            }
+
+            isDrawing = true;
+            startX = x; startY = y;
+            saveState();
+            snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            if (currentTool === 'pen' || currentTool === 'eraser') {
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+            }
+        }
+
+        function draw(e) {
+            const { x, y } = getPos(e);
+            if (currentTool === 'move' && moveMode) {
+                if (moveMode === 'select') {
+                    ctx.putImageData(snapshot, 0, 0);
+                    ctx.save();
+                    ctx.strokeStyle = '#2563eb';
+                    ctx.setLineDash([4, 4]);
+                    ctx.strokeRect(startX, startY, x - startX, y - startY);
+                    ctx.restore();
+                } else if (moveMode === 'drag' && moveRect) {
+                    moveRect.x = x - dragOffsetX;
+                    moveRect.y = y - dragOffsetY;
+                    drawMoveOverlay();
+                } else if (moveMode === 'resize' && moveRect) {
+                    moveRect.w = Math.max(20, x - moveRect.x);
+                    moveRect.h = Math.max(20, y - moveRect.y);
+                    drawMoveOverlay();
+                }
+                return;
+            }
+            if (!isDrawing) return;
+            e.preventDefault();
+            if (currentTool === 'ocr') {
+                ctx.putImageData(snapshot, 0, 0);
+                ctx.save();
+                ctx.strokeStyle = '#4f46e5';
+                ctx.fillStyle = 'rgba(79,70,229,0.08)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 4]);
+                ctx.fillRect(startX, startY, x - startX, y - startY);
+                ctx.strokeRect(startX, startY, x - startX, y - startY);
+                ctx.restore();
+                return;
+            }
+            ctx.lineWidth = Number(sizeSlider.value);
+            ctx.strokeStyle = currentTool === 'eraser' ? '#ffffff' : colorPicker.value;
+            ctx.globalCompositeOperation = currentTool === 'eraser' ? 'destination-out' : 'source-over';
+            ctx.setLineDash(currentTool === 'dashed' ? [8, 6] : []);
+
+            if (currentTool === 'pen' || currentTool === 'eraser') {
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            } else {
+                ctx.putImageData(snapshot, 0, 0);
+                ctx.beginPath();
+                if (currentTool === 'line' || currentTool === 'dashed') {
+                    ctx.moveTo(startX, startY);
+                    ctx.lineTo(x, y);
+                } else if (currentTool === 'rect') {
+                    ctx.rect(startX, startY, x - startX, y - startY);
+                } else if (currentTool === 'circle') {
+                    ctx.arc(startX, startY, Math.hypot(x - startX, y - startY), 0, Math.PI * 2);
+                } else if (currentTool === 'triangle') {
+                    ctx.moveTo((startX + x) / 2, startY);
+                    ctx.lineTo(startX, y);
+                    ctx.lineTo(x, y);
+                    ctx.closePath();
+                }
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        function stopDraw(e) {
+            if (currentTool === 'move' && moveMode === 'select') {
+                const { x, y } = getPos(e.changedTouches ? e.changedTouches[0] : e);
+                const rx = Math.min(startX, x), ry = Math.min(startY, y);
+                const rw = Math.abs(x - startX), rh = Math.abs(y - startY);
+                ctx.putImageData(snapshot, 0, 0);
+                if (rw > 8 && rh > 8) {
+                    saveState();
+                    const temp = document.createElement('canvas');
+                    temp.width = rw; temp.height = rh;
+                    temp.getContext('2d').drawImage(canvas, rx, ry, rw, rh, 0, 0, rw, rh);
+                    ctx.clearRect(rx, ry, rw, rh);
+                    snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    moveImg = temp;
+                    moveRect = { x: rx, y: ry, w: rw, h: rh };
+                    drawMoveOverlay();
+                }
+                moveMode = null;
+                return;
+            }
+            if (currentTool === 'move') { moveMode = null; return; }
+            if (currentTool === 'ocr' && isDrawing) {
+                isDrawing = false;
+                const { x, y } = getPos(e.changedTouches ? e.changedTouches[0] : e);
+                const rx = Math.min(startX, x), ry = Math.min(startY, y);
+                const rw = Math.abs(x - startX), rh = Math.abs(y - startY);
+                ctx.putImageData(snapshot, 0, 0);
+                if (rw > 12 && rh > 12) {
+                    openOcrModal(rx, ry, rw, rh);
+                } else {
+                    showToast('Drag a larger box around the ink', 'fa-crop-simple');
+                }
+                return;
+            }
+            isDrawing = false;
+        }
+
+        // Attach Canvas Pointer & Touch Event Listeners
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', draw);
+        window.addEventListener('mouseup', stopDraw);
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDraw(e); }, { passive: false });
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); }, { passive: false });
+        window.addEventListener('touchend', stopDraw);
+
+        // Text Tool Overlay Handler
+        function commitTextInput() {
+            const val = textInput.value.trim();
+            if (val && !textInput.classList.contains('hidden')) {
+                saveState();
+                const tx = parseFloat(textInput.style.left) || 40;
+                const ty = (parseFloat(textInput.style.top) || 40) + parseFloat(textInput.style.fontSize || 20);
+                ctx.font = `bold ${textInput.style.fontSize || '20px'} Inter, sans-serif`;
+                ctx.fillStyle = colorPicker.value;
+                ctx.fillText(val, tx, ty);
+            }
+            textInput.classList.add('hidden');
+            textInput.value = '';
+        }
+        textInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') commitTextInput();
+            if (e.key === 'Escape') { textInput.classList.add('hidden'); textInput.value = ''; }
         });
-        imageUploadInput.addEventListener('change', (e) => {
-            const file = e.target.files[0];
+        textInput.addEventListener('blur', commitTextInput);
+
+        // Image Upload Handler
+        document.getElementById('imageUploadInput').addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = (event) => {
+            reader.onload = (ev) => {
                 const img = new Image();
                 img.onload = () => {
                     saveState();
-                    // Scale image down if larger than 80% of the canvas
-                    const maxW = canvas.width * 0.8;
-                    const maxH = canvas.height * 0.8;
-                    const scale = Math.min(1, maxW / img.width, maxH / img.height);
-                    const drawW = img.width * scale;
-                    const drawH = img.height * scale;
-                    const drawX = (canvas.width - drawW) / 2;
-                    const drawY = (canvas.height - drawH) / 2;
-                    ctx.drawImage(img, drawX, drawY, drawW, drawH);
-                    showToast('Image uploaded! Use Move tool to reposition.', 'fa-image');
+                    const scale = Math.min((canvas.width * 0.8) / img.width, (canvas.height * 0.8) / img.height, 1);
+                    const w = img.width * scale, h = img.height * scale;
+                    ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+                    showToast('Image added to board', 'fa-image');
                 };
-                img.src = event.target.result;
+                img.src = ev.target.result;
             };
             reader.readAsDataURL(file);
-            e.target.value = ''; // Allow re-uploading the same file
+            e.target.value = '';
         });
 
-        // Clear Board Modal
+        // Voice to Text Handler
+        const voiceBtn = document.getElementById('voiceBtn');
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-IN';
+            recognition.interimResults = false;
+            voiceBtn.addEventListener('click', () => {
+                try {
+                    recognition.start();
+                    showToast('Listening... speak now', 'fa-microphone');
+                } catch {
+                    recognition.stop();
+                }
+            });
+            recognition.onresult = (e) => {
+                const transcript = e.results?.[0]?.[0]?.transcript;
+                if (!transcript) return;
+                saveState();
+                const fs = Math.max(18, Number(sizeSlider.value) * 5);
+                ctx.font = `bold ${fs}px Inter, sans-serif`;
+                ctx.fillStyle = colorPicker.value;
+                ctx.fillText(transcript, 36, voiceCursorY);
+                voiceCursorY += fs + 14;
+                if (voiceCursorY > canvas.height - 40) voiceCursorY = 60;
+                showToast(`Added: "${transcript}"`, 'fa-check');
+            };
+            recognition.onerror = () => showToast('Voice recognition error', 'fa-triangle-exclamation');
+        } else {
+            voiceBtn.addEventListener('click', () => showToast('Voice not supported in this browser', 'fa-microphone-slash'));
+        }
+
+        // Download PNG Handler
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            commitMove();
+            const out = document.createElement('canvas');
+            out.width = canvas.width;
+            out.height = canvas.height;
+            const octx = out.getContext('2d');
+            octx.fillStyle = '#ffffff';
+            octx.fillRect(0, 0, out.width, out.height);
+            octx.drawImage(canvas, 0, 0);
+            const a = document.createElement('a');
+            a.download = 'math-board.png';
+            a.href = out.toDataURL('image/png');
+            a.click();
+            showToast('Downloaded PNG', 'fa-download');
+        });
+
+        // Clear Board Modal Handlers
+        const clearModal = document.getElementById('clearModal');
         document.getElementById('clearBtn').addEventListener('click', () => clearModal.classList.remove('hidden'));
         document.getElementById('clearCancelBtn').addEventListener('click', () => clearModal.classList.add('hidden'));
         document.getElementById('clearConfirmBtn').addEventListener('click', () => {
@@ -459,451 +697,356 @@
             showToast('Board cleared', 'fa-trash-can');
         });
 
-        // Pointer coordinate helper (mouse + touch)
-        function getCoords(e) {
-            const rect = canvas.getBoundingClientRect();
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-            return { x: clientX - rect.left, y: clientY - rect.top };
-        }
+        // Ink to Text OCR Workflow
+        const ocrModal = document.getElementById('ocrModal');
+        const ocrPreviewImg = document.getElementById('ocrPreviewImg');
+        const ocrStatus = document.getElementById('ocrStatus');
+        const ocrStatusText = document.getElementById('ocrStatusText');
+        const ocrResultText = document.getElementById('ocrResultText');
+        const ocrKeepInk = document.getElementById('ocrKeepInk');
 
-        // Start drawing / placing text or stamp
-        function startDraw(e) {
-            if (e.target !== canvas) return;
-            const { x, y } = getCoords(e);
-
-            if (currentTool === 'stamp' && activeStamp) {
-                saveState();
-                const fontSize = Math.max(28, Number(sizeSlider.value) * 6);
-                ctx.font = `600 ${fontSize}px Inter, sans-serif`;
-                ctx.fillStyle = colorPicker.value;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(activeStamp, x, y);
-                ctx.textAlign = 'left';
-                return;
-            }
-
-            if (currentTool === 'text') {
-                textPos = { x, y };
-                textInputOverlay.style.left = `${x}px`;
-                textInputOverlay.style.top = `${y - 14}px`;
-                textInputOverlay.style.color = colorPicker.value;
-                textInputOverlay.style.fontSize = `${Math.max(18, Number(sizeSlider.value) * 3)}px`;
-                textInputOverlay.value = '';
-                textInputOverlay.classList.remove('hidden');
-                setTimeout(() => textInputOverlay.focus(), 10);
-                return;
-            }
-
-            isDrawing = true;
-            startX = x;
-            startY = y;
-
-            if (currentTool === 'ocr') {
-                ocrBox.style.left = `${x}px`;
-                ocrBox.style.top = `${y}px`;
-                ocrBox.style.width = '0px';
-                ocrBox.style.height = '0px';
-                ocrBox.classList.remove('hidden');
-                return;
-            }
-
-            if (currentTool === 'move') {
-                // Check if clicking the bottom-right resize handle first
-                if (moveRect && moveImgData) {
-                    const hx = moveRect.x + moveRect.w;
-                    const hy = moveRect.y + moveRect.h;
-                    if (Math.abs(x - hx) <= 14 && Math.abs(y - hy) <= 14) {
-                        moveState = 'resizing';
-                        return;
-                    }
-                }
-                // If clicking inside an active selection, start dragging it
-                if (moveRect && moveImgData &&
-                    x >= moveRect.x && x <= moveRect.x + moveRect.w &&
-                    y >= moveRect.y && y <= moveRect.y + moveRect.h) {
-                    moveState = 'moving';
-                    moveOffsetX = x - moveRect.x;
-                    moveOffsetY = y - moveRect.y;
-                } else {
-                    // Drop any existing selection first
-                    commitMove();
-                    moveState = 'selecting';
-                    ocrBox.style.left = `${x}px`;
-                    ocrBox.style.top = `${y}px`;
-                    ocrBox.style.width = '0px';
-                    ocrBox.style.height = '0px';
-                    ocrBox.classList.remove('hidden');
-                }
-                return;
-            }
-
-            snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            ctx.beginPath();
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.lineWidth = currentTool === 'eraser' ? Number(sizeSlider.value) * 4 : Number(sizeSlider.value);
-            ctx.strokeStyle = colorPicker.value;
-            ctx.globalCompositeOperation = currentTool === 'eraser' ? 'destination-out' : 'source-over';
-
-            if (currentTool === 'pen' || currentTool === 'eraser') {
-                ctx.moveTo(x, y);
-            }
-        }
-
-        // Draw while moving pointer
-        function draw(e) {
-            if (!isDrawing) return;
-            e.preventDefault();
-            const { x, y } = getCoords(e);
-
-            if (currentTool === 'ocr' || (currentTool === 'move' && moveState === 'selecting')) {
-                const left = Math.min(startX, x);
-                const top = Math.min(startY, y);
-                const width = Math.abs(x - startX);
-                const height = Math.abs(y - startY);
-                ocrBox.style.left = `${left}px`;
-                ocrBox.style.top = `${top}px`;
-                ocrBox.style.width = `${width}px`;
-                ocrBox.style.height = `${height}px`;
-                return;
-            }
-
-            if (currentTool === 'move' && moveState === 'moving' && moveImgData) {
-                moveRect.x = x - moveOffsetX;
-                moveRect.y = y - moveOffsetY;
-                ctx.putImageData(moveBgSnapshot, 0, 0);
-                // Draw moved content using a temp canvas so transparency is preserved
-                const temp = document.createElement('canvas');
-                temp.width = moveImgData.width;
-                temp.height = moveImgData.height;
-                temp.getContext('2d').putImageData(moveImgData, 0, 0);
-                ctx.drawImage(temp, moveRect.x, moveRect.y, moveRect.w, moveRect.h);
-                ocrBox.style.left = `${moveRect.x}px`;
-                ocrBox.style.top = `${moveRect.y}px`;
-                ocrBox.style.width = `${moveRect.w}px`;
-                ocrBox.style.height = `${moveRect.h}px`;
-                return;
-            }
-
-            if (currentTool === 'move' && moveState === 'resizing' && moveImgData) {
-                moveRect.w = Math.max(20, x - moveRect.x);
-                moveRect.h = Math.max(20, y - moveRect.y);
-                ctx.putImageData(moveBgSnapshot, 0, 0);
-                const temp = document.createElement('canvas');
-                temp.width = moveImgData.width;
-                temp.height = moveImgData.height;
-                temp.getContext('2d').putImageData(moveImgData, 0, 0);
-                ctx.drawImage(temp, moveRect.x, moveRect.y, moveRect.w, moveRect.h);
-                ocrBox.style.width = `${moveRect.w}px`;
-                ocrBox.style.height = `${moveRect.h}px`;
-                return;
-            }
-
-            if (currentTool === 'pen' || currentTool === 'eraser') {
-                ctx.lineTo(x, y);
-                ctx.stroke();
-            } else if (currentTool === 'line') {
-                ctx.putImageData(snapshot, 0, 0);
-                ctx.beginPath();
-                ctx.moveTo(startX, startY);
-                ctx.lineTo(x, y);
-                ctx.stroke();
-            } else if (currentTool === 'rect') {
-                ctx.putImageData(snapshot, 0, 0);
-                ctx.strokeRect(startX, startY, x - startX, y - startY);
-            } else if (currentTool === 'circle') {
-                ctx.putImageData(snapshot, 0, 0);
-                const r = Math.hypot(x - startX, y - startY);
-                ctx.beginPath();
-                ctx.arc(startX, startY, r, 0, Math.PI * 2);
-                ctx.stroke();
-            }
-        }
-
-        // Stop drawing / trigger OCR or finalize Move selection
-        function stopDraw(e) {
-            if (!isDrawing) return;
-            isDrawing = false;
-
-            if (currentTool === 'ocr') {
-                const left = parseFloat(ocrBox.style.left);
-                const top = parseFloat(ocrBox.style.top);
-                const width = parseFloat(ocrBox.style.width);
-                const height = parseFloat(ocrBox.style.height);
-                ocrBox.classList.add('hidden');
-                if (width > 12 && height > 12) {
-                    runOCR(left, top, width, height);
-                }
-                return;
-            }
-
-            if (currentTool === 'move') {
-                if (moveState === 'selecting') {
-                    const left = Math.floor(parseFloat(ocrBox.style.left));
-                    const top = Math.floor(parseFloat(ocrBox.style.top));
-                    const width = Math.floor(parseFloat(ocrBox.style.width));
-                    const height = Math.floor(parseFloat(ocrBox.style.height));
-                    if (width > 10 && height > 10) {
-                        saveState();
-                        moveImgData = ctx.getImageData(left, top, width, height);
-                        ctx.clearRect(left, top, width, height);
-                        moveBgSnapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                        moveRect = { x: left, y: top, w: width, h: height };
-                        const temp = document.createElement('canvas');
-                        temp.width = width;
-                        temp.height = height;
-                        temp.getContext('2d').putImageData(moveImgData, 0, 0);
-                        ctx.drawImage(temp, left, top);
-                        resizeHandle.classList.remove('hidden');
-                        showToast('Drag inside to move or corner dot to resize.', 'fa-up-down-left-right');
-                    } else {
-                        ocrBox.classList.add('hidden');
-                    }
-                }
-                moveState = 'idle';
-                return;
-            }
-
-            ctx.globalCompositeOperation = 'source-over';
-            saveState();
-        }
-
-        function commitMove() {
-            moveRect = null;
-            moveImgData = null;
-            moveBgSnapshot = null;
-            moveState = 'idle';
-            ocrBox.classList.add('hidden');
-            resizeHandle.classList.add('hidden');
-        }
-
-        // Mouse & Touch listeners
-        canvas.addEventListener('mousedown', startDraw);
-        canvas.addEventListener('mousemove', draw);
-        window.addEventListener('mouseup', stopDraw);
-
-        canvas.addEventListener('touchstart', startDraw, { passive: false });
-        canvas.addEventListener('touchmove', draw, { passive: false });
-        window.addEventListener('touchend', stopDraw);
-
-        // Place direct canvas text on Enter
-        textInputOverlay.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                const val = textInputOverlay.value.trim();
-                if (val) {
-                    saveState();
-                    const fontSize = Math.max(18, Number(sizeSlider.value) * 3);
-                    ctx.font = `500 ${fontSize}px Inter, sans-serif`;
-                    ctx.fillStyle = colorPicker.value;
-                    ctx.textAlign = 'left';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText(val, textPos.x, textPos.y);
-                }
-                textInputOverlay.classList.add('hidden');
-            } else if (e.key === 'Escape') {
-                textInputOverlay.classList.add('hidden');
-            }
+        document.getElementById('inkToTextBtn').addEventListener('click', () => {
+            commitMove();
+            currentTool = 'ocr';
+            activeStamp = null;
+            toolBtns.forEach(b => b.classList.remove('active'));
+            canvas.style.cursor = 'crosshair';
+            showToast('Drag a box around handwritten ink to convert', 'fa-wand-magic-sparkles');
         });
 
-        // Advanced Ink-to-Text (Preprocessed Tesseract.js + Optional Gemini AI Math OCR)
-        function preprocessForOCR(srcCanvas, x, y, w, h) {
-            const scale = 2; // Upscale 2x for sharper handwritten character edges
-            const pad = 20;  // Add white margin so edge strokes aren't clipped
-            const out = document.createElement('canvas');
-            out.width = Math.round(w * scale + pad * 2);
-            out.height = Math.round(h * scale + pad * 2);
-            const octx = out.getContext('2d');
-            octx.fillStyle = '#ffffff';
-            octx.fillRect(0, 0, out.width, out.height);
-            octx.imageSmoothingEnabled = true;
-            octx.imageSmoothingQuality = 'high';
-            octx.drawImage(srcCanvas, x, y, w, h, pad, pad, w * scale, h * scale);
+        function openOcrModal(rx, ry, rw, rh) {
+            ocrRect = { x: rx, y: ry, w: rw, h: rh };
+            const scale = 2;
+            const pad = 20;
+            const temp = document.createElement('canvas');
+            temp.width = rw * scale + pad * 2;
+            temp.height = rh * scale + pad * 2;
+            const tctx = temp.getContext('2d');
+            tctx.fillStyle = '#ffffff';
+            tctx.fillRect(0, 0, temp.width, temp.height);
+            tctx.drawImage(canvas, rx, ry, rw, rh, pad, pad, rw * scale, rh * scale);
 
-            // Convert to high-contrast black-and-white ink for cleaner OCR
-            const imgData = octx.getImageData(0, 0, out.width, out.height);
+            // High-contrast preprocessing for better OCR
+            const imgData = tctx.getImageData(0, 0, temp.width, temp.height);
             const d = imgData.data;
             for (let i = 0; i < d.length; i += 4) {
-                const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-                const bw = gray < 195 ? 0 : 255;
-                d[i] = bw;
-                d[i + 1] = bw;
-                d[i + 2] = bw;
-                d[i + 3] = 255;
+                const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                const val = lum < 210 ? 0 : 255;
+                d[i] = d[i + 1] = d[i + 2] = val;
             }
-            octx.putImageData(imgData, 0, 0);
-            return out;
-        }
+            tctx.putImageData(imgData, 0, 0);
 
-        async function runOCR(x, y, w, h) {
-            ocrRegion = { x, y, w, h };
-            showToast('Enhancing & recognizing ink...', 'fa-spinner fa-spin');
-            const processedCanvas = preprocessForOCR(canvas, x, y, w, h);
-            lastOcrDataUrl = processedCanvas.toDataURL('image/png');
-            ocrPreviewImg.src = lastOcrDataUrl;
-            ocrStatus.textContent = 'Running local OCR engine...';
-            ocrResultInput.value = '';
+            ocrProcessedCanvas = temp;
+            const dataUrl = temp.toDataURL('image/png');
+            ocrBase64 = dataUrl.split(',')[1];
+            ocrPreviewImg.src = dataUrl;
+            ocrResultText.value = '';
             ocrModal.classList.remove('hidden');
+            runLocalOcr();
+        }
 
+        async function runLocalOcr() {
+            if (!ocrProcessedCanvas || typeof Tesseract === 'undefined') return;
+            ocrStatus.classList.remove('hidden');
+            ocrStatusText.textContent = 'Running Fast OCR...';
             try {
-                const result = await Tesseract.recognize(processedCanvas, 'eng', {
-                    tessedit_pageseg_mode: '6', // Assume a single uniform block of text/math
-                });
-                const recognized = (result.data.text || '').replace(/\n+/g, '\n').trim();
-                ocrResultInput.value = recognized;
-                ocrStatus.textContent = recognized
-                    ? 'Edit below, or click AI Math OCR for complex equations:'
-                    : 'No clear text found. Try AI Math OCR or type manually:';
-                ocrResultInput.focus();
+                const res = await Tesseract.recognize(ocrProcessedCanvas, 'eng');
+                ocrResultText.value = (res?.data?.text || '').trim();
             } catch (err) {
-                console.error(err);
-                ocrStatus.textContent = 'Local OCR failed. Try AI Math OCR or type manually.';
+                showToast('Fast OCR failed. Try AI Math OCR.', 'fa-triangle-exclamation');
+            } finally {
+                ocrStatus.classList.add('hidden');
             }
         }
 
-        // Gemini AI Math OCR (for complex equations, fractions, Greek letters, messy handwriting)
-        ocrAiBtn.addEventListener('click', async () => {
-            if (!lastOcrDataUrl) return;
-            const base64Data = lastOcrDataUrl.split(',')[1];
-            ocrAiBtn.disabled = true;
-            ocrAiBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Thinking...';
-            ocrStatus.textContent = 'Analyzing handwriting with Gemini AI...';
-
+        async function runAiOcr() {
+            if (!ocrBase64) return;
+            ocrStatus.classList.remove('hidden');
+            ocrStatusText.textContent = 'Running AI Math OCR...';
             try {
                 const apiKey = "";
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
                 const payload = {
                     contents: [{
-                        role: "user",
+                        role: 'user',
                         parts: [
-                            { text: "Transcribe the handwritten text or mathematical equation in this image accurately using clean Unicode math symbols (e.g., √, π, θ, ², ³, ±, ≠, ≈, ≤, ≥, ∠, △, ∫, ∑, ∞). Return ONLY the transcribed text or equation with no explanation." },
-                            { inlineData: { mimeType: "image/png", data: base64Data } }
+                            { text: 'Transcribe the handwritten math or text in this image into clean Unicode text (e.g. x² + y² = r², √, π, ∠, △, ÷, ×). Return only the transcribed expression with no extra explanation.' },
+                            { inlineData: { mimeType: 'image/png', data: ocrBase64 } }
                         ]
                     }]
                 };
-                const res = await fetch(apiUrl, {
+                const resp = await fetch(apiUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
-                const data = await res.json();
-                const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-                if (aiText) {
-                    ocrResultInput.value = aiText;
-                    ocrStatus.textContent = 'AI Math OCR complete! Review and place on board:';
-                } else {
-                    ocrStatus.textContent = 'AI could not read this region. Please edit manually.';
-                }
+                const result = await resp.json();
+                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (text) ocrResultText.value = text.trim();
+                else showToast('AI OCR returned no text', 'fa-circle-info');
             } catch (err) {
-                console.error(err);
-                ocrStatus.textContent = 'AI Math OCR unavailable right now. Use local result or edit manually.';
+                showToast('AI OCR unavailable right now', 'fa-triangle-exclamation');
             } finally {
-                ocrAiBtn.disabled = false;
-                ocrAiBtn.innerHTML = '<i class="fa-solid fa-sparkles"></i> AI Math OCR';
+                ocrStatus.classList.add('hidden');
             }
-        });
+        }
 
-        // Quick-insert math symbols inside the OCR modal textarea
-        document.querySelectorAll('.ocr-sym-btn').forEach(btn => {
+        document.getElementById('ocrRunAiBtn').addEventListener('click', runAiOcr);
+        document.getElementById('ocrRunLocalBtn').addEventListener('click', runLocalOcr);
+        document.querySelectorAll('.ocr-sym').forEach(btn => {
             btn.addEventListener('click', () => {
-                const sym = btn.dataset.ocrSym;
-                const start = ocrResultInput.selectionStart || ocrResultInput.value.length;
-                const end = ocrResultInput.selectionEnd || ocrResultInput.value.length;
-                const val = ocrResultInput.value;
-                ocrResultInput.value = val.slice(0, start) + sym + val.slice(end);
-                ocrResultInput.focus();
-                ocrResultInput.setSelectionRange(start + sym.length, start + sym.length);
+                const start = ocrResultText.selectionStart || ocrResultText.value.length;
+                const end = ocrResultText.selectionEnd || ocrResultText.value.length;
+                const val = ocrResultText.value;
+                ocrResultText.value = val.slice(0, start) + btn.dataset.ins + val.slice(end);
+                ocrResultText.focus();
             });
         });
 
-        document.getElementById('ocrCloseBtn').addEventListener('click', () => ocrModal.classList.add('hidden'));
-        document.getElementById('ocrCancelBtn').addEventListener('click', () => ocrModal.classList.add('hidden'));
-        document.getElementById('ocrApplyBtn').addEventListener('click', () => {
-            const text = ocrResultInput.value.trim();
-            if (text && ocrRegion) {
-                saveState();
-                if (!ocrKeepInk.checked) {
-                    ctx.clearRect(ocrRegion.x, ocrRegion.y, ocrRegion.w, ocrRegion.h);
-                }
-                const lines = text.split('\n');
-                // Auto-scale font size to fit nicely inside the selected box height
-                const autoSize = Math.max(18, Math.min(48, Math.floor((ocrRegion.h / lines.length) * 0.65)));
-                const lineHeight = autoSize * 1.25;
-                const startY = ocrRegion.y + (ocrRegion.h - lines.length * lineHeight) / 2 + lineHeight / 2;
-
-                ctx.font = `600 ${autoSize}px Inter, sans-serif`;
-                ctx.fillStyle = colorPicker.value;
-                ctx.textAlign = 'left';
-                ctx.textBaseline = 'middle';
-                lines.forEach((line, idx) => {
-                    ctx.fillText(line, ocrRegion.x + 6, startY + idx * lineHeight);
-                });
-                showToast(ocrKeepInk.checked ? 'Added text next to ink' : 'Replaced ink with text', 'fa-check');
-            }
+        function closeOcrModal() {
             ocrModal.classList.add('hidden');
+            ocrStatus.classList.add('hidden');
+        }
+        document.getElementById('ocrCloseBtn').addEventListener('click', closeOcrModal);
+        document.getElementById('ocrCancelBtn').addEventListener('click', closeOcrModal);
+
+        document.getElementById('ocrApplyBtn').addEventListener('click', () => {
+            const text = ocrResultText.value.trim();
+            if (!text || !ocrRect) { closeOcrModal(); return; }
+            saveState();
+            if (!ocrKeepInk.checked) {
+                ctx.clearRect(ocrRect.x, ocrRect.y, ocrRect.w, ocrRect.h);
+            }
+            const lines = text.split('\n');
+            const fontSize = Math.max(16, Math.min(48, Math.floor((ocrRect.h * 0.75) / lines.length)));
+            ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+            ctx.fillStyle = colorPicker.value;
+            lines.forEach((line, idx) => {
+                ctx.fillText(line, ocrRect.x + 4, ocrRect.y + fontSize * (idx + 1));
+            });
+            closeOcrModal();
+            showToast('Text placed on board', 'fa-check');
         });
 
-        // Voice-to-Text (Web Speech API)
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        let recognition = null;
-        if (SpeechRecognition) {
-            recognition = new SpeechRecognition();
-            recognition.lang = 'en-US';
-            recognition.interimResults = false;
+        // ---------------- GEOMETRICAL INSTRUMENTS ----------------
+        const rulerTool = document.getElementById('rulerTool');
+        const protractorTool = document.getElementById('protractorTool');
+        const compassTool = document.getElementById('compassTool');
 
-            recognition.onstart = () => {
-                isListening = true;
-                voiceBtn.classList.add('voice-listening');
-                showToast('Listening... speak now', 'fa-microphone');
-            };
-            recognition.onend = () => {
-                isListening = false;
-                voiceBtn.classList.remove('voice-listening');
-            };
-            recognition.onerror = (e) => {
-                isListening = false;
-                voiceBtn.classList.remove('voice-listening');
-                showToast(`Voice error: ${e.error}`, 'fa-triangle-exclamation');
-            };
-            recognition.onresult = (e) => {
-                const transcript = e.results[0][0].transcript.trim();
-                if (!transcript) return;
-                if (!textInputOverlay.classList.contains('hidden')) {
-                    textInputOverlay.value = (textInputOverlay.value + ' ' + transcript).trim();
-                } else {
-                    saveState();
-                    const fontSize = Math.max(20, Number(sizeSlider.value) * 3);
-                    ctx.font = `500 ${fontSize}px Inter, sans-serif`;
-                    ctx.fillStyle = colorPicker.value;
-                    ctx.textAlign = 'left';
-                    ctx.textBaseline = 'top';
-                    const lineHeight = fontSize + 14;
-                    if (voiceCursorY + lineHeight > canvas.height - 20) {
-                        voiceCursorY = 60;
-                    }
-                    ctx.fillText(transcript, 40, voiceCursorY);
-                    voiceCursorY += lineHeight;
-                    showToast(`Added: "${transcript}"`, 'fa-check');
-                }
-            };
+        document.getElementById('toggleRuler').addEventListener('click', () => rulerTool.classList.toggle('hidden'));
+        document.getElementById('toggleProtractor').addEventListener('click', () => protractorTool.classList.toggle('hidden'));
+        document.getElementById('toggleCompass').addEventListener('click', () => compassTool.classList.toggle('hidden'));
+
+        // Ruler ticks in cm
+        const rulerTicks = document.getElementById('rulerTicks');
+        function renderRulerTicks(widthPx) {
+            rulerTicks.innerHTML = '';
+            const maxCm = Math.floor(widthPx / PX_PER_CM);
+            for (let cm = 0; cm <= maxCm; cm++) {
+                const tick = document.createElement('div');
+                tick.className = 'absolute top-0 border-l border-amber-700 text-[9px] text-amber-900 font-semibold pl-0.5';
+                tick.style.left = `${cm * PX_PER_CM}px`;
+                tick.style.height = '18px';
+                tick.textContent = cm;
+                rulerTicks.appendChild(tick);
+            }
+        }
+        renderRulerTicks(336);
+
+        // Ruler Draw Edge
+        document.getElementById('rulerDrawLine').addEventListener('click', (e) => {
+            e.stopPropagation();
+            saveState();
+            const angleDeg = parseFloat(rulerTool.dataset.angle || '0');
+            const rad = (angleDeg * Math.PI) / 180;
+            const x1 = rulerTool.offsetLeft, y1 = rulerTool.offsetTop;
+            const len = rulerTool.offsetWidth;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x1 + Math.cos(rad) * len, y1 + Math.sin(rad) * len);
+            ctx.strokeStyle = colorPicker.value;
+            ctx.lineWidth = Number(sizeSlider.value);
+            ctx.stroke();
+        });
+
+        // Protractor dual scale (outer 0->180, inner 180->0 every 10 deg)
+        const protMarks = document.getElementById('protractorMarks');
+        for (let deg = 0; deg <= 180; deg++) {
+            const rad = (deg * Math.PI) / 180;
+            const isMajor = deg % 10 === 0;
+            const isMid = deg % 5 === 0;
+            const rOuter = 130;
+            const rTickIn = isMajor ? 114 : isMid ? 120 : 124;
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', 140 - Math.cos(rad) * rOuter);
+            line.setAttribute('y1', 140 - Math.sin(rad) * rOuter);
+            line.setAttribute('x2', 140 - Math.cos(rad) * rTickIn);
+            line.setAttribute('y2', 140 - Math.sin(rad) * rTickIn);
+            line.setAttribute('stroke', isMajor ? '#1e1b4b' : '#6366f1');
+            line.setAttribute('stroke-width', isMajor ? '1.2' : '0.6');
+            protMarks.appendChild(line);
+
+            if (isMajor) {
+                const tOut = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                tOut.setAttribute('x', 140 - Math.cos(rad) * 102);
+                tOut.setAttribute('y', 140 - Math.sin(rad) * 102 + 3);
+                tOut.setAttribute('text-anchor', 'middle');
+                tOut.setAttribute('font-size', '7');
+                tOut.setAttribute('font-weight', '700');
+                tOut.setAttribute('fill', '#1e1b4b');
+                tOut.textContent = deg;
+                protMarks.appendChild(tOut);
+
+                const tIn = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                tIn.setAttribute('x', 140 - Math.cos(rad) * 88);
+                tIn.setAttribute('y', 140 - Math.sin(rad) * 88 + 3);
+                tIn.setAttribute('text-anchor', 'middle');
+                tIn.setAttribute('font-size', '6.5');
+                tIn.setAttribute('font-weight', '600');
+                tIn.setAttribute('fill', '#dc2626');
+                tIn.textContent = 180 - deg;
+                protMarks.appendChild(tIn);
+            }
         }
 
-        voiceBtn.addEventListener('click', () => {
-            if (!recognition) {
-                showToast('Voice-to-Text is not supported in this browser.', 'fa-triangle-exclamation');
-                return;
-            }
-            if (isListening) {
-                recognition.stop();
+        // Draggable helper
+        function makeDraggable(el, ignoreSelector) {
+            let dragging = false, ox = 0, oy = 0;
+            el.addEventListener('mousedown', (e) => {
+                if (ignoreSelector && e.target.closest(ignoreSelector)) return;
+                dragging = true;
+                ox = e.clientX - el.offsetLeft;
+                oy = e.clientY - el.offsetTop;
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!dragging) return;
+                el.style.left = `${e.clientX - ox}px`;
+                el.style.top = `${e.clientY - oy}px`;
+            });
+            window.addEventListener('mouseup', () => dragging = false);
+        }
+        makeDraggable(rulerTool, '#rulerRotate, #rulerResize, #rulerDrawLine');
+        makeDraggable(protractorTool, '#protractorRotate, #protractorResize');
+        makeDraggable(compassTool, '#compassPanel');
+
+        // Rotate helper
+        function makeRotatable(handle, target) {
+            let rotating = false;
+            handle.addEventListener('mousedown', (e) => { e.stopPropagation(); rotating = true; });
+            window.addEventListener('mousemove', (e) => {
+                if (!rotating) return;
+                const rect = target.getBoundingClientRect();
+                const cx = rect.left + (target === rulerTool ? 0 : rect.width / 2);
+                const cy = rect.top + (target === rulerTool ? 0 : rect.height * (140 / 150));
+                const deg = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+                target.style.transform = `rotate(${deg}deg)`;
+                target.dataset.angle = deg;
+            });
+            window.addEventListener('mouseup', () => rotating = false);
+        }
+        makeRotatable(document.getElementById('rulerRotate'), rulerTool);
+        makeRotatable(document.getElementById('protractorRotate'), protractorTool);
+
+        // Resize Ruler
+        const rulerResize = document.getElementById('rulerResize');
+        let resizingRuler = false, rulerStartX = 0, rulerStartW = 336;
+        rulerResize.addEventListener('mousedown', (e) => { e.stopPropagation(); resizingRuler = true; rulerStartX = e.clientX; rulerStartW = rulerTool.offsetWidth; });
+        window.addEventListener('mousemove', (e) => {
+            if (!resizingRuler) return;
+            const newW = Math.max(140, Math.min(720, rulerStartW + (e.clientX - rulerStartX)));
+            rulerTool.style.width = `${newW}px`;
+            renderRulerTicks(newW);
+        });
+        window.addEventListener('mouseup', () => resizingRuler = false);
+
+        // Resize Protractor
+        const protractorResize = document.getElementById('protractorResize');
+        let resizingProtractor = false, protStartX = 0, protStartW = 280;
+        protractorResize.addEventListener('mousedown', (e) => { e.stopPropagation(); resizingProtractor = true; protStartX = e.clientX; protStartW = protractorTool.offsetWidth; });
+        window.addEventListener('mousemove', (e) => {
+            if (!resizingProtractor) return;
+            const newW = Math.max(180, Math.min(480, protStartW + (protStartX - e.clientX)));
+            const newH = newW * (150 / 280);
+            protractorTool.style.width = `${newW}px`;
+            protractorTool.style.height = `${newH}px`;
+            protractorTool.style.transformOrigin = `${newW / 2}px ${newH * (140 / 150)}px`;
+        });
+        window.addEventListener('mouseup', () => resizingProtractor = false);
+
+        // Compass radius, arc angle sliders & Draw Arc
+        const compassRadius = document.getElementById('compassRadius');
+        const compassRadiusVal = document.getElementById('compassRadiusVal');
+        const compassStart = document.getElementById('compassStart');
+        const compassStartVal = document.getElementById('compassStartVal');
+        const compassSweep = document.getElementById('compassSweep');
+        const compassSweepVal = document.getElementById('compassSweepVal');
+        const compassRing = document.getElementById('compassRing');
+        const compassArcPreview = document.getElementById('compassArcPreview');
+        const compassLegNeedle = document.getElementById('compassLegNeedle');
+        const compassLegPencil = document.getElementById('compassLegPencil');
+        const compassLeadTip = document.getElementById('compassLeadTip');
+        const compassHinge = document.getElementById('compassHinge');
+
+        function updateCompassVisuals() {
+            const cm = Number(compassRadius.value);
+            const r = cm * PX_PER_CM;
+            const startDeg = Number(compassStart.value);
+            const sweepDeg = Number(compassSweep.value);
+
+            compassRadiusVal.textContent = `${cm.toFixed(1)} cm`;
+            compassStartVal.textContent = `${startDeg}°`;
+            compassSweepVal.textContent = `${sweepDeg}°`;
+            compassRing.setAttribute('r', r);
+
+            const sRad = (-startDeg * Math.PI) / 180;
+            const eRad = (-(startDeg + sweepDeg) * Math.PI) / 180;
+            const sx = Math.cos(sRad) * r, sy = Math.sin(sRad) * r;
+            const ex = Math.cos(eRad) * r, ey = Math.sin(eRad) * r;
+            if (sweepDeg >= 360) {
+                compassArcPreview.setAttribute('d', `M ${r} 0 A ${r} ${r} 0 1 0 ${-r} 0 A ${r} ${r} 0 1 0 ${r} 0`);
             } else {
-                try {
-                    recognition.start();
-                } catch (e) {
-                    console.error('Could not start speech recognition:', e);
-                    showToast('Microphone already active or blocked.', 'fa-triangle-exclamation');
-                }
+                const largeArc = sweepDeg > 180 ? 1 : 0;
+                compassArcPreview.setAttribute('d', `M ${sx} ${sy} A ${r} ${r} 0 ${largeArc} 0 ${ex} ${ey}`);
             }
+
+            const midX = ex / 2;
+            const midY = ey / 2 - Math.sqrt(Math.max(900, 125 * 125 - (r / 2) * (r / 2))) * 0.85;
+            compassLegNeedle.setAttribute('x2', midX);
+            compassLegNeedle.setAttribute('y2', midY);
+            compassLegPencil.setAttribute('x1', midX);
+            compassLegPencil.setAttribute('y1', midY);
+            compassLegPencil.setAttribute('x2', ex);
+            compassLegPencil.setAttribute('y2', ey);
+            compassLeadTip.setAttribute('x1', ex);
+            compassLeadTip.setAttribute('y1', ey);
+            compassLeadTip.setAttribute('x2', ex);
+            compassLeadTip.setAttribute('y2', ey - 14);
+            compassHinge.setAttribute('cx', midX);
+            compassHinge.setAttribute('cy', midY);
+        }
+        updateCompassVisuals();
+
+        compassRadius.addEventListener('input', updateCompassVisuals);
+        compassStart.addEventListener('input', updateCompassVisuals);
+        compassSweep.addEventListener('input', updateCompassVisuals);
+
+        document.getElementById('compassDrawArc').addEventListener('click', (e) => {
+            e.stopPropagation();
+            saveState();
+            const cm = Number(compassRadius.value);
+            const r = cm * PX_PER_CM;
+            const startDeg = Number(compassStart.value);
+            const sweepDeg = Number(compassSweep.value);
+            const cx = compassTool.offsetLeft + 12;
+            const cy = compassTool.offsetTop + 12;
+            const sRad = (-startDeg * Math.PI) / 180;
+            const eRad = (-(startDeg + sweepDeg) * Math.PI) / 180;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, sRad, eRad, true);
+            ctx.strokeStyle = colorPicker.value;
+            ctx.lineWidth = Number(sizeSlider.value);
+            ctx.stroke();
+            showToast(`Drew ${sweepDeg}° arc (r=${cm.toFixed(1)} cm)`, 'fa-circle-dot');
         });
     </script>
 </body>
