@@ -1,0 +1,2472 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MATHEMATICS WITH AI | Class VI - Ch 9: Introduction to Algebra</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Poppins', 'sans-serif'],
+            sans: ['Inter', 'Noto Sans Telugu', 'sans-serif'],
+            telugu: ['Noto Sans Telugu', 'Inter', 'sans-serif'],
+            chalk: ['"Comic Sans MS"', '"Caveat"', 'cursive', 'sans-serif']
+          },
+          colors: {
+            navy: '#071124',
+            deep: '#0b1936',
+            electric: '#2563eb',
+            royal: '#7c3aed',
+            cyanx: '#06b6d4',
+            goldx: '#f59e0b'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Poppins, Inter, Noto Sans Telugu, Caveat (chalk feel) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- html2pdf.js for genuine multi-page PDF downloads -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    /* Smooth scrolling and base transitions */
+    html { scroll-behavior: smooth; }
+    body { transition: background-color 0.3s ease, color 0.3s ease; }
+
+    /* Glassmorphism panels */
+    .glass-dark {
+      background: rgba(15, 29, 64, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+    }
+    .glass-light {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(37, 99, 235, 0.16);
+    }
+
+    /* Floating math symbols animation in hero */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-18px) rotate(6deg); }
+    }
+    .float-sym {
+      animation: floatSlow 6s ease-in-out infinite;
+    }
+
+    /* Realistic Classroom Blackboard Styling */
+    .blackboard-surface {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.05), transparent 55%),
+        radial-gradient(circle at 80% 75%, rgba(255,255,255,0.04), transparent 50%),
+        linear-gradient(145deg, #163626 0%, #102a1d 55%, #0c2117 100%);
+      border: 10px solid #6b4423;
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.65), 0 18px 40px rgba(0,0,0,0.45);
+      font-family: 'Caveat', 'Noto Sans Telugu', cursive, sans-serif;
+    }
+    .chalk-white { color: #f8fafc; text-shadow: 0 0 2px rgba(255,255,255,0.5); }
+    .chalk-yellow { color: #fde047; text-shadow: 0 0 2px rgba(253,224,71,0.45); }
+    .chalk-cyan { color: #67e8f9; text-shadow: 0 0 2px rgba(103,232,249,0.45); }
+    .chalk-pink { color: #f9a8d4; text-shadow: 0 0 2px rgba(249,168,212,0.45); }
+
+    @keyframes chalkWrite {
+      from { opacity: 0; transform: translateX(-8px); filter: blur(1px); }
+      to { opacity: 1; transform: translateX(0); filter: blur(0); }
+    }
+    .chalk-line {
+      animation: chalkWrite 0.45s ease-out forwards;
+    }
+
+    /* Print styling */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-navy dark:text-slate-100 font-sans min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="no-print sticky top-0 z-40 border-b border-slate-200/70 dark:border-cyan-500/20 bg-white/85 dark:bg-navy/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="scrollToTop()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-violet-600 to-cyan-500 flex items-center justify-center shadow-lg text-white font-display font-extrabold text-lg">
+          ∑
+        </div>
+        <div class="leading-tight">
+          <div class="font-display font-extrabold text-sm sm:text-base tracking-wide bg-gradient-to-r from-blue-600 via-purple-600 to-cyan-500 bg-clip-text text-transparent">
+            MATHEMATICS WITH AI
+          </div>
+          <div class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium" data-i18n="tagline_short">
+            Learn Smart. Think Deep.
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop 4 Main Tabs -->
+      <nav class="hidden lg:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/70 p-1 rounded-xl">
+        <button onclick="switchTab('learn')" id="nav-learn" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">
+          <span data-i18n="tab_learn">1. Learn</span>
+        </button>
+        <button onclick="switchTab('notes')" id="nav-notes" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">
+          <span data-i18n="tab_notes">2. Complete Notes</span>
+        </button>
+        <button onclick="switchTab('lab')" id="nav-lab" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">
+          <span data-i18n="tab_lab">3. Explore Lab</span>
+        </button>
+        <button onclick="switchTab('viz')" id="nav-viz" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">
+          <span data-i18n="tab_viz">4. Visualisation</span>
+        </button>
+        <button onclick="switchTab('eval')" id="nav-eval" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">
+          <span data-i18n="tab_eval">5. Paper Maker</span>
+        </button>
+      </nav>
+
+      <!-- Controls: Language, Theme, Progress -->
+      <div class="flex items-center gap-2">
+        <!-- Language Toggle -->
+        <button onclick="toggleLanguage()" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-500/40 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-cyan-300 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition">
+          <span id="lang-label">తెలుగు</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-sm">
+          <span id="theme-icon">☀️</span>
+        </button>
+
+        <!-- Progress Badge -->
+        <button onclick="openDashboard()" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500/15 to-cyan-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+          <span>🏆</span>
+          <span id="header-progress">0%</span>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg border border-slate-300 dark:border-slate-700">
+          ☰
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden px-4 pb-3 pt-1 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-1 bg-white dark:bg-navy">
+      <button onclick="switchTab('learn'); toggleMobileMenu();" class="text-left px-3 py-2 rounded-lg font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-i18n="tab_learn">1. Learn</button>
+      <button onclick="switchTab('notes'); toggleMobileMenu();" class="text-left px-3 py-2 rounded-lg font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-i18n="tab_notes">2. Complete Notes</button>
+      <button onclick="switchTab('lab'); toggleMobileMenu();" class="text-left px-3 py-2 rounded-lg font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-i18n="tab_lab">3. Explore Lab</button>
+      <button onclick="switchTab('viz'); toggleMobileMenu();" class="text-left px-3 py-2 rounded-lg font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-i18n="tab_viz">4. Visualisation</button>
+      <button onclick="switchTab('eval'); toggleMobileMenu();" class="text-left px-3 py-2 rounded-lg font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-i18n="tab_eval">5. Paper Maker</button>
+      <button onclick="openDashboard(); toggleMobileMenu();" class="text-left px-3 py-2 rounded-lg font-semibold text-sm text-emerald-600 dark:text-emerald-400">🏆 Progress Dashboard</button>
+    </div>
+  </header>
+
+  <!-- ==================== CINEMATIC HERO SECTION ==================== -->
+  <section class="no-print relative overflow-hidden bg-gradient-to-br from-navy via-[#131d47] to-[#23144a] text-white py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-b border-cyan-500/20">
+    <!-- Floating Mathematical Symbols -->
+    <div class="pointer-events-none select-none absolute inset-0 overflow-hidden opacity-20 font-display font-bold">
+      <span class="float-sym absolute top-8 left-[6%] text-4xl sm:text-6xl text-cyan-300" style="animation-delay:0s">2x+5=27</span>
+      <span class="float-sym absolute top-16 right-[8%] text-5xl text-purple-300" style="animation-delay:1.2s">3s+1</span>
+      <span class="float-sym absolute bottom-8 left-[15%] text-4xl text-amber-300" style="animation-delay:2.1s">2m</span>
+      <span class="float-sym absolute bottom-10 right-[18%] text-5xl text-pink-300" style="animation-delay:0.8s">n+3</span>
+      <span class="float-sym absolute top-1/2 left-[48%] text-6xl text-blue-300" style="animation-delay:1.8s">LHS = RHS</span>
+    </div>
+
+    <div class="relative max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-8 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-bold tracking-wider uppercase">
+          <span>Class VI • Telangana SCERT Mathematics</span>
+        </div>
+        <h1 class="font-display text-3xl sm:text-5xl font-extrabold leading-tight">
+          <span class="bg-gradient-to-r from-white via-cyan-200 to-purple-200 bg-clip-text text-transparent" data-i18n="hero_chapter">
+            Chapter 9: Introduction to Algebra
+          </span>
+        </h1>
+        <p class="text-base sm:text-lg text-slate-200 max-w-2xl" data-i18n="hero_subtitle">
+          Explore • Visualize • Practise • Master — Making Mathematics Easy, Interactive and Intelligent!
+        </p>
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button onclick="openBlackboard('eq1')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500 hover:brightness-110 text-white font-bold shadow-lg shadow-emerald-600/30 transition transform hover:-translate-y-0.5">
+            🧑‍🏫 <span data-i18n="btn_open_bb">OPEN BLACKBOARD CLASSROOM</span>
+          </button>
+          <button onclick="switchTab('learn'); document.getElementById('main-app').scrollIntoView({behavior:'smooth'});" class="px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 via-violet-600 to-cyan-500 hover:brightness-110 text-white font-bold shadow-lg shadow-blue-600/30 transition">
+            🚀 <span data-i18n="btn_start">START LEARNING</span>
+          </button>
+          <button onclick="switchTab('notes'); document.getElementById('main-app').scrollIntoView({behavior:'smooth'});" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold transition">
+            📘 <span data-i18n="btn_open_notes">Digital Textbook & PDF</span>
+          </button>
+        </div>
+        <div class="pt-3 text-xs text-slate-300">
+          <span class="font-semibold text-amber-300">Prepared by:</span> RAVI KUMAR AGUNOOR, TGT MATHEMATICS
+        </div>
+      </div>
+
+      <!-- Hero Mini Progress Card -->
+      <div class="lg:col-span-4">
+        <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-300" data-i18n="progress_title">Chapter Progress</span>
+            <span id="hero-progress-pct" class="text-xl font-display font-extrabold text-amber-300">0%</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-800/80 overflow-hidden">
+            <div id="hero-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="rounded-xl bg-white/5 p-2.5">
+              <div id="stat-topics" class="text-lg font-bold text-cyan-300">0/8</div>
+              <div class="text-slate-300" data-i18n="stat_topics">Topics</div>
+            </div>
+            <div class="rounded-xl bg-white/5 p-2.5">
+              <div id="stat-problems" class="text-lg font-bold text-purple-300">0</div>
+              <div class="text-slate-300" data-i18n="stat_taught">Taught</div>
+            </div>
+            <div class="rounded-xl bg-white/5 p-2.5">
+              <div id="stat-quiz" class="text-lg font-bold text-emerald-300">0</div>
+              <div class="text-slate-300" data-i18n="stat_score">Quiz Score</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APPLICATION CONTAINER ==================== -->
+  <main id="main-app" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- ==================== TAB 1: LEARN ==================== -->
+    <section id="tab-learn" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-blue-700 dark:text-cyan-300" data-i18n="learn_heading">
+            Structured Chapter Learning
+          </h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400" data-i18n="learn_sub">
+            Follow the textbook sequence from 9.1 to 9.8. Click "Mark Complete" as you master each topic.
+          </p>
+        </div>
+      </div>
+
+      <!-- Topic Cards Grid (Populated dynamically by JS for bilingual support) -->
+      <div id="learn-topics-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+      <!-- Interactive Practice & Assessment Section -->
+      <div class="rounded-2xl border border-indigo-200 dark:border-indigo-500/30 bg-white dark:bg-deep/80 p-6 shadow-lg space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display text-xl font-bold text-indigo-700 dark:text-indigo-300" data-i18n="quiz_title">
+              🎯 Practice & Assessment Quiz
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="quiz_sub">
+              Test your understanding with instant feedback and teacher explanations.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="quiz-level" onchange="renderQuiz()" class="text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-1.5">
+              <option value="all">All Levels</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="advanced">Advanced</option>
+            </select>
+            <button onclick="resetQuiz()" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold hover:opacity-80">Reset</button>
+          </div>
+        </div>
+        <div id="quiz-container" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: COMPLETE LEARNING NOTES ==================== -->
+    <section id="tab-notes" class="hidden space-y-6">
+      <!-- PDF Download Action Bar -->
+      <div class="no-print rounded-2xl bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 text-white p-5 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold" data-i18n="notes_pdf_title">
+            📄 Complete Digital Textbook & PDF System
+          </h2>
+          <p class="text-xs sm:text-sm text-blue-100" data-i18n="notes_pdf_sub">
+            Download genuine multi-page A4 PDF notes with formulas, solved examples, and exercises.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="downloadPDF('complete')" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow transition">
+            ⬇ Complete Notes PDF
+          </button>
+          <button onclick="downloadPDF('exercises')" class="px-4 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs shadow transition">
+            ⬇ Solved Exercises PDF
+          </button>
+          <button onclick="downloadPDF('revision')" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs shadow transition">
+            ⬇ Quick Revision PDF
+          </button>
+          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-xs transition">
+            🖨 Print Notes
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Bar inside Notes -->
+      <div class="no-print flex items-center gap-3">
+        <input id="notes-search" oninput="filterNotes()" type="text" placeholder="Search definitions, formulas, Exercise 9.1, 9.2, 9.3..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-deep px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+      </div>
+
+      <!-- Printable / PDF Target Area -->
+      <div id="printable-notes-area" class="space-y-6">
+        <!-- PDF Cover Banner (visible in print/PDF) -->
+        <div class="rounded-2xl border border-blue-200 dark:border-cyan-500/25 bg-white dark:bg-deep p-6 shadow-md">
+          <div class="text-center border-b border-slate-200 dark:border-slate-700 pb-4 mb-4">
+            <div class="text-xs font-bold tracking-widest text-blue-600 dark:text-cyan-400 uppercase">MATHEMATICS WITH AI • Learn Smart. Think Deep.</div>
+            <h3 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Class VI – Chapter 9: Introduction to Algebra</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Prepared by: RAVI KUMAR AGUNOOR, TGT MATHEMATICS</p>
+          </div>
+          <!-- Dynamic Complete Notes & Solved Exercises -->
+          <div id="notes-content" class="space-y-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: EXPLORE / VIRTUAL LAB ==================== -->
+    <section id="tab-lab" class="hidden space-y-6">
+      <div>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-blue-700 dark:text-cyan-300" data-i18n="lab_heading">
+          Interactive Mathematical Virtual Lab
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400" data-i18n="lab_sub">
+          Experiment with matchstick patterns, function machines, and a live balance scale for simple equations.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Lab 1: Matchstick Pattern Builder -->
+        <div class="rounded-2xl border border-slate-200 dark:border-cyan-500/25 bg-white dark:bg-deep p-6 shadow-lg space-y-4">
+          <h3 class="font-display text-lg font-bold text-cyan-600 dark:text-cyan-300">
+            🔥 1. Matchstick Pattern &amp; Rule Builder
+          </h3>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setLabPattern('triangle')" id="pat-triangle" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white">Triangles (3y)</button>
+            <button onclick="setLabPattern('square')" id="pat-square" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800">Squares (4n)</button>
+            <button onclick="setLabPattern('chain')" id="pat-chain" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800">Joined Squares (3s+1)</button>
+            <button onclick="setLabPattern('custom')" id="pat-custom" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800">Custom (an + b)</button>
+          </div>
+          <!-- Custom Pattern Rule Inputs -->
+          <div id="custom-pat-inputs" class="hidden flex flex-wrap items-center gap-2 text-xs font-mono bg-slate-50 dark:bg-slate-900/70 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
+            <span>Rule:</span>
+            <input id="pat-a" type="number" value="3" min="1" max="10" class="w-12 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-1 text-center" />
+            <span>n +</span>
+            <input id="pat-b" type="number" value="1" min="-5" max="10" class="w-12 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-1 text-center" />
+            <button onclick="applyCustomPattern()" class="px-2.5 py-1 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-bold">Set Rule</button>
+          </div>
+          <div class="flex items-center gap-3">
+            <label class="text-xs font-semibold whitespace-nowrap">Shapes (n):</label>
+            <input type="range" id="lab-n-slider" min="1" max="10" value="3" oninput="updateLabPattern(false)" class="flex-1 accent-cyan-500" />
+            <span id="lab-n-val" class="px-3 py-1 rounded-lg bg-cyan-600 text-white font-bold text-sm">3</span>
+            <button onclick="recordPatternStep()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap">
+              + Record Step
+            </button>
+          </div>
+          <div id="lab-pattern-svg" class="rounded-xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 min-h-[150px] flex items-center justify-center p-4 overflow-x-auto"></div>
+          <div id="lab-pattern-formula" class="rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-500/30 p-3 text-sm font-bold text-center text-blue-800 dark:text-cyan-200"></div>
+          <!-- Step-by-Step Pattern Explanation Box -->
+          <div id="lab-pattern-explain" class="rounded-xl bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-500/30 p-3 text-xs space-y-1 font-mono text-cyan-900 dark:text-cyan-200"></div>
+          <!-- Live Pattern Record Table -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700 dark:text-slate-300">📋 Pattern &amp; Rule Record Table</span>
+              <button onclick="clearPatternTable()" class="text-rose-500 hover:underline font-semibold">Clear</button>
+            </div>
+            <div class="max-h-36 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-700">
+              <table class="w-full text-[11px] sm:text-xs text-center border-collapse">
+                <thead class="bg-slate-100 dark:bg-slate-800 sticky top-0">
+                  <tr>
+                    <th class="p-1.5 border-b border-slate-200 dark:border-slate-700">n</th>
+                    <th class="p-1.5 border-b border-slate-200 dark:border-slate-700">Rule Calculation</th>
+                    <th class="p-1.5 border-b border-slate-200 dark:border-slate-700">Matchsticks</th>
+                  </tr>
+                </thead>
+                <tbody id="pattern-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab 2: Expressions with Variables & Vice Versa -->
+        <div class="rounded-2xl border border-slate-200 dark:border-purple-500/25 bg-white dark:bg-deep p-6 shadow-lg space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display text-lg font-bold text-purple-600 dark:text-purple-300">
+              🔄 2. Expressions with Variables &amp; Vice Versa
+            </h3>
+            <div class="flex gap-1.5">
+              <button onclick="setExprMode('s2e')" id="expr-mode-s2e" class="px-3 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white">Statement → Expression</button>
+              <button onclick="setExprMode('e2s')" id="expr-mode-e2s" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800">Expression → Statement</button>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Select a textbook situation (9.5 &amp; Exercise 9.2) to see how words become algebraic expressions and vice versa.
+          </p>
+
+          <!-- Preset Selector -->
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="expr-preset" onchange="renderExprLab()" class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-semibold"></select>
+            <button onclick="speakExprLab()" class="px-3 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold whitespace-nowrap">
+              🔊 Voice Over
+            </button>
+          </div>
+
+          <!-- Transformation Card -->
+          <div class="rounded-xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 p-4 space-y-3 text-center">
+            <div class="text-[11px] uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400" id="expr-from-label">Given Statement</div>
+            <div id="expr-from-box" class="text-sm sm:text-base font-bold text-slate-800 dark:text-white"></div>
+            <div class="text-xl text-purple-500 font-bold">⬇</div>
+            <div class="text-[11px] uppercase tracking-wider font-bold text-purple-600 dark:text-purple-300" id="expr-to-label">Algebraic Expression</div>
+            <div id="expr-to-box" class="inline-block px-4 py-2 rounded-xl bg-purple-600/15 border border-purple-500/40 font-mono text-lg font-extrabold text-purple-700 dark:text-amber-300"></div>
+          </div>
+
+          <!-- Step-by-step Explanation -->
+          <div id="expr-explain-box" class="rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-500/30 p-3 text-xs space-y-1 text-purple-900 dark:text-purple-200"></div>
+
+          <!-- Live Variable Substitution Tester -->
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-slate-700 dark:text-slate-200">🧮 Try a Value for the Variable (<span id="expr-var-name">x</span>):</span>
+              <div class="flex items-center gap-2">
+                <input id="expr-var-val" type="number" value="5" oninput="evalExprLab()" class="w-16 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-center font-bold" />
+              </div>
+            </div>
+            <div id="expr-eval-out" class="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300 text-center"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 3: Improvised Equation Balance Scale (LHS = RHS & Trial & Error) -->
+      <div class="rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-white dark:bg-deep p-6 shadow-lg space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display text-lg font-bold text-emerald-700 dark:text-emerald-300">
+              ⚖️ 3. Equation Balance Scale — LHS &amp; RHS &amp; Improvised Trial &amp; Error
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Pick any textbook equation or enter your own <strong>ax + b = c</strong>. Observe <strong>LHS</strong> vs <strong>RHS</strong> and every substitution step!
+            </p>
+          </div>
+          <button onclick="speakTrialError()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold">
+            🔊 Voice Over
+          </button>
+        </div>
+
+        <!-- Preset & Custom Equation Controls -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div class="md:col-span-6 space-y-1">
+            <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Choose Simple Equation:</label>
+            <select id="eq-preset" onchange="onSelectEqPreset()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-semibold">
+              <option value="2,5,27,x">2x + 5 = 27  (Damini &amp; Koushik Puzzle)</option>
+              <option value="2,0,10,m">2m = 10  (Human Faces Rule)</option>
+              <option value="3,0,15,m">3m = 15  (9.8.2 Example)</option>
+              <option value="1,-4,2,x">x − 4 = 2  (Do This)</option>
+              <option value="1,3,5,x">x + 3 = 5  (Ex 9.3 Q3-i)</option>
+              <option value="5,0,15,y">5y = 15  (Ex 9.3 Q3-iv)</option>
+              <option value="3,0,27,z">3z = 27  (Ex 9.3 Q3-vi)</option>
+              <option value="custom">Custom Equation (ax + b = c)</option>
+            </select>
+          </div>
+          <div id="custom-eq-inputs" class="hidden md:col-span-6 flex flex-wrap items-center gap-2 text-xs font-mono bg-slate-50 dark:bg-slate-900/70 p-2 rounded-lg border border-slate-200 dark:border-slate-700">
+            <input id="eq-a" type="number" value="2" class="w-12 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-1 text-center font-bold" />
+            <span>x +</span>
+            <input id="eq-b" type="number" value="3" class="w-12 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-1 text-center font-bold" />
+            <span>=</span>
+            <input id="eq-c" type="number" value="11" class="w-12 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-1 text-center font-bold" />
+            <button onclick="applyCustomEq()" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Apply</button>
+          </div>
+        </div>
+
+        <!-- LHS & RHS Identification Banner -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-500/30">
+            <div class="text-[11px] uppercase font-bold text-blue-600 dark:text-cyan-300">Left Hand Side (LHS)</div>
+            <div id="eq-lhs-label" class="font-mono text-lg font-extrabold text-blue-900 dark:text-white mt-0.5">2x + 5</div>
+          </div>
+          <div class="p-3 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-500/30">
+            <div class="text-[11px] uppercase font-bold text-purple-600 dark:text-purple-300">Right Hand Side (RHS)</div>
+            <div id="eq-rhs-label" class="font-mono text-lg font-extrabold text-purple-900 dark:text-white mt-0.5">27</div>
+          </div>
+        </div>
+
+        <!-- Variable Slider & Record Button -->
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="text-xs font-bold whitespace-nowrap">Try value (<span id="eq-var-lbl">x</span>):</label>
+          <input type="range" id="eq-x-slider" min="-2" max="15" value="1" oninput="updateEqBalance(false)" class="flex-1 min-w-[140px] accent-emerald-500" />
+          <span id="eq-x-val" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold text-sm">1</span>
+          <button onclick="recordEqTrial()" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold whitespace-nowrap">
+            + Record Trial
+          </button>
+        </div>
+
+        <!-- Visual Balance Beam -->
+        <div class="rounded-xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 p-5 flex flex-col items-center justify-center gap-3">
+          <div id="eq-beam" class="w-full max-w-md flex items-center justify-between px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 via-slate-700 to-purple-600 text-white font-mono font-bold text-sm transition-transform duration-300 shadow-lg">
+            <span>LHS = <span id="eq-beam-lhs">7</span></span>
+            <span id="eq-beam-sign" class="text-lg text-amber-300">≠</span>
+            <span>RHS = <span id="eq-beam-rhs">27</span></span>
+          </div>
+          <div id="eq-status-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300">
+            Not Balanced! Try a larger value.
+          </div>
+        </div>
+
+        <!-- Step-by-step Substitution Explanation -->
+        <div id="eq-step-explain" class="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30 p-3.5 text-xs space-y-1 font-mono text-emerald-950 dark:text-emerald-200"></div>
+
+        <!-- Live Trial & Error Record Table -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-700 dark:text-slate-300">📋 Trial &amp; Error Record Table</span>
+            <button onclick="clearEqTable()" class="text-rose-500 hover:underline font-semibold">Clear Table</button>
+          </div>
+          <div class="max-h-48 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-700">
+            <table class="w-full text-[11px] sm:text-xs text-center border-collapse">
+              <thead class="bg-slate-100 dark:bg-slate-800 sticky top-0">
+                <tr>
+                  <th class="p-2 border-b border-slate-200 dark:border-slate-700">Value Tried</th>
+                  <th class="p-2 border-b border-slate-200 dark:border-slate-700">LHS Calculation</th>
+                  <th class="p-2 border-b border-slate-200 dark:border-slate-700">RHS</th>
+                  <th class="p-2 border-b border-slate-200 dark:border-slate-700">LHS = RHS?</th>
+                </tr>
+              </thead>
+              <tbody id="eq-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: VISUALISATION ==================== -->
+    <section id="tab-viz" class="hidden space-y-6">
+      <div>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-blue-700 dark:text-cyan-300" data-i18n="viz_heading">
+          Visualisation &amp; Animated Concepts
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400" data-i18n="viz_sub">
+          Watch step-by-step visual growth of algebraic rules with interactive animation controls.
+        </p>
+      </div>
+
+      <!-- Visualisation 1: Matchstick Pattern Growth (3s + 1) -->
+      <div class="rounded-2xl border border-slate-200 dark:border-cyan-500/25 bg-white dark:bg-deep p-6 shadow-lg space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-display text-lg font-bold text-cyan-600 dark:text-cyan-300">
+            ✨ 1. Joined Squares Pattern Growth (Rule: 3s + 1)
+          </h3>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button onclick="vizStep(-1)" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">◀ Prev</button>
+            <button onclick="vizPlay()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">▶ Play</button>
+            <button onclick="vizPause()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">⏸ Pause</button>
+            <button onclick="vizStep(1)" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">Next ▶</button>
+            <button onclick="vizReset()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold">↺ Reset</button>
+          </div>
+        </div>
+        <div id="viz-stage" class="rounded-xl bg-slate-900 border border-slate-700 min-h-[160px] flex flex-col items-center justify-center p-6 overflow-x-auto"></div>
+        <p id="viz-caption" class="text-xs sm:text-sm text-center font-semibold text-slate-700 dark:text-slate-300"></p>
+      </div>
+
+      <!-- Visualisation 2: Rule from Arithmetic (nth Term) -->
+      <div class="rounded-2xl border border-slate-200 dark:border-purple-500/25 bg-white dark:bg-deep p-6 shadow-lg space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-display text-lg font-bold text-purple-600 dark:text-purple-300">
+            🔢 2. Rule from Arithmetic (nth Term Studio)
+          </h3>
+          <button onclick="arithSpeak()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold">
+            🔊 Voice Over
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setArithSeq('even')" id="aseq-even" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 text-white">Even Numbers (2n)</button>
+          <button onclick="setArithSeq('mult3')" id="aseq-mult3" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800">Multiples of 3 (3n)</button>
+          <button onclick="setArithSeq('diff3')" id="aseq-diff3" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800">2, 5, 8, 11... (3n − 1)</button>
+          <button onclick="setArithSeq('cubes')" id="aseq-cubes" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800">Cubes (n³)</button>
+        </div>
+        <div id="arith-stage" class="rounded-xl bg-slate-900 border border-slate-700 min-h-[160px] flex flex-col items-center justify-center gap-4 p-6"></div>
+        <p id="arith-caption" class="text-xs sm:text-sm text-center font-semibold text-purple-700 dark:text-purple-300"></p>
+        <div class="flex flex-wrap justify-center gap-2 text-xs">
+          <button onclick="arithStep(-1)" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">◀ Prev</button>
+          <button onclick="arithPlay()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">▶ Play</button>
+          <button onclick="arithPause()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">⏸ Pause</button>
+          <button onclick="arithStep(1)" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">Next ▶</button>
+          <button onclick="arithReset()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold">↺ Reset</button>
+        </div>
+        <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700">
+          <table class="w-full text-xs sm:text-sm text-center border-collapse">
+            <thead class="bg-slate-100 dark:bg-slate-800">
+              <tr>
+                <th class="p-2 border border-slate-300 dark:border-slate-700">Position (n)</th>
+                <th class="p-2 border border-slate-300 dark:border-slate-700">Pattern Calculation</th>
+                <th class="p-2 border border-slate-300 dark:border-slate-700">Term Value</th>
+              </tr>
+            </thead>
+            <tbody id="arith-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: WORKSHEET & QUESTION PAPER MAKER ==================== -->
+    <section id="tab-eval" class="hidden space-y-6">
+      <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-blue-700 dark:text-cyan-300" data-i18n="eval_heading">
+            Worksheet &amp; Question Paper Maker
+          </h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400" data-i18n="eval_sub">
+            Generate printable worksheets or formatted evaluation question papers with optional answer keys.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setEvalMode('worksheet')" id="eval-mode-worksheet" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow">
+            📝 Worksheet Mode
+          </button>
+          <button onclick="setEvalMode('paper')" id="eval-mode-paper" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800">
+            📄 Question Paper Mode
+          </button>
+        </div>
+      </div>
+
+      <!-- Generator Controls -->
+      <div class="no-print rounded-2xl border border-slate-200 dark:border-cyan-500/25 bg-white dark:bg-deep p-5 shadow-lg grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+        <div class="md:col-span-3 space-y-1">
+          <label class="text-xs font-bold text-slate-600 dark:text-slate-300">School / Class Title:</label>
+          <input id="eval-school" type="text" value="ZPHS / Mathematics With AI — Class VI" oninput="renderEvalSheet()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-semibold" />
+        </div>
+        <div class="md:col-span-3 space-y-1">
+          <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Concept / Topic Filter:</label>
+          <select id="eval-concept" onchange="renderEvalSheet()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-semibold">
+            <option value="all">All Concepts (Full Chapter 9)</option>
+            <option value="patterns">9.2–9.4 Patterns &amp; Rules (2m, 3y, 3s+1)</option>
+            <option value="expressions">9.5 Expressions with Variables</option>
+            <option value="geo_arith">9.6–9.7 Geometry &amp; Arithmetic Rules</option>
+            <option value="equations">9.8 Simple Equations &amp; Trial &amp; Error</option>
+          </select>
+        </div>
+        <div class="md:col-span-2 space-y-1">
+          <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Difficulty Level:</label>
+          <select id="eval-level" onchange="renderEvalSheet()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-semibold">
+            <option value="all">Balanced (All)</option>
+            <option value="easy">Easy (Formative)</option>
+            <option value="medium">Medium</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+        <div class="md:col-span-2 flex items-center gap-2 pb-2">
+          <input id="eval-show-keys" type="checkbox" onchange="renderEvalSheet()" class="w-4 h-4 accent-emerald-500" />
+          <label for="eval-show-keys" class="text-xs font-bold cursor-pointer">Show Answer Key</label>
+        </div>
+        <div class="md:col-span-2 flex flex-wrap gap-2 justify-end">
+          <button onclick="window.print()" class="px-3 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:opacity-90 text-white text-xs font-bold">
+            🖨 Print
+          </button>
+          <button onclick="downloadEvalPDF()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">
+            ⬇ PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Sheet Output -->
+      <div id="printable-eval-area" class="rounded-2xl border border-slate-300 dark:border-slate-700 bg-white text-slate-900 p-6 sm:p-8 shadow-xl space-y-6">
+        <div id="eval-sheet-content"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="no-print border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-navy py-8 px-4 text-center space-y-1">
+    <div class="font-display font-extrabold text-lg bg-gradient-to-r from-blue-600 via-purple-600 to-cyan-500 bg-clip-text text-transparent">
+      MATHEMATICS WITH AI
+    </div>
+    <p class="text-xs text-slate-600 dark:text-slate-400">Making Mathematics Easy, Interactive and Intelligent! • Learn Smart. Think Deep.</p>
+    <p class="text-xs font-semibold text-slate-700 dark:text-slate-300 pt-1">Prepared by RAVI KUMAR AGUNOOR, TGT MATHEMATICS</p>
+    <p class="text-[11px] text-slate-500">Transforming Mathematics Education Through Artificial Intelligence.</p>
+  </footer>
+
+  <!-- ==================== SIGNATURE BLACKBOARD TEACHING MODAL ==================== -->
+  <div id="blackboard-modal" class="no-print hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-5xl bg-slate-900 rounded-2xl border border-amber-500/40 shadow-2xl overflow-hidden flex flex-col max-h-[95vh]">
+      <!-- Blackboard Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#3d2511] text-amber-100 border-b border-amber-700">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🧑‍🏫</span>
+          <div>
+            <div id="bb-title" class="font-display font-bold text-sm sm:text-base">Teacher Blackboard Classroom</div>
+            <div class="text-[11px] text-amber-200/80">Step-by-step Experienced Teacher Explanation</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="setBBMode('watch')" id="bb-mode-watch" class="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs">Watch Teacher</button>
+          <button onclick="setBBMode('try')" id="bb-mode-try" class="px-3 py-1 rounded-lg bg-white/15 text-white font-bold text-xs">Try Yourself</button>
+          <button onclick="closeBlackboard()" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">✕ Close</button>
+        </div>
+      </div>
+
+      <!-- Realistic Green Blackboard Area -->
+      <div class="blackboard-surface flex-1 p-5 sm:p-7 overflow-y-auto space-y-3 min-h-[340px]">
+        <div id="bb-question" class="chalk-yellow text-xl sm:text-2xl font-bold border-b border-white/20 pb-3"></div>
+        <div id="bb-steps-area" class="space-y-3 text-lg sm:text-2xl leading-relaxed"></div>
+        <div id="bb-why-box" class="hidden mt-3 p-3.5 rounded-xl bg-amber-500/15 border border-amber-300/40 chalk-white font-sans text-xs sm:text-sm"></div>
+        <div id="bb-try-area" class="hidden mt-4 p-4 rounded-xl bg-black/35 border border-cyan-300/40 space-y-3"></div>
+        <div id="bb-transfer-area" class="hidden mt-4 p-4 rounded-xl bg-emerald-950/60 border border-emerald-400/40 space-y-3"></div>
+      </div>
+
+      <!-- Blackboard Controls -->
+      <div class="bg-[#2a1a0d] px-4 py-3 border-t border-amber-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="bbPrev()" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">◀ Prev</button>
+          <button onclick="bbNext()" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Next Step ▶</button>
+          <button onclick="bbReplay()" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold">↺ Replay</button>
+          <button onclick="toggleBBWhy()" class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">💡 Why This Step?</button>
+          <button onclick="bbSpeak()" class="px-3 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold">🔊 Play Voice</button>
+          <button onclick="bbStopVoice()" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">⏹ Stop</button>
+        </div>
+        <div id="bb-step-indicator" class="text-amber-200 font-bold">Step 1 / 5</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DASHBOARD MODAL ==================== -->
+  <div id="dashboard-modal" class="no-print hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-deep border border-cyan-500/30 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-xl text-blue-700 dark:text-cyan-300">🏆 Student Dashboard</h3>
+        <button onclick="closeDashboard()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div id="dashboard-body" class="space-y-3 text-sm"></div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="resetAllProgress()" class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">Reset Progress</button>
+        <button onclick="closeDashboard()" class="flex-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs">Continue Learning</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION DATA & LOGIC ==================== -->
+  <script>
+    // ---------- STATE & LOCAL STORAGE ----------
+    const STATE_KEY = 'mwai_class6_ch9_state_v1';
+    let appState = JSON.parse(localStorage.getItem(STATE_KEY) || 'null') || {
+      lang: 'en',
+      theme: 'dark',
+      completedTopics: [],
+      taughtProblems: [],
+      quizScore: 0,
+      quizAttempted: []
+    };
+
+    function saveState() {
+      localStorage.setItem(STATE_KEY, JSON.stringify(appState));
+      updateProgressUI();
+    }
+
+    // ---------- BILINGUAL UI DICTIONARY ----------
+    const I18N = {
+      en: {
+        tagline_short: 'Learn Smart. Think Deep.',
+        tab_learn: '1. Learn',
+        tab_notes: '2. Complete Notes',
+        tab_lab: '3. Explore Lab',
+        tab_viz: '4. Visualisation',
+        hero_chapter: 'Chapter 9: Introduction to Algebra',
+        hero_subtitle: 'Explore • Visualize • Practise • Master — Making Mathematics Easy, Interactive and Intelligent!',
+        btn_start: 'START LEARNING',
+        btn_open_notes: 'Digital Textbook & PDF',
+        progress_title: 'Chapter Progress',
+        stat_topics: 'Topics',
+        stat_taught: 'Taught',
+        stat_score: 'Quiz Score',
+        learn_heading: 'Structured Chapter Learning',
+        learn_sub: 'Follow the textbook sequence from 9.1 to 9.8. Click "Mark Complete" as you master each topic.',
+        quiz_title: '🎯 Practice & Assessment Quiz',
+        quiz_sub: 'Test your understanding with instant feedback and teacher explanations.',
+        notes_pdf_title: '📄 Complete Digital Textbook & PDF System',
+        notes_pdf_sub: 'Download genuine multi-page A4 PDF notes with formulas, solved examples, and exercises.',
+        lab_heading: 'Interactive Mathematical Virtual Lab',
+        lab_sub: 'Experiment with matchstick patterns, function machines, and a live balance scale for simple equations.',
+        viz_heading: 'Visualisation & Animated Concepts',
+        viz_sub: 'Watch step-by-step visual growth of algebraic rules with interactive animation controls.',
+        tab_eval: '5. Paper Maker',
+        eval_heading: 'Worksheet & Question Paper Maker',
+        eval_sub: 'Generate printable worksheets or formatted evaluation question papers with optional answer keys.'
+      },
+      te: {
+        tagline_short: 'స్మార్ట్‌గా నేర్చుకోండి. లోతుగా ఆలోచించండి.',
+        tab_learn: '1. నేర్చుకోండి',
+        tab_notes: '2. పూర్తి నోట్స్',
+        tab_lab: '3. వర్చువల్ ల్యాబ్',
+        tab_viz: '4. విజువలైజేషన్',
+        hero_chapter: 'అధ్యాయం 9: బీజగణితం పరిచయం',
+        hero_subtitle: 'అన్వేషించండి • చూడండి • సాధన చేయండి • ప్రావీణ్యం పొందండి!',
+        btn_start: 'నేర్చుకోవడం ప్రారంభించండి',
+        btn_open_notes: 'డిజిటల్ పాఠ్యపుస్తకం & PDF',
+        progress_title: 'అధ్యాయ పురోగతి',
+        stat_topics: 'అంశాలు',
+        stat_taught: 'బోధించినవి',
+        stat_score: 'క్విజ్ స్కోర్',
+        learn_heading: 'క్రమబద్ధమైన అధ్యాయ అభ్యాసం',
+        learn_sub: 'పాఠ్యపుస్తక క్రమం ప్రకారం 9.1 నుండి 9.8 వరకు ప్రతి అంశాన్ని నేర్చుకోండి.',
+        quiz_title: '🎯 సాధన & మూల్యాంకన క్విజ్',
+        quiz_sub: 'తక్షణ సమాధానాలు మరియు ఉపాధ్యాయ వివరణలతో మీ అవగాహనను పరీక్షించండి.',
+        notes_pdf_title: '📄 పూర్తి డిజిటల్ పాఠ్యపుస్తకం & PDF సిస్టమ్',
+        notes_pdf_sub: 'సూత్రాలు, ఉదాహరణలు మరియు అభ్యాసాలతో A4 PDF నోట్స్ డౌన్‌లోడ్ చేసుకోండి.',
+        lab_heading: 'ఇంటరాక్టివ్ గణిత వర్చువల్ ల్యాబ్',
+        lab_sub: 'అగ్గిపుల్లల నమూనాలు మరియు త్రాసు నమూనాతో ప్రయోగాలు చేయండి.',
+        viz_heading: 'విజువలైజేషన్ & యానిమేషన్లు',
+        viz_sub: 'బీజగణిత నియమాల పెరుగుదలను దశలవారీగా చూడండి.',
+        tab_eval: '5. ప్రశ్నపత్రం తయారీ',
+        eval_heading: 'వర్క్‌షీట్ & ప్రశ్నపత్రం తయారీ',
+        eval_sub: 'మూల్యాంకనం కోసం ముద్రించదగిన వర్క్‌షీట్లు మరియు ప్రశ్నపత్రాలను రూపొందించండి.'
+      }
+    };
+
+    // ---------- CHAPTER TOPICS (9.1 to 9.8 from uploaded PDF) ----------
+    const TOPICS = [
+      {
+        id: '9.1',
+        title_en: '9.1 Introduction to Algebra',
+        title_te: '9.1 బీజగణితం పరిచయం',
+        desc_en: 'Algebra uses letters (alphabet) to represent unknown numbers. In Damini & Koushik\'s age game: double the age (2x), add 5 (2x+5) = 27 → Age = 11 years.',
+        desc_te: 'బీజగణితంలో తెలియని రాశులను సూచించడానికి అక్షరాలను (చరరాశులు) ఉపయోగిస్తాము. దామిని & కౌశిక్ ఆటలో: వయసును రెట్టింపు చేసి 5 కలపగా 27 వచ్చింది → వయసు = 11 సం.',
+        formula: '2x + 5 = 27 → x = 11'
+      },
+      {
+        id: '9.2',
+        title_en: '9.2 Patterns – Making Rules',
+        title_te: '9.2 నమూనాలు – నియమాలు తయారు చేయడం',
+        desc_en: 'Human faces need 2 stickers each (2m). Triangles need 3 matchsticks each (3y). Squares need 4 matchsticks each (4n).',
+        desc_te: 'ఒక మనిషి ముఖానికి 2 స్టిక్కర్లు (2m), త్రిభుజానికి 3 అగ్గిపుల్లలు (3y), చతురస్రానికి 4 అగ్గిపుల్లలు (4n) అవసరం.',
+        formula: '2m, 3y, 4n'
+      },
+      {
+        id: '9.3',
+        title_en: '9.3 Variable',
+        title_te: '9.3 చరరాశి (Variable)',
+        desc_en: 'A variable does not have a fixed value; it can take different values (1, 2, 3, ...). Letters like m, n, p, s, x, y, z represent variables.',
+        desc_te: 'స్థిర విలువ లేకుండా వివిధ విలువలను తీసుకునే అక్షరాన్ని చరరాశి (Variable) అంటారు. ఉదా: m, n, p, s, x, y, z.',
+        formula: '2 × m = 2m (not 2 + m)'
+      },
+      {
+        id: '9.4',
+        title_en: '9.4 More Patterns (Joined Squares)',
+        title_te: '9.4 మరిన్ని నమూనాలు (కలిపిన చతురస్రాలు)',
+        desc_en: 'In joined squares: 1 square = 4 sticks, 2 squares = 7, 3 squares = 10, 4 squares = 13. The general rule is 3s + 1.',
+        desc_te: 'కలిపిన చతురస్రాలకు: 1 = 4, 2 = 7, 3 = 10, 4 = 13 అగ్గిపుల్లలు. సాధారణ నియమం 3s + 1.',
+        formula: 'Matchsticks = 3s + 1'
+      },
+      {
+        id: '9.5',
+        title_en: '9.5 Expressions with Variables',
+        title_te: '9.5 చరరాశులతో సమాసాలు',
+        desc_en: 'Expressions like x+5, p-3, 2m, 8p, y/4 are formed by combining variables and numbers with +, −, ×, ÷.',
+        desc_te: 'చరరాశులు మరియు సంఖ్యలతో +, −, ×, ÷ గుర్తులను ఉపయోగించి x+5, p-3, 2m, 8p వంటి సమాసాలు ఏర్పడతాయి.',
+        formula: 'x+5, p-3, 10a, 3m+11'
+      },
+      {
+        id: '9.6',
+        title_en: '9.6 Rules from Geometry / Mensuration',
+        title_te: '9.6 జ్యామితి / క్షేత్రగణిత నియమాలు',
+        desc_en: 'Perimeter of a square = 4s. Perimeter of an equilateral triangle = 3s. Perimeter of a rectangle = 2(l + b).',
+        desc_te: 'చతురస్ర చుట్టుకొలత = 4s. సమబాహు త్రిభుజ చుట్టుకొలత = 3s. దీర్ఘచతురస్ర చుట్టుకొలత = 2(l + b).',
+        formula: 'P = 4s, Area = s²'
+      },
+      {
+        id: '9.7',
+        title_en: '9.7 Rule from Arithmetic (nth Term)',
+        title_te: '9.7 అంకగణిత నియమం (nవ పదం)',
+        desc_en: 'Even numbers 2, 4, 6, 8, ... have nth term 2n. Multiples of 3 (3, 6, 9, ...) have nth term 3n.',
+        desc_te: 'సరిసంఖ్యలు 2, 4, 6, 8, ... కు nవ పదం 2n. 3 గుణిజాలకు (3, 6, 9, ...) nవ పదం 3n.',
+        formula: 'nth even number = 2n'
+      },
+      {
+        id: '9.8',
+        title_en: '9.8 Simple Equations & Trial and Error',
+        title_te: '9.8 సామాన్య సమీకరణాలు & యత్నదోష పద్ధతి',
+        desc_en: 'An equation has LHS = RHS. The value of the variable that makes LHS equal to RHS is its solution (root).',
+        desc_te: 'సమీకరణంలో ఎడమ వైపు (LHS) = కుడి వైపు (RHS). దీనిని సంతృప్తి పరిచే చరరాశి విలువను సాధన (మూలం) అంటారు.',
+        formula: 'LHS = RHS (e.g., 2m = 10 → m = 5)'
+      }
+    ];
+
+    // ---------- PROBLEMS WITH FULL TEACHER BLACKBOARD SCRIPTS ----------
+    const PROBLEMS = [
+      {
+        id: 'ex1',
+        category: 'Solved Example 1',
+        question_en: 'Number of pencils with Rama is 3 more than Rahim. Find the number of pencils Rama has in terms of what Rahim has?',
+        question_te: 'రామ వద్ద ఉన్న పెన్సిళ్ల సంఖ్య రహీమ్ వద్ద ఉన్న పెన్సిళ్ల కంటే 3 ఎక్కువ. రహీమ్ పెన్సిళ్ల ఆధారంగా రామ పెన్సిళ్ల సంఖ్యను రాయండి.',
+        steps: [
+          {
+            en: 'Step 1 (Understand): We do not know how many pencils Rahim has. Let Rahim\'s pencils = n.',
+            te: 'దశ 1 (అర్థం చేసుకోవడం): రహీమ్ వద్ద ఎన్ని పెన్సిళ్లు ఉన్నాయో తెలియదు. కాబట్టి రహీమ్ పెన్సిళ్లు = n అనుకుందాం.',
+            chalk: 'Let Rahim\'s pencils = n',
+            color: 'chalk-white'
+          },
+          {
+            en: 'Step 2 (Concept): "3 more than" means we add 3 to the quantity.',
+            te: 'దశ 2 (భావన): "3 ఎక్కువ" అంటే ఆ సంఖ్యకు 3 కలపాలి.',
+            chalk: 'Rama\'s pencils = Rahim\'s pencils + 3',
+            color: 'chalk-cyan'
+          },
+          {
+            en: 'Step 3 (Final Answer): Substitute Rahim\'s pencils as n. So Rama has n + 3 pencils.',
+            te: 'దశ 3 (తుది జవాబు): రహీమ్ పెన్సిళ్లను n గా ప్రతిక్షేపిస్తే, రామ వద్ద n + 3 పెన్సిళ్లు ఉంటాయి.',
+            chalk: 'Answer: n + 3 pencils',
+            color: 'chalk-yellow'
+          },
+          {
+            en: 'Step 4 (Verification): If n = 2, then n + 3 = 5. If n = 5, then n + 3 = 8. Correct!',
+            te: 'దశ 4 (సరిచూసుకోవడం): n = 2 అయితే 2 + 3 = 5. n = 5 అయితే 5 + 3 = 8. సరిపోయింది!',
+            chalk: 'Check: n=2 ⇒ 5, n=5 ⇒ 8 ✓',
+            color: 'chalk-pink'
+          }
+        ],
+        tryPrompt: 'If Rahim has n pencils and Rama has 3 more, which expression is correct?',
+        tryOptions: ['3n', 'n + 3', 'n - 3'],
+        tryAnswer: 'n + 3'
+      },
+      {
+        id: 'ex2',
+        category: 'Solved Example 2',
+        question_en: 'Hema and Madhavi are sisters. Madhavi is 3 years younger to Hema. Write Madhavi\'s age in terms of Hema\'s age?',
+        question_te: 'హేమ మరియు మాధవి అక్కాచెల్లెళ్లు. మాధవి హేమ కంటే 3 సంవత్సరాలు చిన్నది. హేమ వయసు ఆధారంగా మాధవి వయసును రాయండి.',
+        steps: [
+          {
+            en: 'Step 1 (Understand): Let Hema\'s age be p years.',
+            te: 'దశ 1: హేమ వయసును p సంవత్సరాలు అనుకుందాం.',
+            chalk: 'Let Hema\'s age = p years',
+            color: 'chalk-white'
+          },
+          {
+            en: 'Step 2 (Concept): "3 years younger" means subtract 3 from Hema\'s age.',
+            te: 'దశ 2: "3 సంవత్సరాలు చిన్నది" అంటే హేమ వయసు నుండి 3 తీసివేయాలి.',
+            chalk: 'Madhavi\'s age = Hema\'s age − 3',
+            color: 'chalk-cyan'
+          },
+          {
+            en: 'Step 3 (Final Answer): Therefore, Madhavi\'s age is (p − 3) years.',
+            te: 'దశ 3: కాబట్టి మాధవి వయసు (p − 3) సంవత్సరాలు.',
+            chalk: 'Answer: p − 3 years',
+            color: 'chalk-yellow'
+          },
+          {
+            en: 'Step 4 (Verification): When p = 10, p − 3 = 7. When p = 16, p − 3 = 13. Correct!',
+            te: 'దశ 4: p = 10 అయితే 10 − 3 = 7. p = 16 అయితే 16 − 3 = 13. సరిపోయింది!',
+            chalk: 'Check: p=10 ⇒ 7, p=16 ⇒ 13 ✓',
+            color: 'chalk-pink'
+          }
+        ],
+        tryPrompt: 'If Hema\'s age is p, what is Madhavi\'s age?',
+        tryOptions: ['p + 3', 'p − 3', '3p'],
+        tryAnswer: 'p − 3'
+      },
+      {
+        id: 'eq1',
+        category: 'Chapter 9.8 Puzzle',
+        question_en: 'Solve 2x + 5 = 27 by Trial and Error Method (Damini & Koushik\'s age puzzle).',
+        question_te: 'యత్నదోష పద్ధతి ద్వారా 2x + 5 = 27 ను సాధించండి.',
+        steps: [
+          {
+            en: 'Step 1 (Understand): Here LHS = 2x + 5 and RHS = 27. We must find x so that LHS = RHS.',
+            te: 'దశ 1: ఇక్కడ LHS = 2x + 5 మరియు RHS = 27. LHS = RHS అయ్యే x విలువను కనుగొనాలి.',
+            chalk: 'LHS = 2x + 5  |  RHS = 27',
+            color: 'chalk-white'
+          },
+          {
+            en: 'Step 2 (Try x = 5): 2(5) + 5 = 10 + 5 = 15 ≠ 27.',
+            te: 'దశ 2: x = 5 ప్రతిక్షేపించగా: 2(5) + 5 = 15 ≠ 27.',
+            chalk: 'If x = 5 ⇒ 2(5)+5 = 15 ≠ 27',
+            color: 'chalk-cyan'
+          },
+          {
+            en: 'Step 3 (Try x = 10): 2(10) + 5 = 20 + 5 = 25 ≠ 27.',
+            te: 'దశ 3: x = 10 ప్రతిక్షేపించగా: 2(10) + 5 = 25 ≠ 27.',
+            chalk: 'If x = 10 ⇒ 2(10)+5 = 25 ≠ 27',
+            color: 'chalk-cyan'
+          },
+          {
+            en: 'Step 4 (Try x = 11): 2(11) + 5 = 22 + 5 = 27 = RHS!',
+            te: 'దశ 4: x = 11 ప్రతిక్షేపించగా: 2(11) + 5 = 27 = RHS!',
+            chalk: 'If x = 11 ⇒ 2(11)+5 = 27 = 27 ✓',
+            color: 'chalk-yellow'
+          },
+          {
+            en: 'Step 5 (Conclusion): Therefore, x = 11 is the solution (root) of the equation.',
+            te: 'దశ 5: కాబట్టి x = 11 ఈ సమీకరణానికి సాధన.',
+            chalk: 'Solution: x = 11 years',
+            color: 'chalk-pink'
+          }
+        ],
+        tryPrompt: 'Which value of x satisfies 2x + 5 = 27?',
+        tryOptions: ['x = 9', 'x = 10', 'x = 11'],
+        tryAnswer: 'x = 11'
+      },
+      {
+        id: 'ex91_q1',
+        category: 'Exercise 9.1 (Q4 & Q5)',
+        question_en: 'The cost of one pen is ₹7. What is the rule for the cost of n pens?',
+        question_te: 'ఒక పెన్ను ధర ₹7 అయితే, n పెన్నుల ధరను తెలిపే నియమం ఏమిటి?',
+        steps: [
+          {
+            en: 'Step 1: Cost of 1 pen = ₹7.',
+            te: 'దశ 1: 1 పెన్ను ధర = ₹7.',
+            chalk: 'Cost of 1 pen = ₹7',
+            color: 'chalk-white'
+          },
+          {
+            en: 'Step 2: Cost of 2 pens = 7 × 2 = ₹14. Cost of 3 pens = 7 × 3 = ₹21.',
+            te: 'దశ 2: 2 పెన్నులు = ₹14, 3 పెన్నులు = ₹21.',
+            chalk: '2 pens = 7×2, 3 pens = 7×3',
+            color: 'chalk-cyan'
+          },
+          {
+            en: 'Step 3: Therefore, cost of n pens = 7 × n = 7n rupees.',
+            te: 'దశ 3: కాబట్టి n పెన్నుల ధర = 7 × n = ₹7n.',
+            chalk: 'Answer: ₹7n',
+            color: 'chalk-yellow'
+          }
+        ],
+        tryPrompt: 'What is the rule for the cost of n pens if 1 pen costs ₹7?',
+        tryOptions: ['7 + n', '7n', 'n / 7'],
+        tryAnswer: '7n'
+      },
+      {
+        id: 'ex93_q3',
+        category: 'Exercise 9.3 (Q3 - iv)',
+        question_en: 'Solve 5y = 15 by Trial & Error Method.',
+        question_te: 'యత్నదోష పద్ధతి ద్వారా 5y = 15 ను సాధించండి.',
+        steps: [
+          {
+            en: 'Step 1: Identify LHS = 5y and RHS = 15.',
+            te: 'దశ 1: LHS = 5y, RHS = 15.',
+            chalk: '5y = 15  (LHS=5y, RHS=15)',
+            color: 'chalk-white'
+          },
+          {
+            en: 'Step 2: Try y = 1 ⇒ 5(1) = 5 ≠ 15. Try y = 2 ⇒ 5(2) = 10 ≠ 15.',
+            te: 'దశ 2: y = 1 ⇒ 5 ≠ 15. y = 2 ⇒ 10 ≠ 15.',
+            chalk: 'y=1 ⇒ 5 | y=2 ⇒ 10',
+            color: 'chalk-cyan'
+          },
+          {
+            en: 'Step 3: Try y = 3 ⇒ 5(3) = 15 = RHS! So y = 3 is the solution.',
+            te: 'దశ 3: y = 3 ⇒ 5(3) = 15 = RHS! కాబట్టి సాధన y = 3.',
+            chalk: 'y=3 ⇒ 5(3)=15 ✓ Answer: y = 3',
+            color: 'chalk-yellow'
+          }
+        ],
+        tryPrompt: 'What is the solution of 5y = 15?',
+        tryOptions: ['y = 2', 'y = 3', 'y = 5'],
+        tryAnswer: 'y = 3'
+      },
+      {
+        id: 'pat_faces',
+        category: 'Pattern 9.2.1 (Human Faces)',
+        question_en: 'Find the rule for black stickers required to make m human faces (2 stickers per face). How many for 69 faces?',
+        question_te: 'm మానవ ముఖాలను తయారు చేయడానికి కావలసిన నల్ల స్టిక్కర్ల నియమాన్ని కనుగొనండి. 69 ముఖాలకు ఎన్ని అవసరం?',
+        steps: [
+          { en: 'Step 1 (Observe): 1 face needs 2 stickers, 2 faces need 4 stickers, 3 faces need 6 stickers.', te: 'దశ 1: 1 ముఖానికి 2, 2 ముఖాలకు 4, 3 ముఖాలకు 6 స్టిక్కర్లు అవసరం.', chalk: '1→2 | 2→4 | 3→6', color: 'chalk-white' },
+          { en: 'Step 2 (Find Rule): Stickers = 2 × number of faces = 2m.', te: 'దశ 2: స్టిక్కర్లు = 2 × ముఖాల సంఖ్య = 2m.', chalk: 'Rule: Stickers = 2m', color: 'chalk-cyan' },
+          { en: 'Step 3 (Substitute m = 69): 2 × 69 = 138 black stickers.', te: 'దశ 3: m = 69 ప్రతిక్షేపించగా: 2 × 69 = 138 స్టిక్కర్లు.', chalk: 'm = 69 ⇒ 2 × 69 = 138 ✓', color: 'chalk-yellow' }
+        ],
+        tryPrompt: 'How many black stickers are needed for 10 human faces?',
+        tryOptions: ['12', '20', '22'],
+        tryAnswer: '20'
+      },
+      {
+        id: 'pat_tri',
+        category: 'Pattern 9.2.2 (Triangles)',
+        question_en: 'Find the rule for matchsticks required to form y separate triangles.',
+        question_te: 'y విడి త్రిభుజాలను ఏర్పరచడానికి కావలసిన అగ్గిపుల్లల నియమాన్ని కనుగొనండి.',
+        steps: [
+          { en: 'Step 1: 1 triangle uses 3 matchsticks. 2 triangles use 6. 3 triangles use 9.', te: 'దశ 1: 1 త్రిభుజానికి 3, 2 కు 6, 3 కు 9 అగ్గిపుల్లలు.', chalk: '1→3 | 2→6 | 3→9', color: 'chalk-white' },
+          { en: 'Step 2: Each time we add 1 triangle, we add 3 matchsticks.', te: 'దశ 2: ప్రతి త్రిభుజానికి 3 అగ్గిపుల్లలు పెరుగుతాయి.', chalk: '3 × 1, 3 × 2, 3 × 3...', color: 'chalk-cyan' },
+          { en: 'Step 3 (Rule): For y triangles, matchsticks = 3y.', te: 'దశ 3: y త్రిభుజాలకు అగ్గిపుల్లలు = 3y.', chalk: 'Rule: 3y', color: 'chalk-yellow' }
+        ],
+        tryPrompt: 'How many matchsticks are needed for 6 separate triangles?',
+        tryOptions: ['15', '18', '21'],
+        tryAnswer: '18'
+      },
+      {
+        id: 'pat_sq',
+        category: 'Pattern 9.2.3 (Separate Squares)',
+        question_en: 'Find the rule for matchsticks required to form n separate squares.',
+        question_te: 'n విడి చతురస్రాలను ఏర్పరచడానికి కావలసిన అగ్గిపుల్లల నియమాన్ని కనుగొనండి.',
+        steps: [
+          { en: 'Step 1: 1 square = 4 matchsticks, 2 squares = 8, 3 squares = 12.', te: 'దశ 1: 1 చతురస్రానికి 4, 2 కు 8, 3 కు 12 అగ్గిపుల్లలు.', chalk: '1→4 | 2→8 | 3→12', color: 'chalk-white' },
+          { en: 'Step 2 (Pattern): 4×1, 4×2, 4×3, ...', te: 'దశ 2: 4×1, 4×2, 4×3, ...', chalk: 'Matchsticks = 4 × n', color: 'chalk-cyan' },
+          { en: 'Step 3 (Rule): Number of matchsticks = 4n.', te: 'దశ 3: అగ్గిపుల్లల సంఖ్య = 4n.', chalk: 'Rule: 4n', color: 'chalk-yellow' }
+        ],
+        tryPrompt: 'How many matchsticks are needed for 5 separate squares?',
+        tryOptions: ['16', '20', '24'],
+        tryAnswer: '20'
+      },
+      {
+        id: 'pat_chain',
+        category: 'Pattern 9.4 (Joined Squares)',
+        question_en: 'In joined squares (4, 7, 10, 13, ...), find the rule for s squares.',
+        question_te: 'కలిపిన చతురస్రాలకు (4, 7, 10, 13, ...) s చతురస్రాల నియమాన్ని కనుగొనండి.',
+        steps: [
+          { en: 'Step 1 (Observe): 1 square = 4, 2 squares = 7, 3 squares = 10, 4 squares = 13.', te: 'దశ 1: 1→4, 2→7, 3→10, 4→13.', chalk: '4, 7, 10, 13...', color: 'chalk-white' },
+          { en: 'Step 2 (Split): Notice 4 = 3(1)+1, 7 = 3(2)+1, 10 = 3(3)+1 because 1 side is shared!', te: 'దశ 2: ఒక భుజం ఉమ్మడిగా ఉండటం వల్ల 3(1)+1, 3(2)+1, 3(3)+1 అవుతుంది.', chalk: '(3×1)+1, (3×2)+1, (3×3)+1', color: 'chalk-cyan' },
+          { en: 'Step 3 (Rule): For s joined squares, matchsticks = 3s + 1.', te: 'దశ 3: s కలిపిన చతురస్రాలకు అగ్గిపుల్లలు = 3s + 1.', chalk: 'Rule: 3s + 1 ✓', color: 'chalk-yellow' }
+        ],
+        tryPrompt: 'How many matchsticks are needed for 5 joined squares?',
+        tryOptions: ['15', '16', '19'],
+        tryAnswer: '16'
+      },
+      {
+        id: 'pat_letters',
+        category: 'Exercise 9.1 Q1 (Letters T, E, Z)',
+        question_en: 'Find the matchstick rules for repeating letters T, E, and Z.',
+        question_te: 'T, E, Z అక్షరాల అగ్గిపుల్లల నమూనాలకు నియమాలను కనుగొనండి.',
+        steps: [
+          { en: 'Step 1 (Letter T): 1 "T" uses 2 sticks (1 vertical + 1 horizontal). Rule = 2n.', te: 'దశ 1 (T): ఒక T కు 2 అగ్గిపుల్లలు. నియమం = 2n.', chalk: 'T ⇒ 2 sticks ⇒ Rule: 2n', color: 'chalk-white' },
+          { en: 'Step 2 (Letter E): 1 "E" uses 5 sticks. Rule = 5n.', te: 'దశ 2 (E): ఒక E కు 5 అగ్గిపుల్లలు. నియమం = 5n.', chalk: 'E ⇒ 5 sticks ⇒ Rule: 5n', color: 'chalk-cyan' },
+          { en: 'Step 3 (Letter Z): 1 "Z" uses 3 sticks. Rule = 3n.', te: 'దశ 3 (Z): ఒక Z కు 3 అగ్గిపుల్లలు. నియమం = 3n.', chalk: 'Z ⇒ 3 sticks ⇒ Rule: 3n ✓', color: 'chalk-yellow' }
+        ],
+        tryPrompt: 'What is the rule for repeating the letter E (5 sticks each)?',
+        tryOptions: ['3n', '4n', '5n'],
+        tryAnswer: '5n'
+      },
+      {
+        id: 'pat_hl',
+        category: 'Try These 9.3 (Letters H & L)',
+        question_en: 'Find the matchstick rules for repeating letters H and L.',
+        question_te: 'H మరియు L అక్షరాల అగ్గిపుల్లల నమూనాలకు నియమాలను కనుగొనండి.',
+        steps: [
+          { en: 'Step 1 (Letter L): 1 "L" uses 2 matchsticks. Rule = 2n.', te: 'దశ 1 (L): ఒక L కు 2 అగ్గిపుల్లలు. నియమం = 2n.', chalk: 'L ⇒ 2 sticks ⇒ Rule: 2n', color: 'chalk-white' },
+          { en: 'Step 2 (Letter H): 1 "H" uses 3 matchsticks (2 vertical + 1 middle). Rule = 3n.', te: 'దశ 2 (H): ఒక H కు 3 అగ్గిపుల్లలు. నియమం = 3n.', chalk: 'H ⇒ 3 sticks ⇒ Rule: 3n ✓', color: 'chalk-yellow' }
+        ],
+        tryPrompt: 'How many matchsticks are needed for 4 repeating H shapes?',
+        tryOptions: ['8', '12', '16'],
+        tryAnswer: '12'
+      }
+    ];
+
+    // ---------- PRACTICE QUIZ QUESTIONS ----------
+    const QUIZ_DATA = [
+      {
+        id: 'q1', level: 'easy',
+        q: 'In the rule 2m for human faces, what does "2m" mean?',
+        opts: ['2 + m', '2 × m', '2 − m', 'm ÷ 2'],
+        ans: 1,
+        exp: 'In algebra, writing 2m always means 2 multiplied by m (2 × m).'
+      },
+      {
+        id: 'q2', level: 'easy',
+        q: 'Which of the following is an equation?',
+        opts: ['l + 5 > 9', 'p − 4 < 10', 'x − 3 = 7', '3x + 5'],
+        ans: 2,
+        exp: 'An equation must have an equality (=) sign between LHS and RHS.'
+      },
+      {
+        id: 'q3', level: 'medium',
+        q: 'What is the rule for matchsticks needed to make joined squares (4, 7, 10, 13, ...)?',
+        opts: ['4s', '3s + 1', '3s − 1', '2s + 2'],
+        ans: 1,
+        exp: 'For s = 1: 3(1)+1 = 4; s = 2: 3(2)+1 = 7; s = 3: 3(3)+1 = 10.'
+      },
+      {
+        id: 'q4', level: 'advanced',
+        q: 'Find the solution of 2x + 5 = 27 by Trial and Error.',
+        opts: ['x = 9', 'x = 10', 'x = 11', 'x = 12'],
+        ans: 2,
+        exp: 'Substituting x = 11 gives 2(11) + 5 = 22 + 5 = 27 = RHS.'
+      }
+    ];
+
+    // ---------- TAB SWITCHING ----------
+    function switchTab(tabId) {
+      ['learn', 'notes', 'lab', 'viz', 'eval'].forEach(t => {
+        const panel = document.getElementById('tab-' + t);
+        if (panel) panel.classList.toggle('hidden', t !== tabId);
+        const btn = document.getElementById('nav-' + t);
+        if (btn) {
+          if (t === tabId) {
+            btn.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-bold bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow';
+          } else {
+            btn.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+          }
+        }
+      });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------- THEME & LANGUAGE ----------
+    function toggleTheme() {
+      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', appState.theme === 'dark');
+      document.getElementById('theme-icon').textContent = appState.theme === 'dark' ? '☀️' : '🌙';
+    }
+
+    function toggleLanguage() {
+      appState.lang = appState.lang === 'en' ? 'te' : 'en';
+      applyLanguage();
+      saveState();
+    }
+
+    function applyLanguage() {
+      const dict = I18N[appState.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('lang-label').textContent = appState.lang === 'en' ? 'తెలుగు' : 'ENGLISH';
+      renderLearnTopics();
+      renderNotesContent();
+    }
+
+    // ---------- RENDER TAB 1: LEARN TOPICS ----------
+    function renderLearnTopics() {
+      const grid = document.getElementById('learn-topics-grid');
+      const isTe = appState.lang === 'te';
+      grid.innerHTML = TOPICS.map(t => {
+        const done = appState.completedTopics.includes(t.id);
+        return `
+          <div class="rounded-2xl border ${done ? 'border-emerald-400/60 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-cyan-500/20 bg-white dark:bg-deep/90'} p-5 shadow-md hover:shadow-xl transition flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-display font-bold text-lg text-blue-700 dark:text-cyan-300">${isTe ? t.title_te : t.title_en}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${done ? 'bg-emerald-500 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${done ? '✓ Done' : 'Topic ' + t.id}</span>
+              </div>
+              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${isTe ? t.desc_te : t.desc_en}</p>
+              <div class="inline-block px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-slate-900 border border-blue-200 dark:border-cyan-500/30 font-mono text-xs font-bold text-blue-800 dark:text-amber-300">
+                ${t.formula}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div class="flex items-center gap-2">
+                <button onclick="toggleTopicComplete('${t.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${done ? 'bg-emerald-600 text-white' : 'bg-blue-600 hover:bg-blue-500 text-white'}">
+                  ${done ? '✓ Completed' : 'Mark Complete'}
+                </button>
+                <button onclick="speakTopic('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold" title="Listen to explanation">
+                  🔊 Listen
+                </button>
+              </div>
+              <button onclick="switchTab('notes')" class="text-xs font-semibold text-purple-600 dark:text-cyan-300 hover:underline">
+                Open in Notes →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleTopicComplete(id) {
+      if (appState.completedTopics.includes(id)) {
+        appState.completedTopics = appState.completedTopics.filter(x => x !== id);
+      } else {
+        appState.completedTopics.push(id);
+      }
+      saveState();
+      renderLearnTopics();
+    }
+
+    // ---------- RENDER TAB 2: COMPLETE LEARNING NOTES ----------
+    const DEFINITIONS = [
+      {
+        id: 'algebra',
+        term: 'Algebra (బీజగణితం)',
+        color: 'blue',
+        def_en: 'A branch of mathematics that uses letters (alphabet) to represent unknown quantities and solve puzzles and real-life problems.',
+        def_te: 'తెలియని రాశులను సూచించడానికి అక్షరాలను (చరరాశులను) ఉపయోగిస్తూ సమస్యలు మరియు పజిల్స్ సాధించే గణిత శాఖను బీజగణితం అంటారు.',
+        examples: ['2x + 5 = 27', 'n + 3', '3s + 1']
+      },
+      {
+        id: 'variable',
+        term: 'Variable (చరరాశి)',
+        color: 'cyan',
+        def_en: 'A letter (m, n, p, s, x, y, z) that does not have a fixed value and can take different numerical values (1, 2, 3, ...).',
+        def_te: 'స్థిర విలువ లేకుండా వివిధ విలువలను (1, 2, 3, ...) తీసుకునే అక్షరాన్ని (m, n, p, s, x, y, z) చరరాశి అంటారు.',
+        examples: ['m in 2m (faces)', 'y in 3y (triangles)', 's in 3s+1 (squares)']
+      },
+      {
+        id: 'constant',
+        term: 'Constant (స్థిరరాశి)',
+        color: 'emerald',
+        def_en: 'A number with a fixed value that never changes.',
+        def_te: 'ఎప్పటికీ మారని స్థిరమైన సంఖ్యా విలువను స్థిరరాశి అంటారు.',
+        examples: ['2 in 2m', '3 in n + 3', '5 and 27 in 2x + 5 = 27']
+      },
+      {
+        id: 'pattern',
+        term: 'Pattern & General Rule (నమూనా & సాధారణ నియమం)',
+        color: 'amber',
+        def_en: 'A repeated sequence of shapes or numbers that can be described concisely using a variable.',
+        def_te: 'పునరావృతమయ్యే ఆకారాలు లేదా సంఖ్యల క్రమాన్ని చరరాశిని ఉపయోగించి సంక్షిప్తంగా తెలిపే సూత్రాన్ని సాధారణ నియమం అంటారు.',
+        examples: ['Human faces: 2m', 'Triangles: 3y', 'Joined squares: 3s + 1', 'Even numbers: 2n']
+      },
+      {
+        id: 'expression',
+        term: 'Algebraic Expression (బీజగణిత సమాసం)',
+        color: 'purple',
+        def_en: 'A mathematical phrase formed by combining variables and numbers using +, −, ×, or ÷ (without an equality sign).',
+        def_te: 'చరరాశులు మరియు సంఖ్యలను +, −, ×, ÷ గుర్తులతో కలిపి రాసే గణిత పదాన్ని (సమానత్వ గుర్తు లేకుండా) సమాసం అంటారు.',
+        examples: ['x + 5', 'p − 3', '9n + 10', '2y − 16', 'y / 4']
+      },
+      {
+        id: 'equation',
+        term: 'Simple Equation (సామాన్య సమీకరణం)',
+        color: 'indigo',
+        def_en: 'A condition on a variable with an equality sign (=) showing that the Left Hand Side (LHS) equals the Right Hand Side (RHS).',
+        def_te: 'సమానత్వం (=) గుర్తుతో ఎడమ వైపు (LHS) మరియు కుడి వైపు (RHS) సమానమని తెలిపే నియమాన్ని సామాన్య సమీకరణం అంటారు.',
+        examples: ['2m = 10', '2x + 5 = 27', 'x − 3 = 7', '5y = 15']
+      },
+      {
+        id: 'lhs_rhs',
+        term: 'LHS & RHS (ఎడమ & కుడి వైపులు)',
+        color: 'rose',
+        def_en: 'The expression to the left of the equality sign (=) is the Left Hand Side (LHS), and the value/expression to the right is the Right Hand Side (RHS).',
+        def_te: 'సమానత్వం (=) గుర్తుకు ఎడమ వైపు ఉన్నదానిని LHS అని, కుడి వైపు ఉన్నదానిని RHS అని అంటారు.',
+        examples: ['In 2x + 5 = 27: LHS = 2x + 5, RHS = 27', 'In 9 = y − 2: LHS = 9, RHS = y − 2']
+      },
+      {
+        id: 'substitution',
+        term: 'Substitution (ప్రతిక్షేపణ)',
+        color: 'teal',
+        def_en: 'Replacing a variable with a specific number (1, 2, 3, ...) to find the value of an expression or check an equation.',
+        def_te: 'ఒక సమాసం విలువను కనుగొనడానికి లేదా సమీకరణాన్ని తనిఖీ చేయడానికి చరరాశి స్థానంలో ఒక సంఖ్యను ఉంచడాన్ని ప్రతిక్షేపణ అంటారు.',
+        examples: ['If x = 2 in 2x + 5 ⇒ 2(2) + 5 = 9', 'If m = 5 in 3m ⇒ 3(5) = 15']
+      },
+      {
+        id: 'solution',
+        term: 'Solution / Root (సాధన / మూలం)',
+        color: 'emerald',
+        def_en: 'The specific value of the variable for which LHS and RHS of an equation are equal.',
+        def_te: 'ఒక సమీకరణంలో LHS = RHS అయ్యేలా చేసే చరరాశి విలువను ఆ సమీకరణం యొక్క సాధన (మూలం) అంటారు.',
+        examples: ['x = 11 for 2x + 5 = 27', 'm = 5 for 2m = 10', 'y = 3 for 5y = 15']
+      },
+      {
+        id: 'trial_error',
+        term: 'Trial & Error Method (యత్నదోష పద్ధతి)',
+        color: 'amber',
+        def_en: 'A method of solving an equation by substituting different values for the variable until LHS = RHS.',
+        def_te: 'LHS = RHS అయ్యే వరకు చరరాశికి వివిధ విలువలను ప్రతిక్షేపించి సమీకరణాన్ని సాధించే పద్ధతిని యత్నదోష పద్ధతి అంటారు.',
+        examples: ['For 3m = 15: try m=1 (3), m=2 (6)... m=5 (15 ✓)', 'For x − 4 = 2: try x=6 (2 ✓)']
+      }
+    ];
+
+    function renderNotesContent() {
+      const container = document.getElementById('notes-content');
+      const isTe = appState.lang === 'te';
+
+      const defsHtml = `
+        <div class="notes-block space-y-3">
+          <h4 class="font-display font-bold text-lg text-blue-700 dark:text-cyan-300 border-l-4 border-cyan-500 pl-3">
+            ${isTe ? 'ముఖ్యమైన నిర్వచనాలు, ఉదాహరణలు & సూత్రాలు' : 'Key Definitions, Examples & Formula Revision Sheet'}
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            ${DEFINITIONS.map(d => `
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-cyan-500/25 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-bold text-blue-800 dark:text-cyan-300">${d.term}</div>
+                  <button onclick="speakDefinition('${d.id}')" class="no-print px-2 py-0.5 rounded bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-bold">🔊 Listen</button>
+                </div>
+                <p class="text-slate-700 dark:text-slate-300 text-xs leading-relaxed">${isTe ? d.def_te : d.def_en}</p>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  ${d.examples.map(ex => `<span class="px-2 py-0.5 rounded bg-blue-100/70 dark:bg-slate-800 text-[11px] font-mono font-semibold text-blue-900 dark:text-amber-300">${ex}</span>`).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      const probsHtml = PROBLEMS.map(p => `
+        <div class="notes-block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 p-4 space-y-2.5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold uppercase">${p.category}</span>
+              <p class="font-semibold text-sm sm:text-base mt-1">${isTe ? p.question_te : p.question_en}</p>
+            </div>
+            <button onclick="openBlackboard('${p.id}')" class="no-print shrink-0 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:brightness-110 text-white font-bold text-xs shadow">
+              🧑‍🏫 TEACH ME THIS PROBLEM
+            </button>
+          </div>
+          <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1 pl-3 border-l-2 border-emerald-500">
+            ${p.steps.map(s => `<div>• ${isTe ? s.te : s.en}</div>`).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      container.innerHTML = defsHtml + probsHtml;
+    }
+
+    function filterNotes() {
+      const q = document.getElementById('notes-search').value.toLowerCase();
+      document.querySelectorAll('#notes-content .notes-block').forEach(el => {
+        el.classList.toggle('hidden', !el.textContent.toLowerCase().includes(q));
+      });
+    }
+
+    // ---------- GENUINE PDF DOWNLOAD ----------
+    function downloadPDF(type) {
+      const element = document.getElementById('printable-notes-area');
+      const opt = {
+        margin: 10,
+        filename: `Mathematics_With_AI_Class_VI_Ch9_Algebra_${type}_${appState.lang === 'te' ? 'Telugu' : 'English'}.pdf`,
+        image: { type: 'jpeg', quality: 0.96 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      if (typeof html2pdf !== 'undefined') {
+        html2pdf().set(opt).from(element).save();
+      } else {
+        window.print();
+      }
+    }
+
+    // ---------- SIGNATURE BLACKBOARD TEACHING SYSTEM ----------
+    let bbProblem = null;
+    let bbStepIndex = 0;
+    let bbMode = 'watch';
+
+    function openBlackboard(problemId) {
+      bbProblem = PROBLEMS.find(p => p.id === problemId);
+      if (!bbProblem) return;
+      if (!appState.taughtProblems.includes(problemId)) {
+        appState.taughtProblems.push(problemId);
+        saveState();
+      }
+      bbStepIndex = 0;
+      bbMode = 'watch';
+      document.getElementById('bb-title').textContent = bbProblem.category + ' — Teacher Blackboard';
+      document.getElementById('bb-question').textContent =
+        'Q: ' + (appState.lang === 'te' ? bbProblem.question_te : bbProblem.question_en);
+      document.getElementById('blackboard-modal').classList.remove('hidden');
+      setBBMode('watch');
+      renderBBSteps();
+    }
+
+    function closeBlackboard() {
+      bbStopVoice();
+      document.getElementById('blackboard-modal').classList.add('hidden');
+    }
+
+    function setBBMode(mode) {
+      bbMode = mode;
+      document.getElementById('bb-mode-watch').className =
+        mode === 'watch' ? 'px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs' : 'px-3 py-1 rounded-lg bg-white/15 text-white font-bold text-xs';
+      document.getElementById('bb-mode-try').className =
+        mode === 'try' ? 'px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs' : 'px-3 py-1 rounded-lg bg-white/15 text-white font-bold text-xs';
+      renderBBTryArea();
+    }
+
+    function renderBBTryArea() {
+      const box = document.getElementById('bb-try-area');
+      if (!box) return;
+      if (bbMode !== 'try' || !bbProblem) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="text-cyan-300 font-sans font-bold text-sm">✍️ Try Yourself Mode</div>
+        <div class="chalk-white font-sans text-xs sm:text-sm">${bbProblem.tryPrompt}</div>
+        <div class="flex flex-wrap gap-2">
+          ${bbProblem.tryOptions.map(opt => `
+            <button onclick="checkBBTry('${opt}')" class="px-3.5 py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600/60 border border-cyan-400/50 text-white font-sans text-xs font-bold">${opt}</button>
+          `).join('')}
+        </div>
+        <div id="bb-try-feedback" class="text-xs font-sans font-bold"></div>
+      `;
+    }
+
+    function checkBBTry(selected) {
+      const fb = document.getElementById('bb-try-feedback');
+      if (!fb || !bbProblem) return;
+      if (selected === bbProblem.tryAnswer) {
+        fb.textContent = '🎉 Correct! Great thinking. Switch to "Watch Teacher" or click Next Step to verify.';
+        fb.className = 'text-xs font-sans font-bold text-emerald-300';
+      } else {
+        fb.textContent = '💡 Not quite right. Click "Why This Step?" or try another option.';
+        fb.className = 'text-xs font-sans font-bold text-amber-300';
+      }
+    }
+
+    function renderBBSteps() {
+      if (!bbProblem) return;
+      const area = document.getElementById('bb-steps-area');
+      const visible = bbProblem.steps.slice(0, bbStepIndex + 1);
+      area.innerHTML = visible.map((s, idx) => `
+        <div class="chalk-line p-2 rounded-lg ${idx === bbStepIndex ? 'bg-white/5 border-l-4 border-amber-300' : ''}">
+          <div class="${s.color} font-bold text-xl sm:text-2xl">${s.chalk}</div>
+          <div class="chalk-white text-sm sm:text-lg font-sans opacity-90 mt-0.5">${appState.lang === 'te' ? s.te : s.en}</div>
+        </div>
+      `).join('');
+      document.getElementById('bb-step-indicator').textContent = `Step ${bbStepIndex + 1} / ${bbProblem.steps.length}`;
+      renderBBTransferArea();
+    }
+
+    function toggleBBWhy() {
+      const box = document.getElementById('bb-why-box');
+      if (!bbProblem) return;
+      if (!box.classList.contains('hidden')) {
+        box.classList.add('hidden');
+        return;
+      }
+      const s = bbProblem.steps[bbStepIndex];
+      box.innerHTML = `<strong>💡 Why we did this step:</strong> ${appState.lang === 'te' ? s.te : s.en} <br/><span class="text-amber-200">Focus on the mathematical rule so you can apply the exact same logic to the next problem on your own!</span>`;
+      box.classList.remove('hidden');
+    }
+
+    function renderBBTransferArea() {
+      const box = document.getElementById('bb-transfer-area');
+      if (!bbProblem || bbStepIndex < bbProblem.steps.length - 1) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="text-emerald-300 font-sans font-bold text-sm">🚀 Now Solve Independently (Same Reasoning!)</div>
+        <div class="chalk-white font-sans text-xs sm:text-sm">${bbProblem.tryPrompt}</div>
+        <div class="flex flex-wrap gap-2">
+          ${bbProblem.tryOptions.map(opt => `
+            <button onclick="checkBBTransfer('${opt}')" class="px-3.5 py-1.5 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/60 border border-emerald-400/50 text-white font-sans text-xs font-bold">${opt}</button>
+          `).join('')}
+        </div>
+        <div id="bb-transfer-feedback" class="text-xs font-sans font-bold"></div>
+      `;
+    }
+
+    function checkBBTransfer(selected) {
+      const fb = document.getElementById('bb-transfer-feedback');
+      if (selected === bbProblem.tryAnswer) {
+        fb.textContent = '🎉 Excellent! You understood the reasoning and can solve similar problems independently.';
+        fb.className = 'text-xs font-sans font-bold text-emerald-300';
+      } else {
+        fb.textContent = '💡 Good try! Click "Why This Step?" above to review the reasoning and try again.';
+        fb.className = 'text-xs font-sans font-bold text-amber-300';
+      }
+    }
+
+    function bbNext() {
+      if (bbProblem && bbStepIndex < bbProblem.steps.length - 1) {
+        bbStepIndex++;
+        renderBBSteps();
+      }
+    }
+    function bbPrev() {
+      if (bbProblem && bbStepIndex > 0) {
+        bbStepIndex--;
+        renderBBSteps();
+      }
+    }
+    function bbReplay() {
+      bbStepIndex = 0;
+      renderBBSteps();
+    }
+
+    function bbSpeak() {
+      if (!bbProblem) return;
+      const s = bbProblem.steps[bbStepIndex];
+      speakText(appState.lang === 'te' ? s.te : s.en);
+    }
+
+    function bbStopVoice() {
+      stopVoice();
+    }
+
+    // ---------- LAB 1: MATCHSTICK PATTERN BUILDER ----------
+    let labPattern = 'triangle';
+    let patA = 3, patB = 0;
+    let patternRecords = [];
+
+    function setLabPattern(type) {
+      labPattern = type;
+      const customBox = document.getElementById('custom-pat-inputs');
+      if (customBox) customBox.classList.toggle('hidden', type !== 'custom');
+
+      ['triangle', 'square', 'chain', 'custom'].forEach(t => {
+        const btn = document.getElementById('pat-' + t);
+        if (btn) {
+          btn.className = t === type
+            ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white'
+            : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800';
+        }
+      });
+
+      if (type === 'triangle') { patA = 3; patB = 0; }
+      else if (type === 'square') { patA = 4; patB = 0; }
+      else if (type === 'chain') { patA = 3; patB = 1; }
+
+      patternRecords = [];
+      renderPatternTable();
+      updateLabPattern(false);
+    }
+
+    function applyCustomPattern() {
+      patA = parseInt(document.getElementById('pat-a').value, 10) || 1;
+      patB = parseInt(document.getElementById('pat-b').value, 10) || 0;
+      patternRecords = [];
+      renderPatternTable();
+      updateLabPattern(false);
+    }
+
+    function updateLabPattern(record = false) {
+      const slider = document.getElementById('lab-n-slider');
+      if (!slider) return;
+      const n = parseInt(slider.value, 10);
+      document.getElementById('lab-n-val').textContent = n;
+      const svgBox = document.getElementById('lab-pattern-svg');
+      const formulaBox = document.getElementById('lab-pattern-formula');
+      const explainBox = document.getElementById('lab-pattern-explain');
+      const isTe = appState.lang === 'te';
+
+      let shapes = '';
+      let width = 100;
+      let total = 0;
+      let formulaText = '';
+      let ruleStr = '';
+      let calcStr = '';
+      let varName = 'n';
+
+      if (labPattern === 'triangle') {
+        varName = 'y';
+        ruleStr = '3y';
+        calcStr = `3 × ${n}`;
+        total = 3 * n;
+        width = n * 52 + 12;
+        for (let i = 0; i < n; i++) {
+          const x = 10 + i * 50;
+          shapes += `<polygon points="${x},62 ${x+20},14 ${x+40},62" fill="rgba(6,182,212,0.18)" stroke="#06b6d4" stroke-width="4" stroke-linejoin="round"/>`;
+        }
+        formulaText = `Rule: 3y  |  For y = ${n}: 3 × ${n} = ${total} matchsticks`;
+      } else if (labPattern === 'square') {
+        varName = 'n';
+        ruleStr = '4n';
+        calcStr = `4 × ${n}`;
+        total = 4 * n;
+        width = n * 52 + 12;
+        for (let i = 0; i < n; i++) {
+          const x = 10 + i * 50;
+          shapes += `<rect x="${x}" y="16" width="40" height="40" fill="rgba(168,85,247,0.18)" stroke="#a855f7" stroke-width="4" rx="2"/>`;
+        }
+        formulaText = `Rule: 4n  |  For n = ${n}: 4 × ${n} = ${total} matchsticks`;
+      } else if (labPattern === 'chain') {
+        varName = 's';
+        ruleStr = '3s + 1';
+        calcStr = `(3 × ${n}) + 1`;
+        total = 3 * n + 1;
+        width = n * 42 + 18;
+        for (let i = 0; i < n; i++) {
+          const x = 10 + i * 40;
+          shapes += `<rect x="${x}" y="16" width="40" height="40" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="4" rx="2"/>`;
+        }
+        formulaText = `Rule: 3s + 1  |  For s = ${n}: (3 × ${n}) + 1 = ${total} matchsticks`;
+      } else {
+        const bPart = patB === 0 ? '' : (patB > 0 ? ` + ${patB}` : ` − ${Math.abs(patB)}`);
+        ruleStr = `${patA}n${bPart}`;
+        calcStr = `(${patA} × ${n})${bPart}`;
+        total = patA * n + patB;
+        width = Math.max(120, Math.min(n, 8) * 44 + 24);
+        const count = Math.min(n, 8);
+        for (let i = 0; i < count; i++) {
+          const x = 14 + i * 42;
+          shapes += `<circle cx="${x + 14}" cy="38" r="14" fill="rgba(6,182,212,0.22)" stroke="#22d3ee" stroke-width="3"/>`;
+          shapes += `<text x="${x + 14}" y="42" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="bold">${i + 1}</text>`;
+        }
+        formulaText = `Rule: ${ruleStr}  |  For n = ${n}: ${calcStr} = ${total}`;
+      }
+
+      svgBox.innerHTML = `<svg width="${width}" height="76" viewBox="0 0 ${width} 76" class="max-w-full">${shapes}</svg>`;
+      formulaBox.textContent = formulaText;
+
+      if (explainBox) {
+        explainBox.innerHTML = `
+          <div><strong>${isTe ? 'దశ 1 (నియమం గుర్తించండి):' : 'Step 1 (Identify Rule):'}</strong> ${ruleStr}</div>
+          <div><strong>${isTe ? 'దశ 2 (ప్రతిక్షేపణ):' : 'Step 2 (Substitute):'}</strong> ${varName} = ${n} ⇒ ${calcStr}</div>
+          <div><strong>${isTe ? 'దశ 3 (మొత్తం గణన):' : 'Step 3 (Calculate Total):'}</strong> ${patA * n}${patB === 0 ? '' : (patB > 0 ? ` + ${patB}` : ` − ${Math.abs(patB)}`)} = <strong>${total}</strong> ${isTe ? 'అగ్గిపుల్లలు' : 'matchsticks'}</div>
+        `;
+      }
+
+      if (record) {
+        const existing = patternRecords.find(r => r.n === n);
+        if (!existing) {
+          patternRecords.push({ n, calc: calcStr, total });
+          patternRecords.sort((a, b) => a.n - b.n);
+          renderPatternTable();
+        }
+      }
+    }
+
+    function recordPatternStep() {
+      updateLabPattern(true);
+    }
+
+    function clearPatternTable() {
+      patternRecords = [];
+      renderPatternTable();
+    }
+
+    function renderPatternTable() {
+      const tbody = document.getElementById('pattern-table-body');
+      if (!tbody) return;
+      if (patternRecords.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" class="p-2 text-slate-400">Move the slider and click <strong>+ Record Step</strong> to build the table.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = patternRecords.map(r => `
+        <tr>
+          <td class="p-1.5 border-b border-slate-200 dark:border-slate-700 font-bold">${r.n}</td>
+          <td class="p-1.5 border-b border-slate-200 dark:border-slate-700 font-mono">${r.calc}</td>
+          <td class="p-1.5 border-b border-slate-200 dark:border-slate-700 font-bold text-cyan-700 dark:text-cyan-300">${r.total}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ---------- LAB 2: EXPRESSIONS WITH VARIABLES & VICE VERSA ----------
+    const EXPR_DATA = [
+      {
+        id: 'e1',
+        varName: 'q',
+        expr: '5q',
+        stmt_en: 'q is multiplied by 5',
+        stmt_te: 'q ను 5 తో గుణించడం',
+        step_en: 'Multiplying a variable q by 5 is written as 5 × q = 5q.',
+        step_te: 'q అనే చరరాశిని 5 తో గుణిస్తే 5 × q = 5q అవుతుంది.',
+        evalFn: v => `5 × ${v} = ${5 * v}`
+      },
+      {
+        id: 'e2',
+        varName: 'y',
+        expr: 'y / 4',
+        stmt_en: 'y is divided by 4',
+        stmt_te: 'y ను 4 తో భాగించడం',
+        step_en: 'Dividing variable y by 4 is written as y ÷ 4 or y/4.',
+        step_te: 'y ను 4 తో భాగిస్తే y/4 అని రాస్తాము.',
+        evalFn: v => `${v} ÷ 4 = ${(v / 4).toFixed(2)}`
+      },
+      {
+        id: 'e3',
+        varName: 'n',
+        expr: '9n + 10',
+        stmt_en: '9 times n is added to 10',
+        stmt_te: '9 రెట్లు n కు 10 కలపబడింది',
+        step_en: 'First write 9 times n as 9n. Then add 10 to get 9n + 10.',
+        step_te: 'మొదట 9 రెట్లు n ను 9n గా రాసి, దానికి 10 కలిపితే 9n + 10 అవుతుంది.',
+        evalFn: v => `(9 × ${v}) + 10 = ${9 * v + 10}`
+      },
+      {
+        id: 'e4',
+        varName: 'y',
+        expr: '2y − 16',
+        stmt_en: '16 is subtracted from two times y',
+        stmt_te: 'రెండు రెట్లు y నుండి 16 తీసివేయబడింది',
+        step_en: 'Two times y is 2y. Subtracting 16 from it gives 2y − 16.',
+        step_te: 'రెండు రెట్లు y అంటే 2y. దీని నుండి 16 తీసివేస్తే 2y − 16 అవుతుంది.',
+        evalFn: v => `(2 × ${v}) − 16 = ${2 * v - 16}`
+      },
+      {
+        id: 'e5',
+        varName: 'p',
+        expr: '3p',
+        stmt_en: 'Peter has p balls. David has 3 times the balls with Peter.',
+        stmt_te: 'పీటర్ వద్ద p బంతులు ఉన్నాయి. డేవిడ్ వద్ద పీటర్ కంటే 3 రెట్లు ఎక్కువ బంతులు ఉన్నాయి.',
+        step_en: '3 times Peter\'s balls = 3 × p = 3p.',
+        step_te: 'పీటర్ బంతులకు 3 రెట్లు = 3 × p = 3p.',
+        evalFn: v => `3 × ${v} = ${3 * v} balls`
+      },
+      {
+        id: 'e6',
+        varName: 'm',
+        expr: '3m + 11',
+        stmt_en: '11 more than 3 times m (Exercise 9.2 Q2-iv)',
+        stmt_te: '3 రెట్లు m కంటే 11 ఎక్కువ',
+        step_en: '3 times m is 3m. Adding 11 gives 3m + 11.',
+        step_te: '3 రెట్లు m అంటే 3m. దీనికి 11 కలిపితే 3m + 11.',
+        evalFn: v => `(3 × ${v}) + 11 = ${3 * v + 11}`
+      }
+    ];
+
+    let exprMode = 's2e'; // 's2e' = Statement -> Expression, 'e2s' = Expression -> Statement
+
+    function setExprMode(mode) {
+      exprMode = mode;
+      document.getElementById('expr-mode-s2e').className =
+        mode === 's2e' ? 'px-3 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800';
+      document.getElementById('expr-mode-e2s').className =
+        mode === 'e2s' ? 'px-3 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800';
+      populateExprPresets();
+      renderExprLab();
+    }
+
+    function populateExprPresets() {
+      const sel = document.getElementById('expr-preset');
+      if (!sel) return;
+      const isTe = appState.lang === 'te';
+      const prev = sel.value;
+      sel.innerHTML = EXPR_DATA.map(item =>
+        `<option value="${item.id}">${exprMode === 's2e' ? (isTe ? item.stmt_te : item.stmt_en) : item.expr}</option>`
+      ).join('');
+      if (prev && EXPR_DATA.some(i => i.id === prev)) sel.value = prev;
+    }
+
+    function renderExprLab() {
+      const sel = document.getElementById('expr-preset');
+      if (!sel) return;
+      const item = EXPR_DATA.find(x => x.id === sel.value) || EXPR_DATA[0];
+      const isTe = appState.lang === 'te';
+
+      document.getElementById('expr-from-label').textContent = exprMode === 's2e'
+        ? (isTe ? 'ఇచ్చిన వాక్యం (Statement)' : 'Given Statement')
+        : (isTe ? 'బీజగణిత సమాసం (Expression)' : 'Given Expression');
+      document.getElementById('expr-to-label').textContent = exprMode === 's2e'
+        ? (isTe ? 'బీజగణిత సమాసం (Expression)' : 'Algebraic Expression')
+        : (isTe ? 'నిజ జీవిత వాక్యం (Statement)' : 'Meaningful Statement');
+
+      document.getElementById('expr-from-box').textContent = exprMode === 's2e'
+        ? (isTe ? item.stmt_te : item.stmt_en)
+        : item.expr;
+      document.getElementById('expr-to-box').textContent = exprMode === 's2e'
+        ? item.expr
+        : (isTe ? item.stmt_te : item.stmt_en);
+
+      document.getElementById('expr-explain-box').innerHTML = `
+        <div><strong>${isTe ? 'ఉపాధ్యాయ వివరణ:' : 'Teacher Reasoning:'}</strong> ${isTe ? item.step_te : item.step_en}</div>
+      `;
+
+      document.getElementById('expr-var-name').textContent = item.varName;
+      evalExprLab();
+    }
+
+    function evalExprLab() {
+      const sel = document.getElementById('expr-preset');
+      const valInput = document.getElementById('expr-var-val');
+      const out = document.getElementById('expr-eval-out');
+      if (!sel || !valInput || !out) return;
+      const item = EXPR_DATA.find(x => x.id === sel.value) || EXPR_DATA[0];
+      const v = parseFloat(valInput.value) || 0;
+      out.textContent = `${item.varName} = ${v}  ⇒  ${item.expr} = ${item.evalFn(v)}`;
+    }
+
+    function speakExprLab() {
+      const sel = document.getElementById('expr-preset');
+      if (!sel) return;
+      const item = EXPR_DATA.find(x => x.id === sel.value) || EXPR_DATA[0];
+      const isTe = appState.lang === 'te';
+      speakText(isTe ? `${item.stmt_te}. ${item.step_te}` : `${item.stmt_en}. ${item.step_en}`);
+    }
+
+    // ---------- LAB 3: IMPROVISED EQUATION BALANCE SCALE (LHS / RHS & TRIAL & ERROR) ----------
+    let eqA = 2, eqB = 5, eqC = 27, eqVar = 'x';
+    let eqTrials = [];
+
+    function formatEqLHS(a, b, v) {
+      const aPart = a === 1 ? v : (a === -1 ? `−${v}` : `${a}${v}`);
+      if (b === 0) return aPart;
+      return b > 0 ? `${aPart} + ${b}` : `${aPart} − ${Math.abs(b)}`;
+    }
+
+    function onSelectEqPreset() {
+      const sel = document.getElementById('eq-preset');
+      if (!sel) return;
+      const val = sel.value;
+      const customBox = document.getElementById('custom-eq-inputs');
+      if (val === 'custom') {
+        customBox.classList.remove('hidden');
+        applyCustomEq();
+        return;
+      }
+      customBox.classList.add('hidden');
+      const [a, b, c, v] = val.split(',');
+      eqA = parseInt(a, 10);
+      eqB = parseInt(b, 10);
+      eqC = parseInt(c, 10);
+      eqVar = v || 'x';
+      eqTrials = [];
+      renderEqTable();
+      updateEqBalance(false);
+    }
+
+    function applyCustomEq() {
+      eqA = parseInt(document.getElementById('eq-a').value, 10) || 1;
+      eqB = parseInt(document.getElementById('eq-b').value, 10) || 0;
+      eqC = parseInt(document.getElementById('eq-c').value, 10) || 0;
+      eqVar = 'x';
+      eqTrials = [];
+      renderEqTable();
+      updateEqBalance(false);
+    }
+
+    function updateEqBalance(record = false) {
+      const slider = document.getElementById('eq-x-slider');
+      if (!slider) return;
+      const x = parseInt(slider.value, 10);
+      const lhsVal = eqA * x + eqB;
+      const isEqual = lhsVal === eqC;
+      const isTe = appState.lang === 'te';
+
+      const lhsStr = formatEqLHS(eqA, eqB, eqVar);
+      document.getElementById('eq-lhs-label').textContent = lhsStr;
+      document.getElementById('eq-rhs-label').textContent = eqC;
+      document.getElementById('eq-var-lbl').textContent = eqVar;
+      document.getElementById('eq-x-val').textContent = x;
+      document.getElementById('eq-beam-lhs').textContent = lhsVal;
+      document.getElementById('eq-beam-rhs').textContent = eqC;
+      document.getElementById('eq-beam-sign').textContent = isEqual ? '=' : (lhsVal < eqC ? '<' : '>');
+
+      const beam = document.getElementById('eq-beam');
+      const tilt = isEqual ? 0 : Math.max(-7, Math.min(7, (eqC - lhsVal) * 0.4));
+      beam.style.transform = `rotate(${tilt}deg)`;
+
+      const badge = document.getElementById('eq-status-badge');
+      if (isEqual) {
+        badge.textContent = isTe
+          ? `✅ సమతుల్యమైంది! ${eqVar} = ${x} ఈ సమీకరణానికి సాధన (మూలం).`
+          : `✅ Balanced! ${eqVar} = ${x} is the solution (root) of the equation.`;
+        badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300';
+      } else {
+        badge.textContent = lhsVal < eqC
+          ? (isTe ? '⚠️ LHS < RHS (ఇంకా పెద్ద విలువ ప్రయత్నించండి)' : '⚠️ LHS < RHS — Not equal yet. Try a larger value.')
+          : (isTe ? '⚠️ LHS > RHS (చిన్న విలువ ప్రయత్నించండి)' : '⚠️ LHS > RHS — Not equal yet. Try a smaller value.');
+        badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300';
+      }
+
+      const bPart = eqB === 0 ? '' : (eqB > 0 ? ` + ${eqB}` : ` − ${Math.abs(eqB)}`);
+      const calcStr = `${eqA}(${x})${bPart} = ${eqA * x}${bPart} = ${lhsVal}`;
+      document.getElementById('eq-step-explain').innerHTML = `
+        <div><strong>${isTe ? 'దశ 1 (సమీకరణాన్ని గుర్తించండి):' : 'Step 1 (Identify Sides):'}</strong> LHS = ${lhsStr} &nbsp;|&nbsp; RHS = ${eqC}</div>
+        <div><strong>${isTe ? 'దశ 2 (ప్రతిక్షేపణ):' : 'Step 2 (Substitute):'}</strong> ${eqVar} = ${x} ⇒ ${calcStr}</div>
+        <div><strong>${isTe ? 'దశ 3 (పోలిక):' : 'Step 3 (Compare LHS & RHS):'}</strong> ${lhsVal} ${isEqual ? '=' : '≠'} ${eqC} ⇒ <strong>${isEqual ? (isTe ? 'సమానం ✓ (సాధన దొరికింది!)' : 'Equal ✓ (Solution Found!)') : (isTe ? 'సమానం కాదు ✗' : 'Not Equal ✗')}</strong></div>
+      `;
+
+      if (record) {
+        const exists = eqTrials.find(t => t.x === x);
+        if (!exists) {
+          eqTrials.push({ x, calc: calcStr, rhs: eqC, ok: isEqual });
+          eqTrials.sort((p, q) => p.x - q.x);
+          renderEqTable();
+        }
+      }
+    }
+
+    function recordEqTrial() {
+      updateEqBalance(true);
+    }
+
+    function clearEqTable() {
+      eqTrials = [];
+      renderEqTable();
+    }
+
+    function renderEqTable() {
+      const tbody = document.getElementById('eq-table-body');
+      if (!tbody) return;
+      if (eqTrials.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="p-2.5 text-slate-400">Move the slider and click <strong>+ Record Trial</strong> to record each step.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = eqTrials.map(t => `
+        <tr class="${t.ok ? 'bg-emerald-50 dark:bg-emerald-900/30 font-bold' : ''}">
+          <td class="p-2 border-b border-slate-200 dark:border-slate-700 font-bold">${eqVar} = ${t.x}</td>
+          <td class="p-2 border-b border-slate-200 dark:border-slate-700 font-mono">${t.calc}</td>
+          <td class="p-2 border-b border-slate-200 dark:border-slate-700 font-bold">${t.rhs}</td>
+          <td class="p-2 border-b border-slate-200 dark:border-slate-700 ${t.ok ? 'text-emerald-600 dark:text-emerald-300' : 'text-rose-500'}">${t.ok ? 'Yes ✓' : 'No ✗'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function speakTrialError() {
+      const txt = document.getElementById('eq-step-explain')?.textContent || '';
+      speakText(txt);
+    }
+
+    let vizN = 1;
+    let vizTimer = null;
+
+    function renderViz() {
+      const stage = document.getElementById('viz-stage');
+      const cap = document.getElementById('viz-caption');
+      const w = vizN * 48 + 16;
+      let rects = '';
+      for (let i = 0; i < vizN; i++) {
+        rects += `<rect x="${8 + i * 48}" y="12" width="48" height="48" fill="rgba(6,182,212,0.18)" stroke="#22d3ee" stroke-width="4" rx="2"/>`;
+      }
+      stage.innerHTML = `<svg width="${w}" height="74" viewBox="0 0 ${w} 74" class="max-w-full">${rects}</svg>
+        <div class="mt-4 font-mono text-lg text-amber-300 font-bold">s = ${vizN}  ⇒  (3 × ${vizN}) + 1 = ${3 * vizN + 1} matchsticks</div>`;
+      cap.textContent = `Shape ${vizN}: Adding 1 new square only requires 3 more matchsticks because 1 side is shared!`;
+    }
+    function vizPlay() {
+      vizPause();
+      vizTimer = setInterval(() => {
+        vizN = vizN >= 7 ? 1 : vizN + 1;
+        renderViz();
+      }, 1100);
+    }
+    function vizPause() {
+      if (vizTimer) { clearInterval(vizTimer); vizTimer = null; }
+    }
+    function vizStep(delta) {
+      vizPause();
+      vizN = Math.max(1, Math.min(7, vizN + delta));
+      renderViz();
+    }
+    function vizReset() {
+      vizPause();
+      vizN = 1;
+      renderViz();
+    }
+
+    // ---------- GENERAL VOICE OVER HELPERS (ENGLISH / TELUGU) ----------
+    function speakText(text) {
+      if (!('speechSynthesis' in window) || !text) return;
+      stopVoice();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = appState.lang === 'te' ? 'te-IN' : 'en-IN';
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopVoice() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function speakTopic(topicId) {
+      const t = TOPICS.find(x => x.id === topicId);
+      if (!t) return;
+      const isTe = appState.lang === 'te';
+      speakText(`${isTe ? t.title_te : t.title_en}. ${isTe ? t.desc_te : t.desc_en}`);
+    }
+
+    function speakDefinition(type) {
+      const isTe = appState.lang === 'te';
+      const d = DEFINITIONS.find(item => item.id === type);
+      if (!d) return;
+      const exText = d.examples.join(', ');
+      speakText(isTe
+        ? `${d.term}. ${d.def_te} ఉదాహరణలు: ${exText}.`
+        : `${d.term}. ${d.def_en} Examples: ${exText}.`);
+    }
+
+    // ---------- VISUALISATION 2: RULE FROM ARITHMETIC (nth TERM) ----------
+    const ARITH_SEQS = {
+      even: {
+        rule: '2n',
+        calc: n => `2 × ${n}`,
+        val: n => 2 * n,
+        color: '#22d3ee',
+        explain_en: n => `Even number at position ${n} is 2 multiplied by ${n}, which equals ${2 * n}. General rule: 2n.`,
+        explain_te: n => `${n}వ స్థానంలోని సరి సంఖ్య = 2 × ${n} = ${2 * n}. సాధారణ నియమం: 2n.`
+      },
+      mult3: {
+        rule: '3n',
+        calc: n => `3 × ${n}`,
+        val: n => 3 * n,
+        color: '#a855f7',
+        explain_en: n => `Multiple of 3 at position ${n} is 3 multiplied by ${n}, which equals ${3 * n}. General rule: 3n.`,
+        explain_te: n => `${n}వ స్థానంలోని 3 గుణిజం = 3 × ${n} = ${3 * n}. సాధారణ నియమం: 3n.`
+      },
+      diff3: {
+        rule: '3n − 1',
+        calc: n => `(3 × ${n}) − 1`,
+        val: n => 3 * n - 1,
+        color: '#f59e0b',
+        explain_en: n => `At position ${n}, multiply by 3 and subtract 1: (3 × ${n}) − 1 = ${3 * n - 1}. General rule: 3n − 1.`,
+        explain_te: n => `${n}వ స్థానంలో 3 తో గుణించి 1 తీసివేయండి: (3 × ${n}) − 1 = ${3 * n - 1}. నియమం: 3n − 1.`
+      },
+      cubes: {
+        rule: 'n³',
+        calc: n => `${n} × ${n} × ${n}`,
+        val: n => n * n * n,
+        color: '#f472b6',
+        explain_en: n => `Cube number at position ${n} is ${n} × ${n} × ${n} = ${n * n * n}. General rule: n cubed.`,
+        explain_te: n => `${n}వ స్థానంలోని ఘన సంఖ్య = ${n} × ${n} × ${n} = ${n * n * n}. నియమం: n³.`
+      }
+    };
+
+    let arithKey = 'even';
+    let arithN = 1;
+    let arithTimer = null;
+
+    function setArithSeq(key) {
+      arithKey = key;
+      arithN = 1;
+      ['even', 'mult3', 'diff3', 'cubes'].forEach(k => {
+        document.getElementById('aseq-' + k).className =
+          k === key
+            ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 text-white'
+            : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800';
+      });
+      renderArithViz();
+    }
+
+    function renderArithViz() {
+      const seq = ARITH_SEQS[arithKey];
+      const stage = document.getElementById('arith-stage');
+      const cap = document.getElementById('arith-caption');
+      const tbody = document.getElementById('arith-table-body');
+      const val = seq.val(arithN);
+
+      const dotCount = Math.min(val, 24);
+      let dots = '';
+      for (let i = 0; i < dotCount; i++) {
+        dots += `<span class="inline-block w-4 h-4 sm:w-5 sm:h-5 rounded-full shadow-lg transition-all duration-300" style="background:${seq.color}; box-shadow:0 0 10px ${seq.color};"></span>`;
+      }
+      const extraNote = val > 24 ? `<span class="text-xs text-slate-300 ml-2">(+${val - 24} more)</span>` : '';
+
+      stage.innerHTML = `
+        <div class="text-xs uppercase tracking-widest text-slate-300">nth Term Rule: <span class="text-amber-300 font-mono text-sm font-bold">${seq.rule}</span></div>
+        <div class="flex flex-wrap items-center justify-center gap-2 max-w-xl">${dots}${extraNote}</div>
+        <div class="font-mono text-lg sm:text-xl font-bold text-cyan-300">
+          n = ${arithN} &nbsp;⇒&nbsp; ${seq.calc(arithN)} = <span class="text-amber-300">${val}</span>
+        </div>
+      `;
+
+      cap.textContent = appState.lang === 'te' ? seq.explain_te(arithN) : seq.explain_en(arithN);
+
+      let rows = '';
+      for (let i = 1; i <= arithN; i++) {
+        rows += `
+          <tr class="${i === arithN ? 'bg-purple-50 dark:bg-purple-900/30 font-bold' : ''}">
+            <td class="p-2 border border-slate-300 dark:border-slate-700">${i}</td>
+            <td class="p-2 border border-slate-300 dark:border-slate-700 font-mono">${seq.calc(i)}</td>
+            <td class="p-2 border border-slate-300 dark:border-slate-700 text-blue-700 dark:text-amber-300">${seq.val(i)}</td>
+          </tr>
+        `;
+      }
+      // Append the final general nth-term pattern row (e.g., n | n × n × n | n³)
+      rows += `
+        <tr class="bg-amber-50 dark:bg-amber-950/40 font-bold">
+          <td class="p-2 border border-slate-300 dark:border-slate-700 font-mono text-purple-700 dark:text-purple-300">n</td>
+          <td class="p-2 border border-slate-300 dark:border-slate-700 font-mono">${seq.calc('n')}</td>
+          <td class="p-2 border border-slate-300 dark:border-slate-700 font-mono text-amber-700 dark:text-amber-300">${seq.rule}</td>
+        </tr>
+      `;
+      tbody.innerHTML = rows;
+    }
+
+    function arithPlay() {
+      arithPause();
+      arithTimer = setInterval(() => {
+        arithN = arithN >= 6 ? 1 : arithN + 1;
+        renderArithViz();
+      }, 1500);
+    }
+    function arithPause() {
+      if (arithTimer) { clearInterval(arithTimer); arithTimer = null; }
+    }
+    function arithStep(delta) {
+      arithPause();
+      arithN = Math.max(1, Math.min(6, arithN + delta));
+      renderArithViz();
+    }
+    function arithReset() {
+      arithPause();
+      arithN = 1;
+      renderArithViz();
+    }
+    function arithSpeak() {
+      const seq = ARITH_SEQS[arithKey];
+      speakText(appState.lang === 'te' ? seq.explain_te(arithN) : seq.explain_en(arithN));
+    }
+
+    // ---------- QUIZ ----------
+    function renderQuiz() {
+      const lvl = document.getElementById('quiz-level').value;
+      const list = lvl === 'all' ? QUIZ_DATA : QUIZ_DATA.filter(q => q.level === lvl);
+      const box = document.getElementById('quiz-container');
+      box.innerHTML = list.map((q, idx) => `
+        <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm">Q${idx + 1}. ${q.q}</span>
+            <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-600 dark:text-indigo-300">${q.level}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${q.opts.map((o, oi) => `
+              <button onclick="answerQuiz('${q.id}', ${oi})" class="text-left px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-800 text-xs font-semibold transition">${o}</button>
+            `).join('')}
+          </div>
+          <div id="qfb-${q.id}" class="text-xs font-bold"></div>
+        </div>
+      `).join('');
+    }
+
+    function answerQuiz(qId, optIdx) {
+      const q = QUIZ_DATA.find(x => x.id === qId);
+      const fb = document.getElementById('qfb-' + qId);
+      if (optIdx === q.ans) {
+        fb.textContent = '✅ Correct! ' + q.exp;
+        fb.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400';
+        if (!appState.quizAttempted.includes(qId)) {
+          appState.quizAttempted.push(qId);
+          appState.quizScore += 1;
+          saveState();
+        }
+      } else {
+        fb.textContent = '❌ Incorrect. Hint: ' + q.exp;
+        fb.className = 'text-xs font-bold text-rose-600 dark:text-rose-400';
+      }
+    }
+
+    function resetQuiz() {
+      appState.quizAttempted = [];
+      appState.quizScore = 0;
+      saveState();
+      renderQuiz();
+    }
+
+    // ---------- PROGRESS & DASHBOARD ----------
+    function updateProgressUI() {
+      const pct = Math.round((appState.completedTopics.length / TOPICS.length) * 100);
+      document.getElementById('header-progress').textContent = pct + '%';
+      document.getElementById('hero-progress-pct').textContent = pct + '%';
+      document.getElementById('hero-progress-bar').style.width = pct + '%';
+      document.getElementById('stat-topics').textContent = `${appState.completedTopics.length}/${TOPICS.length}`;
+      document.getElementById('stat-problems').textContent = appState.taughtProblems.length;
+      document.getElementById('stat-quiz').textContent = `${appState.quizScore}/${QUIZ_DATA.length}`;
+    }
+
+    function openDashboard() {
+      const pct = Math.round((appState.completedTopics.length / TOPICS.length) * 100);
+      document.getElementById('dashboard-body').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 flex justify-between"><span>Chapter Completion</span><strong>${pct}%</strong></div>
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 flex justify-between"><span>Topics Completed</span><strong>${appState.completedTopics.length} / ${TOPICS.length}</strong></div>
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 flex justify-between"><span>Blackboard Problems Taught</span><strong>${appState.taughtProblems.length}</strong></div>
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 flex justify-between"><span>Quiz Score</span><strong>${appState.quizScore} / ${QUIZ_DATA.length}</strong></div>
+      `;
+      document.getElementById('dashboard-modal').classList.remove('hidden');
+    }
+    function closeDashboard() {
+      document.getElementById('dashboard-modal').classList.add('hidden');
+    }
+    function resetAllProgress() {
+      appState.completedTopics = [];
+      appState.taughtProblems = [];
+      appState.quizScore = 0;
+      appState.quizAttempted = [];
+      saveState();
+      renderLearnTopics();
+      renderQuiz();
+      openDashboard();
+    }
+
+    // ---------- TAB 5: WORKSHEET & QUESTION PAPER MAKER ----------
+    let evalMode = 'worksheet';
+
+    const EVAL_CONCEPT_BANK = {
+      patterns: {
+        label: '9.2–9.4 Patterns, Rules & Variables',
+        mcqs: [
+          { level: 'easy', q: 'In the rule 2m for human faces, what does "2m" mean?', opts: ['2 + m', '2 × m', '2 − m', 'm ÷ 2'], ans: 1 },
+          { level: 'medium', q: 'What is the rule for matchsticks needed to make joined squares (4, 7, 10, 13, ...)?', opts: ['4s', '3s + 1', '3s − 1', '2s + 2'], ans: 1 },
+          { level: 'easy', q: 'How many matchsticks are required to repeat the letter "E" n times?', opts: ['3n', '4n', '5n', '6n'], ans: 2 }
+        ],
+        problems: [
+          { q: 'Find the rule for black stickers required to make m human faces (2 stickers per face). How many for 69 faces?', ans: 'Rule = 2m; For m = 69 ⇒ 2 × 69 = 138 stickers.' },
+          { q: 'In joined squares (4, 7, 10, 13, ...), write the general rule for s squares and find matchsticks for 5 squares.', ans: 'Rule = 3s + 1; For s = 5 ⇒ 3(5) + 1 = 16 matchsticks.' },
+          { q: 'Write the matchstick rules for repeating letters T, E, and Z.', ans: 'T = 2n, E = 5n, Z = 3n.' }
+        ]
+      },
+      expressions: {
+        label: '9.5 Expressions with Variables',
+        mcqs: [
+          { level: 'easy', q: 'Which expression represents "q is multiplied by 5"?', opts: ['q + 5', '5q', 'q / 5', 'q − 5'], ans: 1 },
+          { level: 'medium', q: 'Write the expression for "16 is subtracted from two times y".', opts: ['16 − 2y', '2y − 16', '2(y − 16)', '2y + 16'], ans: 1 },
+          { level: 'medium', q: 'If Rahim has n pencils and Rama has 3 more than Rahim, Rama has:', opts: ['3n', 'n − 3', 'n + 3', 'n / 3'], ans: 2 }
+        ],
+        problems: [
+          { q: 'Hema and Madhavi are sisters. Madhavi is 3 years younger to Hema. Write Madhavi\'s age in terms of Hema\'s age (p).', ans: 'Madhavi\'s age = p − 3 years.' },
+          { q: 'Write algebraic expressions for: (i) 9 times n is added to 10  (ii) y is divided by 4.', ans: '(i) 9n + 10   (ii) y / 4' },
+          { q: 'Write a real-life statement for the expression 3m + 11.', ans: 'Example: 11 more than 3 times a number m.' }
+        ]
+      },
+      geo_arith: {
+        label: '9.6–9.7 Geometry & Arithmetic Rules',
+        mcqs: [
+          { level: 'easy', q: 'What is the general rule for the perimeter of a square of side s?', opts: ['2s', '3s', '4s', 's²'], ans: 2 },
+          { level: 'medium', q: 'What is the nth term of the even number sequence 2, 4, 6, 8, ...?', opts: ['n + 2', '2n', '2n + 1', '3n'], ans: 1 },
+          { level: 'advanced', q: 'What is the nth term of the cube sequence 1, 8, 27, 64, ...?', opts: ['3n', 'n²', 'n³', '3n − 1'], ans: 2 }
+        ],
+        problems: [
+          { q: 'Write the general rule for: (i) Perimeter of an equilateral triangle (side s)  (ii) Perimeter of a rectangle (length l, breadth b).', ans: '(i) 3s   (ii) 2(l + b)' },
+          { q: 'Find the nth term rule for the sequence 2, 5, 8, 11, ... and calculate the 10th term.', ans: 'Rule = 3n − 1; 10th term = 3(10) − 1 = 29.' },
+          { q: 'Complete the cube pattern table for n = 1, 2, 3, 4 and write the general nth term row.', ans: '1→1, 2→8, 3→27, 4→64, n → n × n × n = n³.' }
+        ]
+      },
+      equations: {
+        label: '9.8 Simple Equations, LHS/RHS & Trial and Error',
+        mcqs: [
+          { level: 'easy', q: 'Which of the following is an equation?', opts: ['l + 5 > 9', 'p − 4 < 10', 'x − 3 = 7', '3x + 5'], ans: 2 },
+          { level: 'medium', q: 'In the equation 2x + 5 = 27, what is the LHS?', opts: ['27', '2x', '2x + 5', '5'], ans: 2 },
+          { level: 'advanced', q: 'Find the solution of 2x + 5 = 27 by Trial and Error.', opts: ['x = 9', 'x = 10', 'x = 11', 'x = 12'], ans: 2 }
+        ],
+        problems: [
+          { q: 'Write the LHS and RHS of the following equations: (i) 2x + 1 = 10  (ii) 9 = y − 2.', ans: '(i) LHS = 2x+1, RHS = 10  (ii) LHS = 9, RHS = y−2.' },
+          { q: 'Solve 5y = 15 by Trial and Error Method.', ans: 'y=1⇒5, y=2⇒10, y=3⇒15 = RHS. Solution: y = 3.' },
+          { q: 'Solve 2x + 5 = 27 by Trial and Error Method (show at least 3 trials).', ans: 'x=5⇒15, x=10⇒25, x=11⇒27 = RHS. Solution: x = 11.' }
+        ]
+      }
+    };
+
+    function setEvalMode(mode) {
+      evalMode = mode;
+      document.getElementById('eval-mode-worksheet').className =
+        mode === 'worksheet'
+          ? 'px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow'
+          : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800';
+      document.getElementById('eval-mode-paper').className =
+        mode === 'paper'
+          ? 'px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow'
+          : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800';
+      renderEvalSheet();
+    }
+
+    function renderEvalSheet() {
+      const box = document.getElementById('eval-sheet-content');
+      if (!box) return;
+      const school = document.getElementById('eval-school')?.value || 'Mathematics With AI — Class VI';
+      const concept = document.getElementById('eval-concept')?.value || 'all';
+      const level = document.getElementById('eval-level')?.value || 'all';
+      const showKeys = document.getElementById('eval-show-keys')?.checked || false;
+
+      let mcqs = [];
+      let shortProblems = [];
+      let conceptTitle = 'Chapter 9 — Introduction to Algebra (All Concepts)';
+
+      if (concept === 'all') {
+        Object.values(EVAL_CONCEPT_BANK).forEach(c => {
+          mcqs.push(c.mcqs[0]);
+          shortProblems.push(c.problems[0]);
+        });
+      } else if (EVAL_CONCEPT_BANK[concept]) {
+        conceptTitle = EVAL_CONCEPT_BANK[concept].label;
+        mcqs = [...EVAL_CONCEPT_BANK[concept].mcqs];
+        shortProblems = [...EVAL_CONCEPT_BANK[concept].problems];
+      }
+
+      if (level !== 'all') {
+        const filtered = mcqs.filter(q => q.level === level);
+        if (filtered.length > 0) mcqs = filtered;
+      }
+
+      const totalMarks = mcqs.length + shortProblems.length * 4;
+
+      const headerHtml = evalMode === 'worksheet'
+        ? `
+          <div class="border-b-2 border-blue-800 pb-4 text-center space-y-1">
+            <div class="text-xs font-bold tracking-widest text-blue-700 uppercase">${school}</div>
+            <h3 class="font-display text-2xl font-extrabold text-slate-900">Concept-Wise Practice Worksheet</h3>
+            <div class="text-sm font-bold text-blue-800">${conceptTitle}</div>
+            <div class="flex flex-wrap justify-between gap-2 text-xs font-semibold pt-2 text-slate-700">
+              <span>Student Name: ______________________</span>
+              <span>Roll No: ______</span>
+              <span>Date: ____/____/2026</span>
+            </div>
+          </div>
+        `
+        : `
+          <div class="border-b-2 border-slate-900 pb-4 text-center space-y-1">
+            <div class="text-xs font-bold tracking-widest text-slate-700 uppercase">${school}</div>
+            <h3 class="font-display text-2xl font-extrabold text-slate-900">EVALUATION QUESTION PAPER — MATHEMATICS</h3>
+            <div class="text-sm font-bold text-slate-700">${conceptTitle}</div>
+            <div class="flex justify-between text-xs font-bold pt-2 text-slate-800 border-t border-slate-300 mt-2">
+              <span>Time: ${concept === 'all' ? '45' : '30'} Minutes</span>
+              <span>Class: VI</span>
+              <span>Max. Marks: ${totalMarks}</span>
+            </div>
+          </div>
+        `;
+
+      const secA = `
+        <div class="space-y-3">
+          <div class="flex justify-between items-center border-b border-slate-300 pb-1">
+            <h4 class="font-display font-bold text-sm uppercase text-blue-900">Section A: Multiple Choice Questions</h4>
+            <span class="text-xs font-bold">(${mcqs.length} × 1 = ${mcqs.length} Marks)</span>
+          </div>
+          <ol class="space-y-3 list-decimal list-inside text-sm">
+            ${mcqs.map(q => `
+              <li class="space-y-1">
+                <span class="font-semibold">${q.q}</span>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pl-5 text-xs text-slate-700">
+                  ${q.opts.map((o, i) => `<div>(${String.fromCharCode(65 + i)}) ${o}</div>`).join('')}
+                </div>
+                ${showKeys ? `<div class="pl-5 text-xs font-bold text-emerald-700">Ans: (${String.fromCharCode(65 + q.ans)}) ${q.opts[q.ans]}</div>` : ''}
+              </li>
+            `).join('')}
+          </ol>
+        </div>
+      `;
+
+      const secB = `
+        <div class="space-y-3 pt-2">
+          <div class="flex justify-between items-center border-b border-slate-300 pb-1">
+            <h4 class="font-display font-bold text-sm uppercase text-blue-900">Section B: Problem Solving Questions</h4>
+            <span class="text-xs font-bold">(${shortProblems.length} × 4 = ${shortProblems.length * 4} Marks)</span>
+          </div>
+          <ol class="space-y-4 list-decimal list-inside text-sm">
+            ${shortProblems.map(p => `
+              <li class="space-y-1.5">
+                <span class="font-semibold">${p.q}</span>
+                ${evalMode === 'worksheet' ? `<div class="h-12 border-b border-dashed border-slate-300 ml-5"></div>` : ''}
+                ${showKeys ? `<div class="ml-5 p-2 rounded bg-emerald-50 border border-emerald-200 text-xs text-emerald-900"><strong>Answer Key:</strong> ${p.ans}</div>` : ''}
+              </li>
+            `).join('')}
+          </ol>
+        </div>
+      `;
+
+      box.innerHTML = headerHtml + secA + secB + `
+        <div class="pt-4 border-t border-slate-200 text-center text-[11px] text-slate-500">
+          Prepared with MATHEMATICS WITH AI • RAVI KUMAR AGUNOOR, TGT MATHEMATICS
+        </div>
+      `;
+    }
+
+    function downloadEvalPDF() {
+      const element = document.getElementById('printable-eval-area');
+      const concept = document.getElementById('eval-concept')?.value || 'all';
+      const opt = {
+        margin: 10,
+        filename: `Mathematics_With_AI_Class_VI_Ch9_${concept}_${evalMode === 'worksheet' ? 'Worksheet' : 'Question_Paper'}.pdf`,
+        image: { type: 'jpeg', quality: 0.96 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      if (typeof html2pdf !== 'undefined') {
+        html2pdf().set(opt).from(element).save();
+      } else {
+        window.print();
+      }
+    }
+
+    // ---------- INITIALIZE ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      applyLanguage();
+      switchTab('learn');
+      renderQuiz();
+      updateLabPattern();
+      populateExprPresets();
+      renderExprLab();
+      onSelectEqPreset();
+      renderViz();
+      renderArithViz();
+      renderEvalSheet();
+      updateProgressUI();
+    });
+  </script>
+</body>
+</html>
