@@ -1,0 +1,281 @@
+<!-- ... existing code ... -->
+      <div class="flex items-center gap-2">
+        <span id="agent-status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          AI Agent Ready
+        </span>
+        <button id="btn-settings" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">⚙ Settings</button>
+      </div>
+<!-- ... existing code ... -->
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">AI Agent Settings</h3>
+        <button id="close-settings" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">×</button>
+      </div>
+      <p class="text-xs text-slate-600 mb-3">
+        When published on your own website, enter your <b>Gemini API Key</b> below so live AI responses work. It is stored locally in your browser (<code class="bg-slate-100 px-1 rounded">localStorage</code>).
+      </p>
+      <label class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key (for published website)</label>
+      <input id="gemini-api-key" type="password" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none mb-3" placeholder="AIzaSy... (optional inside preview)" />
+      <label class="block text-xs font-bold text-slate-700 mb-1">Custom Teaching Instruction (optional)</label>
+      <textarea id="custom-system" rows="3" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none mb-3" placeholder="e.g. Give extra real-life examples from daily life in Telangana."></textarea>
+      <div id="api-test-result" class="text-xs mb-3 hidden rounded-xl p-2.5"></div>
+      <div class="flex gap-2">
+        <button id="test-api-key" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">Test Key</button>
+        <button id="save-settings" type="button" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm">Save Preferences</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+<!-- ... existing code ... -->
+    const state = {
+      cls: '',
+      lang: 'bi',
+      autoVoice: true,
+      history: [],
+      attachedImage: null,
+      boardSteps: [],
+      boardIdx: 0,
+      currentQuiz: null,
+      quizCorrect: 0,
+      quizTotal: 0,
+      customInstruction: '',
+      apiKey: ''
+    };
+
+    const STORAGE_KEY_API = 'happy_maths_gemini_api_key_v1';
+    const STORAGE_KEY_SYS = 'happy_maths_custom_system_v1';
+
+    function loadSavedPrefs() {
+      try {
+        state.apiKey = localStorage.getItem(STORAGE_KEY_API) || '';
+        state.customInstruction = localStorage.getItem(STORAGE_KEY_SYS) || '';
+      } catch (e) {}
+    }
+
+    function getApiKey() {
+      if (state.apiKey && state.apiKey.trim()) return state.apiKey.trim();
+      if (typeof window !== 'undefined' && window.__GEMINI_API_KEY__) return String(window.__GEMINI_API_KEY__).trim();
+      return '';
+    }
+
+    function updateAgentStatusBadge() {
+      const badge = document.getElementById('agent-status');
+      if (!badge) return;
+      const hasKey = Boolean(getApiKey());
+      if (hasKey) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>Live AI Ready';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>Setup Key / Offline Mode';
+      }
+    }
+<!-- ... existing code ... -->
+    async function callGeminiAgent(contents, systemInstruction = '', jsonMode = false) {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        throw new Error('NO_API_KEY');
+      }
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const payload = {
+        contents,
+        systemInstruction: systemInstruction ? { parts: [{ text: systemInstruction }] } : undefined,
+        generationConfig: jsonMode ? { responseMimeType: 'application/json' } : undefined
+      };
+
+      const maxRetries = 3;
+      let delay = 1000;
+      let lastError = null;
+
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            const errBody = await res.text().catch(() => '');
+            throw new Error(`HTTP ${res.status}${errBody ? ': ' + errBody.slice(0, 120) : ''}`);
+          }
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Empty response from Gemini API');
+          return text;
+        } catch (err) {
+          lastError = err;
+          if (attempt < maxRetries) {
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+          }
+        }
+      }
+      throw lastError || new Error('Failed to reach Gemini API');
+    }
+
+    function buildLocalFallbackReply(promptText) {
+      const q = String(promptText || '').trim();
+      const lower = q.toLowerCase();
+
+      // Simple linear equation solver: ax + b = c
+      const linMatch = lower.replace(/\s+/g, '').match(/^([+-]?\d*)x([+-]\d+)=([+-]?\d+)$/);
+      if (linMatch) {
+        const a = linMatch[1] === '' || linMatch[1] === '+' ? 1 : linMatch[1] === '-' ? -1 : parseFloat(linMatch[1]);
+        const b = parseFloat(linMatch[2]);
+        const c = parseFloat(linMatch[3]);
+        if (a !== 0) {
+          const x = (c - b) / a;
+          return `**Step-by-Step Solution (Offline Maths Helper):**\n1. Given equation: $${a}x ${b >= 0 ? '+ ' + b : '- ' + Math.abs(b)} = ${c}$\n2. Transpose constant to RHS: $${a}x = ${c} ${b >= 0 ? '- ' + b : '+ ' + Math.abs(b)} = ${c - b}$\n3. Divide by $${a}$: $x = \\frac{${c - b}}{${a}} = ${x}$$\n\n*(Tip: Add your Gemini API key in **⚙ Settings** for full live AI responses on your published site.)*`;
+        }
+      }
+
+      // Simple arithmetic expression evaluator
+      const arithClean = q.replace(/×/g, '*').replace(/÷/g, '/').replace(/\^/g, '**');
+      if (/^[0-9+\-*/().\s]+$/.test(arithClean) && /[0-9]/.test(arithClean)) {
+        try {
+          const val = Function(`"use strict"; return (${arithClean});`)();
+          if (typeof val === 'number' && Number.isFinite(val)) {
+            return `**Calculation Result:**\n$${q} = ${val}$$\n\n*(Tip: Add your Gemini API key in **⚙ Settings** for full live AI explanations on your published site.)*`;
+          }
+        } catch (e) {}
+      }
+
+      return `**Live AI Key Not Configured Yet**\nమీ వెబ్‌సైట్‌లో లైవ్ AI పనిచేయడానికి **⚙ Settings** లో Gemini API Key ను నమోదు చేయండి.\n\nTo use full AI Agent answers on a published website:\n1. Open **⚙ Settings** in the top-right header.\n2. Paste your **Gemini API Key** and click **Save Preferences**.\n\nMeanwhile, you can still use the **Visual Lab** and basic equation/arithmetic helper right here!`;
+    }
+<!-- ... existing code ... -->
+      // Fallback: Gemini TTS API (only if API key is set)
+      const ttsKey = getApiKey();
+      if (!ttsKey) {
+        stopBtn.classList.add('hidden');
+        return;
+      }
+
+      try {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(ttsKey)}`;
+        const langHint = state.lang === 'te' ? 'in Telugu' : 'in a warm Indian accent';
+<!-- ... existing code ... -->
+      } catch (err) {
+        removeTypingIndicator();
+        if (err && err.message === 'NO_API_KEY') {
+          addMessage('bot', buildLocalFallbackReply(text));
+        } else {
+          addMessage('bot', `Sorry, I could not reach the AI Agent right now. (${err.message || 'Network error'})\n\n` + buildLocalFallbackReply(text));
+        }
+        state.history.pop();
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+<!-- ... existing code ... -->
+      try {
+        const res = await callGeminiAgent([{ role: 'user', parts: [{ text: prompt }] }], buildSystemPrompt(), true);
+        state.boardSteps = JSON.parse(res).map(cleanBoardText);
+        state.boardIdx = 0;
+        renderBoardStep();
+      } catch (e) {
+        if (e && e.message === 'NO_API_KEY') {
+          state.boardSteps = [
+            `Problem: ${cleanBoardText(prob)}`,
+            'Add your Gemini API Key in Settings (top-right) to generate live step-by-step AI chalkboard lessons on your published website.',
+            'You can still use the Visual Lab (Quadratic & Pythagoras) and basic chat solver anytime.'
+          ];
+          state.boardIdx = 0;
+          renderBoardStep();
+        } else {
+          content.textContent = 'Could not generate blackboard steps right now. Please try again.';
+        }
+      }
+    }
+<!-- ... existing code ... -->
+      try {
+        const res = await callGeminiAgent([{ role: 'user', parts: [{ text: prompt }] }], buildSystemPrompt(), true);
+        const q = JSON.parse(res);
+        state.currentQuiz = q;
+<!-- ... existing code ... -->
+      } catch (e) {
+        if (e && e.message === 'NO_API_KEY') {
+          area.innerHTML = '<p class="text-sm text-amber-700 text-center">Please add your <b>Gemini API Key</b> in <b>⚙ Settings</b> to generate live AI quiz questions on your published website.</p>';
+        } else {
+          area.innerHTML = '<p class="text-sm text-rose-600 text-center">Could not generate a quiz question right now. Please try again.</p>';
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+<!-- ... existing code ... -->
+    function initApp() {
+      if (window.__happyInitialized) return;
+      window.__happyInitialized = true;
+
+      loadSavedPrefs();
+      updateAgentStatusBadge();
+
+      // Preload browser voices so the Indian female voice is ready immediately
+<!-- ... existing code ... -->
+      // Settings modal
+      const modal = document.getElementById('modal-settings');
+      const testResEl = document.getElementById('api-test-result');
+      document.getElementById('btn-settings').onclick = () => {
+        document.getElementById('gemini-api-key').value = state.apiKey || '';
+        document.getElementById('custom-system').value = state.customInstruction || '';
+        if (testResEl) {
+          testResEl.classList.add('hidden');
+          testResEl.textContent = '';
+        }
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      };
+      document.getElementById('close-settings').onclick = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+      document.getElementById('test-api-key').onclick = async () => {
+        const candidateKey = document.getElementById('gemini-api-key').value.trim();
+        if (!candidateKey) {
+          if (testResEl) {
+            testResEl.className = 'text-xs mb-3 rounded-xl p-2.5 bg-amber-50 text-amber-800 border border-amber-200';
+            testResEl.textContent = 'Please paste your Gemini API Key first.';
+            testResEl.classList.remove('hidden');
+          }
+          return;
+        }
+        if (testResEl) {
+          testResEl.className = 'text-xs mb-3 rounded-xl p-2.5 bg-slate-50 text-slate-700 border border-slate-200';
+          testResEl.textContent = 'Testing connection with Gemini API...';
+          testResEl.classList.remove('hidden');
+        }
+        try {
+          const prevKey = state.apiKey;
+          state.apiKey = candidateKey;
+          await callGeminiAgent([{ role: 'user', parts: [{ text: 'Reply with OK' }] }], 'Reply briefly.');
+          state.apiKey = candidateKey;
+          if (testResEl) {
+            testResEl.className = 'text-xs mb-3 rounded-xl p-2.5 bg-emerald-50 text-emerald-800 border border-emerald-200';
+            testResEl.textContent = 'Connected! Your Gemini API key is working.';
+          }
+        } catch (err) {
+          if (testResEl) {
+            testResEl.className = 'text-xs mb-3 rounded-xl p-2.5 bg-rose-50 text-rose-800 border border-rose-200';
+            testResEl.textContent = `Key test failed: ${err && err.message ? err.message : 'Unable to connect'}`;
+          }
+        }
+      };
+      document.getElementById('save-settings').onclick = () => {
+        state.apiKey = document.getElementById('gemini-api-key').value.trim();
+        state.customInstruction = document.getElementById('custom-system').value.trim();
+        try {
+          localStorage.setItem(STORAGE_KEY_API, state.apiKey);
+          localStorage.setItem(STORAGE_KEY_SYS, state.customInstruction);
+        } catch (e) {}
+        updateAgentStatusBadge();
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        showToast('Preferences saved!');
+      };
+
+      window.addEventListener('resize', () => {
+<!-- ... existing code ... -->
