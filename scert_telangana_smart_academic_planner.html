@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCERT Telangana Smart Academic Planning Generator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    html { font-size: 18px; }
+    body { font-family: 'Inter', sans-serif; line-height: 1.5; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      .no-print { display: none !important; }
+      html, body { background: #ffffff !important; display: block !important; height: auto !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; }
+      body.printing-custom > aside,
+      body.printing-custom > main,
+      body.printing-custom > #toast { display: none !important; }
+      body.printing-custom > #print-root { display: block !important; width: 100% !important; }
+      main { overflow: visible !important; padding: 0 !important; margin: 0 !important; width: 100% !important; }
+      .doc-page { box-shadow: none !important; margin-bottom: 12px !important; break-inside: avoid; }
+      .page-break { page-break-before: always; break-before: page; }
+    }
+    .doc-page {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col md:flex-row">
+
+  <!-- Dedicated Print Layer (ensures clean PDF printing even inside sandboxed previews) -->
+  <div id="print-root" class="hidden"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-indigo-900 text-white px-5 py-3 rounded-xl shadow-xl border border-teal-400/50 text-sm font-semibold flex items-center gap-2">
+    <span class="text-teal-300">✓</span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- Sidebar Navigation -->
+  <aside class="w-full md:w-64 bg-gradient-to-b from-indigo-950 via-indigo-900 to-slate-900 text-white flex flex-col shrink-0 no-print">
+    <div class="p-5 border-b border-white/10">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-indigo-500 flex items-center justify-center shadow-lg font-bold text-lg">
+          🎓
+        </div>
+        <div>
+          <h1 class="font-bold text-sm tracking-wide leading-tight">MATHEMATICS WITH AI</h1>
+          <p class="text-[11px] text-teal-300">Smart Academic Planner</p>
+        </div>
+      </div>
+    </div>
+
+    <nav id="sidebar-nav" class="flex-1 p-3 space-y-1 overflow-y-auto"></nav>
+
+    <div id="sidebar-profile" class="p-4 border-t border-white/10 bg-black/20 text-xs"></div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main id="main-content" class="flex-1 overflow-y-auto p-4 md:p-7"></main>
+
+  <script>
+    // ============================================================
+    // DEFAULT TEACHER PROFILE & APP STATE
+    // ============================================================
+    const DEFAULT_PROFILE = {
+      name: 'RAVI KUMAR AGUNOOR',
+      designation: 'TGT MATHEMATICS',
+      subject: 'Mathematics',
+      schoolName: 'TGMS-PEBBAIR',
+      academicYear: '2026–2027',
+      phone: '8333966609',
+      state: 'Telangana'
+    };
+
+    const CHAPTER_DATA = {
+      VI: [
+        { unitNo: 1, name: 'KNOWING OUR NUMBERS', month: 'JUNE', officialPeriods: 11, tlm: 'Place value charts, number cards' },
+        { unitNo: 2, name: 'WHOLE NUMBERS', month: 'JULY', officialPeriods: 15, tlm: 'NUMBER LINE CHART & DIGITAL CLASS' },
+        { unitNo: 3, name: 'PLAYING WITH NUMBERS', month: 'JULY & AUGUST', officialPeriods: 23, tlm: 'WORK SHEETS ON LCM, HCF; DIVISIBILITY RULES CHARTS' },
+        { unitNo: 4, name: 'BASIC GEOMETRICAL IDEAS', month: 'AUGUST', officialPeriods: 15, tlm: 'DIGITAL CLASS, Geometry Kit' },
+        { unitNo: 5, name: 'MEASURES OF LINES AND ANGLES', month: 'SEPTEMBER', officialPeriods: 9, tlm: 'ANGLE-CHARTS BY CARDBOARD; GEOMETRICAL BOX' },
+        { unitNo: 6, name: 'INTEGERS', month: 'SEPTEMBER', officialPeriods: 11, tlm: 'DIGITAL CLASS - NUMBER LINE' },
+        { unitNo: 7, name: 'FRACTIONS & DECIMALS', month: 'OCTOBER', officialPeriods: 25, tlm: 'FRACTIONS - PICTORIAL REPRESENTATIONS' },
+        { unitNo: 8, name: 'DATA HANDLING', month: 'OCTOBER & NOVEMBER', officialPeriods: 7, tlm: 'GRAPH PAPERS & GEOMETRICAL BOX' },
+        { unitNo: 9, name: 'INTRODUCTION TO ALGEBRA', month: 'NOVEMBER', officialPeriods: 13, tlm: 'MATCH STICKS - BUILDING BLOCKS' },
+        { unitNo: 10, name: 'PERIMETER AND AREA', month: 'NOVEMBER & DECEMBER', officialPeriods: 11, tlm: 'RULER, THREAD, GRAPH & TAPE' },
+        { unitNo: 11, name: 'RATIO AND PROPORTION', month: 'DECEMBER', officialPeriods: 11, tlm: 'CHARTS' },
+        { unitNo: 12, name: 'SYMMETRY', month: 'JANUARY', officialPeriods: 7, tlm: 'SYMMETRIC FIGURES' },
+        { unitNo: 13, name: 'PRACTICAL GEOMETRY', month: 'FEBRUARY', officialPeriods: 15, tlm: 'GEOMETRICAL BOX & CONSTRUCTIONS ON DIGITAL BOARD' },
+        { unitNo: 14, name: 'UNDERSTANDING 2D & 3D SHAPES', month: 'FEBRUARY', officialPeriods: 9, tlm: 'NET DIAGRAMS, 3D OBJECTS & 2D OBJECTS' }
+      ],
+      VII: [
+        { unitNo: 1, name: 'INTEGERS', month: 'JUNE & JULY', officialPeriods: 19, tlm: 'CHARTS, NUMBER LINE' },
+        { unitNo: 2, name: 'FRACTIONS DECIMALS AND RATIONAL NUMBERS', month: 'JULY', officialPeriods: 17, tlm: 'FRACTIONS DISPLAY OF MAGNETIC CHARTS' },
+        { unitNo: 3, name: 'SIMPLE EQUATIONS', month: 'JULY', officialPeriods: 14, tlm: 'SOLVING CHART' },
+        { unitNo: 4, name: 'LINES AND ANGLES', month: 'AUGUST', officialPeriods: 14, tlm: 'GEOMETRY BOX & DIGITAL CLASS' },
+        { unitNo: 5, name: 'TRIANGLES AND ITS PROPERTIES', month: 'AUGUST', officialPeriods: 11, tlm: 'GROUP ACTIVITY PROOF OF PROPERTIES' },
+        { unitNo: 6, name: 'RATIO & APPLICATIONS', month: 'SEPTEMBER', officialPeriods: 14, tlm: 'WORK SHEETS' },
+        { unitNo: 7, name: 'DATA HANDLING', month: 'SEPTEMBER', officialPeriods: 13, tlm: 'GRAPH PAPERS, GEOMETRY BOX' },
+        { unitNo: 8, name: 'CONGRUENCY OF TRIANGLES', month: 'OCTOBER', officialPeriods: 7, tlm: 'CHARTS ON DIFFERENT TYPES OF CONGRUENCY' },
+        { unitNo: 9, name: 'CONSTRUCTION OF TRIANGLES', month: 'NOVEMBER', officialPeriods: 12, tlm: 'GEOMETRY BOX AND DIGITAL CLASS ON CONSTRUCTIONS' },
+        { unitNo: 10, name: 'ALGEBRAIC EXPRESSIONS', month: 'NOVEMBER', officialPeriods: 12, tlm: 'MATCH STICKS & DIGITAL CLASS' },
+        { unitNo: 11, name: 'EXPONENTS', month: 'DECEMBER', officialPeriods: 11, tlm: 'WORK SHEETS - EXPONENTIAL NOTATIONS' },
+        { unitNo: 12, name: 'QUADRILATERALS', month: 'DECEMBER', officialPeriods: 12, tlm: 'PROPERTIES OF QUADRILATERALS CHARTS & FLOW CHARTS' },
+        { unitNo: 13, name: 'AREA & PERIMETER', month: 'JANUARY', officialPeriods: 15, tlm: 'GRAPHS, CHARTS, SHAPES OF POLYGONS' },
+        { unitNo: 14, name: 'UNDERSTANDING 3D & 2D SHAPES', month: 'FEBRUARY', officialPeriods: 7, tlm: 'NET DIAGRAMS, 3D OBJECTS & BUILDING BLOCKS' },
+        { unitNo: 15, name: 'SYMMETRY', month: 'FEBRUARY', officialPeriods: 11, tlm: 'SYMMETRIC FIGURES, ALPHABETS' }
+      ],
+      VIII: [
+        { unitNo: 1, name: 'RATIONAL NUMBERS', month: 'JUNE', officialPeriods: 21, tlm: 'NUMBER LINE' },
+        { unitNo: 2, name: 'LINEAR EQUATIONS IN ONE VARIABLE', month: 'JULY', officialPeriods: 13, tlm: 'WORK SHEETS ON SOLVING EQUATIONS' },
+        { unitNo: 3, name: 'CONSTRUCTION OF QUADRILATERALS', month: 'JULY', officialPeriods: 13, tlm: 'GEOMETRICAL BOX & DIGITAL CLASS CONSTRUCTIONS' },
+        { unitNo: 4, name: 'EXPONENTS AND POWERS', month: 'AUGUST', officialPeriods: 11, tlm: 'CHARTS ON LAWS OF EXPONENTS' },
+        { unitNo: 5, name: 'COMPARING QUANTITIES USING PROPORTIONS', month: 'AUGUST', officialPeriods: 21, tlm: 'WORKSHEETS & COMMERCIAL BILLS' },
+        { unitNo: 6, name: 'SQUARE ROOTS AND CUBE ROOTS', month: 'SEPTEMBER', officialPeriods: 20, tlm: 'CHARTS ON SQUARES & CUBES' },
+        { unitNo: 7, name: 'FREQUENCY DISTRIBUTION TABLES AND GRAPHS', month: 'SEPTEMBER', officialPeriods: 16, tlm: 'GRAPHS & DIGITAL CLASS' },
+        { unitNo: 8, name: 'EXPLORING GEOMETRICAL FIGURES', month: 'OCTOBER', officialPeriods: 9, tlm: 'SYMMETRIC FIGURES & TESSELLATIONS' },
+        { unitNo: 9, name: 'AREA OF PLANE FIGURES', month: 'NOVEMBER', officialPeriods: 19, tlm: 'SURVEY & PLANE FIGURE CUTOUTS' },
+        { unitNo: 10, name: 'DIRECT AND INVERSE PROPORTIONS', month: 'NOVEMBER', officialPeriods: 12, tlm: 'CHARTS ON INVERSE & DIRECT PROPORTIONS' },
+        { unitNo: 11, name: 'ALGEBRAIC EXPRESSIONS', month: 'DECEMBER', officialPeriods: 14, tlm: 'GEOMETRICAL PROOFS OF IDENTITIES' },
+        { unitNo: 12, name: 'FACTORIZATION', month: 'DECEMBER', officialPeriods: 12, tlm: 'CHARTS & WORK SHEETS' },
+        { unitNo: 13, name: 'VISUALIZING 3D AND 2D SHAPES', month: 'JANUARY', officialPeriods: 9, tlm: 'NET DIAGRAMS & BUILDING BLOCKS' },
+        { unitNo: 14, name: 'SURFACE AREA AND VOLUME CUBE-CUBOID', month: 'JANUARY & FEBRUARY', officialPeriods: 10, tlm: 'NET DIAGRAMS & 3D OBJECTS' },
+        { unitNo: 15, name: 'PLAYING WITH NUMBERS', month: 'FEBRUARY', officialPeriods: 23, tlm: 'INTERESTING PATTERNS ON NUMBERS' }
+      ],
+      IX: [
+        { unitNo: 1, name: 'REAL NUMBERS', month: 'JUNE', officialPeriods: 18, tlm: 'Number line, charts' },
+        { unitNo: 2, name: 'POLYNOMIALS AND FACTORISATION', month: 'JULY', officialPeriods: 20, tlm: 'Algebra tiles, worksheets' },
+        { unitNo: 3, name: 'THE ELEMENTS OF GEOMETRY', month: 'JULY', officialPeriods: 8, tlm: 'Geometry kit, charts' },
+        { unitNo: 4, name: 'LINES AND ANGLES', month: 'AUGUST', officialPeriods: 16, tlm: 'Protractor, GeoGebra' },
+        { unitNo: 5, name: 'CO-ORDINATE GEOMETRY', month: 'AUGUST', officialPeriods: 10, tlm: 'Graph board' },
+        { unitNo: 6, name: 'LINEAR EQUATIONS IN TWO VARIABLES', month: 'SEPTEMBER', officialPeriods: 14, tlm: 'Graph papers' },
+        { unitNo: 7, name: 'TRIANGLES', month: 'OCTOBER', officialPeriods: 16, tlm: 'Congruence cutouts' },
+        { unitNo: 8, name: 'QUADRILATERALS', month: 'NOVEMBER', officialPeriods: 14, tlm: 'Cardboard models' },
+        { unitNo: 9, name: 'STATISTICS', month: 'NOVEMBER', officialPeriods: 12, tlm: 'Data charts' },
+        { unitNo: 10, name: 'SURFACE AREAS AND VOLUMES', month: 'DECEMBER', officialPeriods: 18, tlm: '3D solids' },
+        { unitNo: 11, name: 'AREAS', month: 'JANUARY', officialPeriods: 10, tlm: 'Cutouts, grid sheet' },
+        { unitNo: 12, name: 'CIRCLES', month: 'JANUARY', officialPeriods: 14, tlm: 'Circular discs, GeoGebra' },
+        { unitNo: 13, name: 'GEOMETRICAL CONSTRUCTIONS', month: 'FEBRUARY', officialPeriods: 10, tlm: 'Geometry box' },
+        { unitNo: 14, name: 'PROBABILITY', month: 'FEBRUARY', officialPeriods: 10, tlm: 'Coins, dice, cards' }
+      ],
+      X: [
+        { unitNo: 1, name: 'REAL NUMBERS', month: 'JUNE', officialPeriods: 18, tlm: 'Charts, digital board' },
+        { unitNo: 2, name: 'SETS', month: 'JUNE', officialPeriods: 14, tlm: 'Venn diagram charts' },
+        { unitNo: 3, name: 'POLYNOMIALS', month: 'JULY', officialPeriods: 16, tlm: 'Graph sheets' },
+        { unitNo: 4, name: 'PAIR OF LINEAR EQUATIONS IN TWO VARIABLES', month: 'JULY', officialPeriods: 18, tlm: 'Graph board, GeoGebra' },
+        { unitNo: 5, name: 'QUADRATIC EQUATIONS', month: 'AUGUST', officialPeriods: 18, tlm: 'Worksheets, formula chart' },
+        { unitNo: 6, name: 'PROGRESSIONS', month: 'AUGUST', officialPeriods: 14, tlm: 'Pattern cards' },
+        { unitNo: 7, name: 'COORDINATE GEOMETRY', month: 'SEPTEMBER', officialPeriods: 16, tlm: 'Graph board' },
+        { unitNo: 8, name: 'SIMILAR TRIANGLES', month: 'OCTOBER', officialPeriods: 18, tlm: 'Geometric models' },
+        { unitNo: 9, name: 'TANGENTS AND SECANTS TO A CIRCLE', month: 'NOVEMBER', officialPeriods: 14, tlm: 'Circle kit' },
+        { unitNo: 10, name: 'MENSURATION', month: 'NOVEMBER', officialPeriods: 18, tlm: '3D solids & nets' },
+        { unitNo: 11, name: 'TRIGONOMETRY', month: 'DECEMBER', officialPeriods: 20, tlm: 'Clinometer, ratio chart' },
+        { unitNo: 12, name: 'APPLICATIONS OF TRIGONOMETRY', month: 'DECEMBER', officialPeriods: 10, tlm: 'Height & distance charts' },
+        { unitNo: 13, name: 'PROBABILITY', month: 'JANUARY', officialPeriods: 12, tlm: 'Dice, coins, cards' },
+        { unitNo: 14, name: 'STATISTICS', month: 'JANUARY', officialPeriods: 16, tlm: 'Ogive & bar graph charts' }
+      ]
+    };
+
+    const TEXTBOOK_SUBTOPICS = {
+      VI: {
+        1: ['1.1 Introduction', '1.2 Estimating and Comparing Numbers', '1.3 Estimation and Rounding off Numbers', '1.4 Revision of Place Value', '1.5 Large Numbers (Indian System & Commas)', '1.6 International System of Numeration', '1.7 Large Numbers in Daily Life'],
+        2: ['2.1 Natural Numbers', '2.2 Whole Numbers', '2.3 Number Line Representation', '2.4 Properties of Whole Numbers (Closure, Commutative, Associative, Distributive)', '2.5 Patterns in Whole Numbers'],
+        3: ['3.1 Divisibility Rules (2, 3, 5, 6, 9, 10)', '3.2 Factors & Multiples', '3.3 Prime, Composite, Co-prime & Twin Primes', '3.4 Prime Factorization (Division & Factor Tree)', '3.5 Highest Common Factor (HCF)', '3.6 Least Common Multiple (LCM)', '3.7 Relation Between LCM & HCF', '3.8 Divisibility Rules (4, 8, 11)'],
+        4: ['4.1 Point, Line Segment, Line & Ray', '4.2 Curves (Open, Closed, Simple & Polygons)', '4.3 Angle (Vertex, Arms, Interior & Exterior)', '4.4 Triangle', '4.5 Quadrilateral', '4.6 Circle (Radius, Diameter, Chord, Arc, Sector)'],
+        5: ['5.1 Measure of a Line Segment (Ruler & Divider)', '5.2 Measure of an Angle & Protractor', '5.3 Classification of Angles (Acute to Complete)', '5.4 Intersecting, Perpendicular & Parallel Lines'],
+        6: ['6.1 How Negative Numbers Arise', '6.2 Representation of Integers on Number Line', '6.3 Ordering of Integers', '6.4 Addition of Integers', '6.5 Subtraction of Integers & Additive Inverse'],
+        7: ['7.1 Proper, Improper & Mixed Fractions', '7.2 Fractions on Number Line & Equivalent Fractions', '7.3 Ordering, Addition & Subtraction of Fractions', '7.4 Decimals & Place Value', '7.5 Addition & Subtraction of Decimals'],
+        8: ['8.1 Collection & Recording of Data', '8.2 Tally Marks & Frequency Table', '8.3 Pictographs (Scaling & Reading)', '8.4 Bar Graphs (Vertical & Horizontal)'],
+        9: ['9.1 Patterns & Making Rules', '9.2 Variables & Expressions', '9.3 Rules from Geometry & Arithmetic', '9.4 Simple Equations (LHS, RHS & Trial-Error)'],
+        10: ['10.1 Perimeter of Closed Figures', '10.2 Perimeter of Rectangle & Regular Shapes', '10.3 Area by Counting Squares', '10.4 Area of Rectangle & Square'],
+        11: ['11.1 Ratio & Comparing Quantities', '11.2 Equivalent Ratios & Division in a Ratio', '11.3 Proportion (a : b :: c : d)', '11.4 Unitary Method'],
+        12: ['12.1 Mirror Images & Reflections', '12.2 Line Symmetry (Vertical, Horizontal, Diagonal)', '12.3 Multiple Lines of Symmetry'],
+        13: ['13.1 Construction of Line Segment & Circle', '13.2 Perpendiculars & Perpendicular Bisector', '13.3 Drawing & Copying Angles', '13.4 Angle Bisector & Special Angles (60°, 90°, 45°)'],
+        14: ['14.1 3D Shapes (Cuboid, Cube, Cylinder, Cone, Sphere)', '14.2 Prisms & Pyramids (Faces, Edges, Vertices)', '14.3 Polygons & Regular Polygons']
+      },
+      VII: {
+        1: ['1.1 Addition & Subtraction of Integers', '1.2 Multiplication of Integers (Sign Rules)', '1.3 Division of Integers', '1.4 Properties of Integers (Closure to Distributive)', '1.5 Daily-Life Word Problems'],
+        2: ['2.1 Multiplication of Fractions', '2.2 Division of Fractions & Reciprocal', '2.3 Decimal Place Value & Unit Conversion', '2.4 Multiplication & Division of Decimals', '2.5 Rational Numbers (p/q & Number Line)', '2.6 Addition & Subtraction of Rational Numbers'],
+        3: ['3.1 Equation & Weighing Balance Principle', '3.2 Solving Equations by Transposing Terms', '3.3 Real-Life Word Problems'],
+        4: ['4.1 Complementary & Supplementary Angles', '4.2 Adjacent Angles & Linear Pair', '4.3 Vertically Opposite Angles', '4.4 Transversal & Parallel Lines (Corresponding, Alternate, Co-interior)'],
+        5: ['5.1 Classification of Triangles', '5.2 Triangle Inequality Property', '5.3 Altitudes & Medians (Centroid)', '5.4 Angle-Sum Property (180°)', '5.5 Exterior Angle Property'],
+        6: ['6.1 Ratio, Proportion & Rate', '6.2 Unitary Method & Direct Proportion', '6.3 Percentages & Percentage Change', '6.4 Profit, Loss & Discount', '6.5 Simple Interest (I = PTR/100)'],
+        7: ['7.1 Organising Data & Arithmetic Mean', '7.2 Mode & Median', '7.3 Bar Graphs & Double Bar Graphs', '7.4 Pie Charts'],
+        8: ['8.1 Congruency of Segments & Triangles (CPCT)', '8.2 SSS Criterion', '8.3 SAS Criterion', '8.4 ASA Criterion', '8.5 RHS Criterion'],
+        9: ['9.0 Independent Measurements & Rough Sketch', '9.1 Construction with Three Sides (SSS)', '9.2 Two Sides & Included Angle (SAS)', '9.3 Two Angles & Included Side (ASA)', '9.4 Right-Angled Triangle (RHS)', '9.5 Two Sides & Non-Included Angle (SSA)'],
+        10: ['10.1 Terms, Coefficients & Like/Unlike Terms', '10.2 Types & Degree of Expressions', '10.3 Simplification, Standard Form & Value', '10.4 Addition & Subtraction of Expressions'],
+        11: ['11.1 Exponential Form & Prime Factorization', '11.2 Laws of Exponents (Product, Power, Quotient)', '11.3 Zero, Negative Exponents & Negative Base', '11.4 Standard Form (Scientific Notation)'],
+        12: ['12.1 Convex/Concave & Angle-Sum (360°)', '12.2 Trapezium & Kite', '12.3 Parallelogram Properties', '12.4 Rhombus, Rectangle & Square'],
+        13: ['13.1 Area of Parallelogram (bh)', '13.2 Area of Triangle (½bh)', '13.3 Area of Rhombus (½ d₁d₂)', '13.4 Circumference of Circle (2πr)', '13.5 Rectangular Paths & Crossroads'],
+        14: ['14.1 Nets of 3D Shapes', '14.2 Oblique & Isometric Sketches', '14.3 Cross-Sections & Shadows'],
+        15: ['15.1 Line Symmetry & Regular Polygons', '15.2 Rotational Symmetry (Angle & Order)', '15.3 Combining Line & Rotational Symmetry']
+      },
+      VIII: {
+        1: ['1.1 Operations & Properties of Rational Numbers', '1.2 Distributivity Property', '1.3 Number Line & Density Property', '1.4 Terminating & Recurring Decimals', '1.5 Converting Decimals to p/q Form'],
+        2: ['2.1 Linear Equations in One Variable', '2.2 Variable on One Side & Word Problems', '2.3 Variables on Both Sides', '2.4 Reducing Equations by Cross Multiplication'],
+        3: ['3.1 Four Sides & One Angle (SSSSA)', '3.2 Four Sides & One Diagonal (SSSSD)', '3.3 Three Sides & Two Diagonals (SSSDD)', '3.4 Two Sides & Three Angles (SASAA)', '3.5 Three Sides & Two Angles (SASAS)', '3.6 Special Quadrilaterals (Rhombus & Square)'],
+        4: ['4.1 Negative Exponents', '4.2 Laws of Integral Exponents', '4.3 Standard Form (Large & Very Small Numbers)', '4.4 Comparing Standard Form Numbers'],
+        5: ['5.1 Compound Ratio & Percentage Change', '5.2 Discounts, Profit/Loss & Overheads', '5.3 VAT & GST', '5.4 Compound Interest (Annual, Half-Yearly, Quarterly)'],
+        6: ['6.1 Properties of Squares & Pythagorean Triplets', '6.2 Square Roots (Subtraction & Prime Factors)', '6.3 Square Root by Long Division', '6.4 Cubes & Cube Roots'],
+        7: ['7.1 Mean (Deviation Method), Median & Mode', '7.2 Grouped Data & Boundaries', '7.3 Cumulative Frequency (LCF & GCF)', '7.4 Histogram, Frequency Polygon & Ogive'],
+        8: ['8.1 Congruency & Similarity', '8.2 Dilations (Scale Factor)', '8.3 Reflection, Rotational & Point Symmetry', '8.4 Tessellations'],
+        9: ['9.1 Area of Trapezium, Quadrilateral & Rhombus', '9.2 Field Book Surveying & Polygons', '9.3 Area of Circle & Ring', '9.4 Arc Length & Area of Sector'],
+        10: ['10.1 Direct Proportion (x/y = k)', '10.2 Inverse Proportion (xy = k)', '10.3 Compound Proportion'],
+        11: ['11.1 Multiplying Monomials', '11.2 Monomial × Binomial/Trinomial', '11.3 Binomial × Binomial/Trinomial', '11.4 Algebraic Identities & Geometric Proofs'],
+        12: ['12.1 Common Factors & Grouping Terms', '12.2 Factorisation Using Identities', '12.3 Splitting Middle Term (x²+px+q)', '12.4 Division of Polynomials & Error Analysis'],
+        13: ['13.1 3D Cube Views (Front, Side, Top)', '13.2 Polyhedra, Prisms & Pyramids', '13.3 Euler’s Relation (F + V = E + 2)', '13.4 Nets & Platonic Solids'],
+        14: ['14.1 Cuboid (TSA & LSA)', '14.2 Cube (TSA & LSA)', '14.3 Volume of Cuboid & Cube', '14.4 Capacity Word Problems (cm³, m³, Litres)'],
+        15: ['15.1 Expanded Form & Divisibility Logic', '15.2 Divisibility Rules (2 to 11)', '15.3 2-Digit & 3-Digit Number Puzzles', '15.4 Missing Digit Puzzles (Cryptarithms)']
+      },
+      IX: {
+        1: ['1.1 Rational Numbers & Decimal Expansions', '1.2 Irrational Numbers (√2, √3, √5 on Number Line)', '1.3 Real Numbers & Successive Magnification', '1.4 Operations on Surds & Rationalising Denominator', '1.5 Laws of Exponents for Real Numbers'],
+        2: ['2.1 Polynomials, Degree & Types', '2.2 Zeroes of a Polynomial', '2.3 Remainder Theorem', '2.4 Factor Theorem & Factorisation', '2.5 Algebraic Identities (V–VIII)'],
+        3: ['3.1 History of Geometry (Sulabha Suthras to Euclid)', '3.2 Euclid’s Definitions & Axioms', '3.3 Euclid’s Five Postulates', '3.4 Playfair’s Axiom & Non-Euclidean Geometry'],
+        4: ['4.1 Basic Terms & Pairs of Angles', '4.2 Transversal & Parallel Line Theorems', '4.3 Angle Sum & Exterior Angle Theorems'],
+        5: ['5.1 Cartesian System (Axes, Origin, Quadrants)', '5.2 Abscissa, Ordinate & Plotting Ordered Pairs'],
+        6: ['6.1 Linear Equation ax + by + c = 0', '6.2 Solutions & Ordered Pairs', '6.3 Graphing Linear Equations', '6.4 Lines Parallel to X & Y Axes'],
+        7: ['7.1 SAS, ASA & AAS Congruence', '7.2 Isosceles Triangle Theorems', '7.3 SSS & RHS Congruence', '7.4 Inequalities in a Triangle'],
+        8: ['8.1 Angle Sum & Types of Quadrilaterals', '8.2 Parallelogram Theorems & Diagonals', '8.3 Midpoint Theorem & Converse'],
+        9: ['9.1 Collection & Presentation of Data', '9.2 Mean, Median & Mode', '9.3 Deviation in Central Tendency'],
+        10: ['10.1 Prisms, Pyramids, Cube & Cuboid', '10.2 Right Circular Cylinder', '10.3 Right Circular Cone', '10.4 Sphere & Hemisphere'],
+        11: ['11.1 Planar Regions & Same Base/Parallels', '11.2 Parallelograms on Same Base (Thm 11.1)', '11.3 Triangles on Same Base (Thm 11.2)'],
+        12: ['12.1 Chords & Angle Subtended at Centre', '12.2 Perpendicular from Centre to Chord', '12.3 Angles in Same Segment', '12.4 Cyclic Quadrilaterals'],
+        13: ['13.1 Basic Constructions with Proofs', '13.2 Triangle: Base, Angle & Sum of Sides', '13.3 Triangle: Base, Angle & Difference', '13.4 Triangle: Perimeter & Base Angles', '13.5 Circle Segment for Given Chord & Angle'],
+        14: ['14.1 Random Experiments, Outcomes & Events', '14.2 Empirical Probability Formula', '14.3 Real-Life Uses of Probability']
+      },
+      X: {
+        1: ['1.1 Euclid’s Division Algorithm (HCF)', '1.2 Fundamental Theorem of Arithmetic', '1.3 Terminating & Recurring Decimals (2ⁿ5ᵐ)', '1.4 Proofs of Irrationality', '1.5 Logarithms & Properties'],
+        2: ['2.1 Roster & Set-Builder Forms', '2.2 Empty, Universal, Finite/Infinite Sets & Subsets', '2.3 Venn Diagrams', '2.4 Set Operations (∪, ∩, −) & Cardinality'],
+        3: ['3.1 Degree, Value & Zeroes of Polynomials', '3.2 Geometrical Meaning of Zeroes', '3.3 Zeroes & Coefficients (Quadratic & Cubic)', '3.4 Division Algorithm for Polynomials'],
+        4: ['4.1 Graphical Method & Consistency Ratios', '4.2 Substitution Method', '4.3 Elimination Method', '4.4 Equations Reducible to Linear Form'],
+        5: ['5.1 Standard Form ax² + bx + c = 0', '5.2 Solution by Factorisation', '5.3 Completing the Square & Quadratic Formula', '5.4 Nature of Roots (Discriminant)'],
+        6: ['6.1 Arithmetic Progressions (Common Difference)', '6.2 nth Term of A.P. (aₙ)', '6.3 Sum of n Terms of A.P. (Sₙ)', '6.4 Geometric Progressions & nth Term'],
+        7: ['7.1 Distance Formula', '7.2 Section Formula, Midpoint & Trisection', '7.3 Centroid & Area of Triangle', '7.4 Slope of a Straight Line'],
+        8: ['8.1 Similar Figures & Thales (BPT) Theorem', '8.2 Criteria for Similarity (AA, SSS, SAS)', '8.3 Areas of Similar Triangles', '8.4 Baudhayana / Pythagoras Theorem'],
+        9: ['9.1 Line-Circle Positions & Tangent Theorem', '9.2 Tangents from an External Point', '9.3 Construction of Tangents', '9.4 Area of Minor & Major Segments'],
+        10: ['10.1 Review of 3D Solids', '10.2 Surface Area of Combined Solids', '10.3 Volume of Combined Solids', '10.4 Conversion / Melting & Recasting'],
+        11: ['11.1 Six Trigonometric Ratios', '11.2 Ratios of 0°, 30°, 45°, 60°, 90°', '11.3 Complementary Angle Ratios', '11.4 Trigonometric Identities'],
+        12: ['12.1 Line of Sight, Elevation & Depression', '12.2 Single Right-Triangle Problems', '12.3 Two Right-Triangle Problems'],
+        13: ['13.1 Theoretical Probability Approach', '13.2 Elementary, Mutually Exclusive & Complementary Events', '13.3 Deck of 52 Cards & Dice', '13.4 Daily-Life & Geometric Probability'],
+        14: ['14.1 Mean (Direct, Assumed, Step-Deviation)', '14.2 Mode of Grouped Data', '14.3 Median of Grouped Data', '14.4 Less-Than & More-Than Ogives']
+      }
+    };
+
+    const state = {
+      activeTab: 'planner',
+      profile: { ...DEFAULT_PROFILE },
+      selectedClass: 'VII',
+      selectedUnitNo: 9,
+      periodInput: '12',
+      generatedPeriods: 12,
+      selectedPeriodIdx: 0,
+      conceptMapType: 'radial',
+      unitPlan: null,
+      lessonPlans: []
+    };
+
+    function escSvg(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // ============================================================
+    // CHAPTER-SPECIFIC LEARNING OUTCOMES & PREREQUISITES (VI – X)
+    // ============================================================
+    function getChapterLearningOutcomes(selectedClass, chapter) {
+      const n = (chapter?.name || '').toUpperCase();
+      const map = {
+        'KNOWING OUR NUMBERS': [
+          '• Compares and orders large numbers and forms the greatest and smallest numbers using given digits.',
+          '• Estimates sums, differences, and products by rounding off numbers to the nearest tens, hundreds, and thousands.',
+          '• Reads, writes, and expands large numbers up to crores using commas in the Indian System of Numeration.',
+          '• Compares the Indian and International Systems of Numeration (millions and billions) using place-value charts.',
+          '• Converts metric units of length (mm, cm, m, km), weight (mg, g, kg), and capacity (ml, l, kl) accurately.',
+          '• Solves multi-step daily-life word problems involving large numbers and verifies answers using estimation.',
+          '• Communicates large numerical data clearly in tables and charts from newspapers, population, and distances.'
+        ].join('\n'),
+        'WHOLE NUMBERS': [
+          '• Distinguishes natural numbers (N) from whole numbers (W) and identifies the successor and predecessor of any number.',
+          '• Represents whole numbers on a number line and demonstrates addition, subtraction, and multiplication visually.',
+          '• Explains and justifies why division by zero is not defined through repeated subtraction.',
+          '• Verifies closure, commutative, associative, distributive, and identity properties (0 and 1) with examples.',
+          '• Rearranges terms strategically using properties of whole numbers for rapid mental calculation.',
+          '• Recognises, extends, and generalizes dot patterns (line, rectangle, square, triangle) and number shortcuts.',
+          '• Applies whole-number properties to solve real-life billing, grouping, and distribution problems.'
+        ].join('\n'),
+        'PLAYING WITH NUMBERS': [
+          '• Applies divisibility tests for 2, 3, 4, 5, 6, 8, 9, 10, and 11 and explains the place-value logic behind them.',
+          '• Finds all factors and multiples of a number and classifies prime, composite, co-prime, and twin prime numbers.',
+          '• Expresses composite numbers as products of prime factors using both division and factor-tree methods.',
+          '• Computes HCF and LCM accurately and verifies the relation LCM × HCF = Product of the two numbers.',
+          '• Formulates and solves real-life word problems (tiling, traffic bells, equal packing) using HCF and LCM.',
+          '• Decodes 2-digit and 3-digit number puzzles, reversing-digit tricks, and missing-digit cryptarithms logically.',
+          '• Justifies mathematical patterns using algebraic expanded form and communicates reasoning clearly.'
+        ].join('\n'),
+        'INTEGERS': [
+          '• Explains how negative numbers arise in real-life contexts (temperature, altitude, sea depth, profit/loss, debit/credit).',
+          '• Represents positive integers, negative integers, and zero accurately on horizontal and vertical number lines.',
+          '• Compares and orders integers using < and > symbols and determines the additive inverse of any integer.',
+          '• Performs addition, subtraction, multiplication, and division of integers accurately using sign rules and patterns.',
+          '• Verifies closure, commutative, associative, distributive, and identity properties of integers with counter-examples.',
+          '• Simplifies multi-step integer expressions neatly without sign errors.',
+          '• Models and solves contextual daily-life word problems involving opposite quantities and net change.'
+        ].join('\n'),
+        'FRACTIONS DECIMALS AND RATIONAL NUMBERS': [
+          '• Classifies proper, improper, mixed, and equivalent fractions and performs all four operations fluently.',
+          '• Interprets multiplication and division of fractions visually using area/bar models and reciprocals.',
+          '• Reads decimal place values, converts metric units, and multiplies/divides decimals by 10, 100, 1000, and decimals.',
+          '• Defines rational numbers in p/q form (q ≠ 0) and distinguishes them from natural numbers, whole numbers, and integers.',
+          '• Represents rational numbers on the number line and inserts rational numbers between any two given rationals.',
+          '• Performs addition and subtraction of rational numbers and simplifies answers to standard form.',
+          '• Solves real-life problems involving recipes, measurements, money, and sharing using fractions, decimals, and rationals.'
+        ].join('\n'),
+        'SIMPLE EQUATIONS': [
+          '• Distinguishes between algebraic expressions, equations, variables, constants, LHS, and RHS.',
+          '• Demonstrates the weighing-balance principle to maintain equality while operating on both sides.',
+          '• Solves linear equations in one variable accurately using transposition (+ ↔ −, × ↔ ÷).',
+          '• Translates verbal daily-life statements (age, numbers, money, geometry) into simple equations and vice versa.',
+          '• Verifies every solution systematically by substituting back into the original equation (LHS = RHS).',
+          '• Identifies and corrects common sign and transposition errors in worked solutions.',
+          '• Evaluates the reasonableness of numerical answers in real-world problem contexts.'
+        ].join('\n'),
+        'LINES AND ANGLES': [
+          '• Identifies and distinguishes complementary, supplementary, adjacent, linear pair, and vertically opposite angles.',
+          '• Proves and applies the property that vertically opposite angles are equal and a linear pair sums to 180°.',
+          '• Identifies corresponding, alternate interior/exterior, and co-interior angles formed by a transversal.',
+          '• Computes unknown angles when a transversal intersects a pair of parallel lines with logical justification.',
+          '• Tests whether two given lines are parallel by checking transversal angle relationships.',
+          '• Connects parallel, perpendicular, and intersecting line properties to architecture, roads, and everyday objects.',
+          '• Draws neat, labeled geometric diagrams and communicates proofs using proper angle symbols (∠, ||, ⊥).'
+        ].join('\n'),
+        'TRIANGLES AND ITS PROPERTIES': [
+          '• Classifies triangles accurately based on sides (equilateral, isosceles, scalene) and angles (acute, right, obtuse).',
+          '• Differentiates between an altitude and a median of a triangle and identifies the centroid.',
+          '• Applies the Triangle Inequality Property (sum of any two sides > third side) to test feasibility of triangles.',
+          '• Verifies and proves the Angle-Sum Property (180°) through paper-folding and parallel-line reasoning.',
+          '• Proves and applies the Exterior Angle Property (exterior ∠ = sum of two opposite interior ∠s) to find unknowns.',
+          '• Applies properties of isosceles and right-angled triangles to solve multi-step geometric problems.',
+          '• Justifies geometric conclusions logically using proper triangle notation (△) and labeled diagrams.'
+        ].join('\n'),
+        'CONSTRUCTION OF TRIANGLES': [
+          '• Explains why three independent measurements (with at least one side) are required to construct a unique triangle.',
+          '• Draws accurate, labeled rough sketches before every construction to plan the sequence of steps.',
+          '• Constructs triangles accurately using ruler, compass, and protractor for SSS, SAS, ASA, RHS, and SSA cases.',
+          '• Tests feasibility before drawing using the Triangle Inequality Property and Angle-Sum Property (< 180°).',
+          '• Distinguishes between unique, impossible, and ambiguous (2-triangle SSA) constructions with geometric reasoning.',
+          '• Verifies constructed triangles by measuring remaining sides/angles and comparing with congruence criteria.',
+          '• Writes clear, step-by-step steps of construction using correct mathematical terminology.'
+        ].join('\n'),
+        'RATIONAL NUMBERS': [
+          '• Performs all four arithmetic operations on rational numbers and identifies additive and multiplicative inverses.',
+          '• Verifies closure, commutative, associative, identity, inverse, and distributive properties in Q with examples.',
+          '• Represents positive and negative rational numbers accurately on the number line.',
+          '• Applies the density property (mean method & equivalent fractions) to insert infinitely many rationals between two.',
+          '• Distinguishes terminating decimals from non-terminating recurring decimals.',
+          '• Converts terminating and recurring decimals cleanly into p/q form.',
+          '• Applies properties of rational numbers to simplify complex expressions and solve daily-life word problems.'
+        ].join('\n'),
+        'LINEAR EQUATIONS IN ONE VARIABLE': [
+          '• Identifies linear equations in one variable and distinguishes them from non-linear equations.',
+          '• Solves linear equations with variables on one side or both sides using systematic transposition.',
+          '• Reduces fractional and bracketed equations to standard linear form using LCM and cross multiplication.',
+          '• Translates real-life contexts (ages, consecutive numbers, coins, speed-distance, perimeter) into equations.',
+          '• Verifies solutions by substituting back into both LHS and RHS of the original equation.',
+          '• Detects and corrects common algebraic mistakes involving negative signs and distribution.',
+          '• Interprets the final solution meaningfully in the context of the given word problem.'
+        ].join('\n'),
+        'FACTORIZATION': [
+          '• Expresses algebraic terms as products of irreducible numerical and literal factors.',
+          '• Factorizes expressions efficiently by taking out common factors and by strategic regrouping of terms.',
+          '• Applies standard algebraic identities (a+b)², (a−b)², and (a²−b²) in reverse to factorize polynomials.',
+          '• Splits the middle term accurately to factorize quadratic trinomials of the form x² + px + q.',
+          '• Divides monomials and polynomials by cancelling common factors step by step.',
+          '• Identifies, explains, and rectifies common algebraic errors in expansion and division.',
+          '• Verifies factorized forms by multiplying the factors back to obtain the original expression.'
+        ].join('\n'),
+        'REAL NUMBERS': [
+          '• Classifies natural, whole, integer, rational, and irrational numbers within the Real Number system (R = Q ∪ Q′).',
+          '• Applies Euclid’s Division Algorithm and the Fundamental Theorem of Arithmetic to find HCF and LCM.',
+          '• Represents irrational numbers (√2, √3, √5) and decimal expansions on the number line.',
+          '• Predicts terminating vs non-terminating recurring decimals using prime factorization (2ⁿ5ᵐ).',
+          '• Performs operations on surds, rationalizes denominators, and proves irrationality by contradiction.',
+          '• Applies laws of exponents for real numbers and converts between exponential and logarithmic forms.',
+          '• Uses logarithmic properties (product, quotient, power) to simplify expressions and solve problems.'
+        ].join('\n'),
+        'QUADRATIC EQUATIONS': [
+          '• Recognises quadratic equations in standard form ax² + bx + c = 0 (a ≠ 0) and models real-life situations.',
+          '• Solves quadratic equations accurately by factorisation (splitting the middle term).',
+          '• Derives and applies the completing-the-square method and the Quadratic Formula to find roots.',
+          '• Uses the discriminant (Δ = b² − 4ac) to determine the nature of roots (real/distinct, equal, no real roots).',
+          '• Relates roots of a quadratic equation to x-intercepts of its corresponding parabola.',
+          '• Solves contextual word problems on area, speed-time, consecutive numbers, and work rates.',
+          '• Checks validity of roots by rejecting physically impossible values (e.g., negative length or time).'
+        ].join('\n'),
+        'TRIGONOMETRY': [
+          '• Identifies hypotenuse, opposite side, and adjacent side with respect to a given acute angle in a right triangle.',
+          '• Defines all six trigonometric ratios (sin, cos, tan, cosec, sec, cot) and their reciprocal relationships.',
+          '• Derives and recalls exact trigonometric values for standard angles (0°, 30°, 45°, 60°, 90°).',
+          '• Applies complementary angle identities (sin(90°−A) = cos A, etc.) to simplify expressions.',
+          '• Proves and applies fundamental Pythagorean identities (sin²A+cos²A=1, 1+tan²A=sec²A, 1+cot²A=cosec²A).',
+          '• Verifies trigonometric identities logically by transforming LHS to RHS step by step.',
+          '• Connects trigonometric ratios to real-life measurements of heights, slopes, and angles.'
+        ].join('\n')
+      };
+      if (map[n]) return map[n];
+      const subs = (TEXTBOOK_SUBTOPICS[selectedClass] && TEXTBOOK_SUBTOPICS[selectedClass][chapter.unitNo]) || [];
+      return [
+        `• Connects prior mathematical knowledge to define and explain the foundational ideas of ${chapter.name}.`,
+        ...subs.slice(0, 4).map(s => `• Understands, represents, and applies ${s.replace(/^\d+(\.\d+)*\s*/, '')} accurately with neat steps and examples.`),
+        `• Translates real-life situations into mathematical models, diagrams, or expressions related to ${chapter.name}.`,
+        `• Solves textbook exercises (Do This / Try This & Exercises) and justifies each step using logical reasoning.`,
+        `• Verifies answers for reasonableness, identifies common errors, and communicates solutions clearly using proper symbols.`
+      ].join('\n');
+    }
+
+    function getChapterPrerequisites(selectedClass, chapter) {
+      const n = (chapter?.name || '').toUpperCase();
+      if (selectedClass === 'VIII' && n === 'PLAYING WITH NUMBERS') {
+        return ['PLACE VALUE (EXPANDED)', 'DIVISIBILITY RULES (2,3,5,10)', 'FACTORS & MULTIPLES', 'PRIME & COMPOSITE', 'ODD & EVEN PATTERNS', 'ALGEBRAIC NOTATION', 'REVERSING DIGITS', 'LOGICAL PUZZLES'];
+      }
+      const specific = {
+        'KNOWING OUR NUMBERS': ['DIGITS (0–9)', 'COUNTING NUMBERS', 'PLACE VALUE (ONES–THOUSANDS)', 'COMPARING NUMBERS (<, >)', 'ASCENDING / DESCENDING', 'ESTIMATION & ROUNDING', 'METRIC UNITS BASICS', 'ADDITION & SUBTRACTION'],
+        'WHOLE NUMBERS': ['NATURAL NUMBERS (1,2,3...)', 'CONCEPT OF ZERO', 'NUMBER LINE READING', 'SUCCESSOR & PREDECESSOR', 'BASIC 4 OPERATIONS', 'NUMBER PATTERNS', 'MENTAL ADDITION', 'DOT SHAPES'],
+        'PLAYING WITH NUMBERS': ['MULTIPLICATION TABLES', 'DIVISION & REMAINDER', 'ODD & EVEN NUMBERS', 'FACTORS MEANING', 'MULTIPLES MEANING', 'SKIP COUNTING', 'MENTAL ARITHMETIC', 'EQUAL GROUPING'],
+        'BASIC GEOMETRICAL IDEAS': ['DOTS & MARKS', 'STRAIGHT & CURVED LINES', 'FLAT SURFACES', 'EVERYDAY 2D SHAPES', 'OPEN & CLOSED FIGURES', 'DRAWING WITH RULER', 'COUNTING SIDES & CORNERS', 'SPATIAL AWARENESS'],
+        'MEASURES OF LINES AND ANGLES': ['LINE SEGMENTS & RAYS', 'RULER SCALE (cm & mm)', 'SHARP & BLUNT CORNERS', 'CLOCK HANDS ROTATION', 'DIRECTIONS (N, S, E, W)', 'COMPARING LENGTHS', 'ESTIMATING SIZES', 'TRACING SHAPES'],
+        'INTEGERS': ['DIGITS & PLACE VALUE', 'NATURAL NUMBERS', 'WHOLE NUMBERS & ZERO', 'NUMBER LINE READING', 'ASCENDING / DESCENDING', 'COMPARING NUMBERS (<, >)', 'ADDITION & SUBTRACTION', 'MULTIPLICATION & DIVISION'],
+        'FRACTIONS & DECIMALS': ['EQUAL SHARING', 'WHOLE & PARTS', 'BASIC DIVISION', 'PLACE VALUE (TENS/ONES)', 'MONEY (RUPEES & PAISE)', 'LENGTH (cm & m)', 'WEIGHT (g & kg)', 'NUMBER LINE BASICS'],
+        'DATA HANDLING': ['COUNTING & TALLY MARKS', 'ADDITION & DIVISION', 'AVERAGE CONCEPT', 'ASCENDING / DESCENDING', 'BAR GRAPH READING', 'SCALING ON AXIS', 'PICTOGRAPHS', 'DATA INTERPRETATION'],
+        'INTRODUCTION TO ALGEBRA': ['ARITHMETIC OPERATIONS', 'MATCHSTICK PATTERNS', 'MISSING NUMBER BOXES', 'PERIMETER FORMULAS', 'COMMUTATIVE PROPERTY', 'SIMPLE WORD PROBLEMS', 'NUMBER SEQUENCES', 'SYMBOLS (+, −, ×, ÷)'],
+        'PERIMETER AND AREA': ['LENGTH & BREADTH', 'BOUNDARY CONCEPT', 'MEASURING WITH RULER', 'COUNTING SQUARES', 'SQUARE & RECTANGLE', 'ADDITION & MULTIPLICATION', 'UNIT CONVERSION (cm/m)', 'CLOSED FIGURES'],
+        'RATIO AND PROPORTION': ['COMPARING QUANTITIES', 'FRACTION SIMPLIFICATION', 'DIVISION & HCF', 'MULTIPLICATION TABLES', 'UNITARY METHOD BASICS', 'EQUIVALENT FRACTIONS', 'MEASURING UNITS', 'WORD PROBLEM READING'],
+        'SYMMETRY': ['FOLDING PAPER HALVES', 'MIRROR REFLECTIONS', 'ALPHABET SHAPES', 'BASIC 2D SHAPES', 'MATCHING CORNERS', 'RULER DRAWING', 'NATURE PATTERNS', 'VISUAL BALANCE'],
+        'PRACTICAL GEOMETRY': ['RULER & COMPASS GRIP', 'LINE SEGMENT DRAWING', 'TYPES OF ANGLES', 'PROTRACTOR READING', 'CIRCLE RADIUS/DIAMETER', 'PERPENDICULAR CONCEPT', 'PENCIL PRECISION', 'FOLLOWING STEPS'],
+        'UNDERSTANDING 2D & 3D SHAPES': ['FLAT VS SOLID OBJECTS', 'SQUARE, CIRCLE, TRIANGLE', 'BOX, BALL, CONE EXAMPLES', 'COUNTING CORNERS/EDGES', 'SHADOW OBSERVATION', 'PAPER FOLDING', 'SPATIAL VISUALIZATION', 'EVERYDAY PACKAGING'],
+        'FRACTIONS DECIMALS AND RATIONAL NUMBERS': ['NATURAL & WHOLE NUMBERS', 'INTEGERS & NUMBER LINE', 'TYPES OF FRACTIONS', 'EQUIVALENT FRACTIONS', 'DECIMAL PLACE VALUE', 'METRIC UNIT CONVERSION', 'BASIC 4 OPERATIONS', 'LCM & HCF'],
+        'SIMPLE EQUATIONS': ['VARIABLES & CONSTANTS', 'ALGEBRAIC EXPRESSIONS', 'LIKE & UNLIKE TERMS', 'EQUALITY (=) SYMBOL', 'LHS & RHS MEANING', 'INTEGER SIGN RULES', 'INVERSE OPERATIONS', 'TRIAL & ERROR METHOD'],
+        'LINES AND ANGLES': ['POINT, LINE & RAY', 'LINE SEGMENTS', 'TYPES OF ANGLES', 'PROTRACTOR MEASURING', 'PARALLEL LINES', 'INTERSECTING LINES', 'PERPENDICULAR LINES', 'RIGHT ANGLE (90°)'],
+        'TRIANGLES AND ITS PROPERTIES': ['LINE SEGMENTS & VERTICES', 'TYPES OF ANGLES', 'PARALLEL & TRANSVERSAL', 'INTERIOR & EXTERIOR', 'LINEAR PAIR (180°)', 'ANGLE MEASURING', 'LENGTH COMPARISON', 'TRIANGLE NOTATION (△)'],
+        'RATIO & APPLICATIONS': ['FRACTIONS & SIMPLIFICATION', 'DIVISION OF QUANTITIES', 'UNITARY METHOD', 'DECIMAL CONVERSION', 'PERCENTAGE MEANING', 'MULTIPLICATION TABLES', 'PROPORTION BASICS', 'MONEY & INTEREST TERMS'],
+        'CONGRUENCY OF TRIANGLES': ['TRIANGLE ELEMENTS', 'MEASURING SEGMENTS', 'MEASURING ANGLES', 'OVERLAPPING SHAPES', 'CORRESPONDING PARTS', 'RIGHT ANGLES (90°)', 'ISOSCELES TRIANGLES', 'SYMBOL NOTATION (≅)'],
+        'CONSTRUCTION OF TRIANGLES': ['LINE SEGMENTS & RAYS', 'TYPES OF ANGLES', 'PROTRACTOR READING', 'COMPASS ARC DRAWING', 'TRIANGLE ELEMENTS', 'CONGRUENCE (SSS/SAS/ASA/RHS)', 'TRIANGLE INEQUALITY', 'ANGLE SUM = 180°'],
+        'ALGEBRAIC EXPRESSIONS': ['CONSTANTS & VARIABLES', 'ARITHMETIC OPERATIONS', 'POWERS & EXPONENTS', 'SIMPLE EQUATIONS', 'DISTRIBUTIVE LAW', 'INTEGER SIGN RULES', 'NUMBER PATTERNS', 'GROUPING BRACKETS'],
+        'EXPONENTS': ['REPEATED MULTIPLICATION', 'PRIME FACTORIZATION', 'PLACE VALUE (10, 100)', 'INTEGER SIGN RULES', 'SQUARES & CUBES BASICS', 'FRACTION MULTIPLICATION', 'FACTOR TREES', 'EXPANDED NOTATION'],
+        'QUADRILATERALS': ['TRIANGLES & POLYGONS', 'ANGLE SUM OF TRIANGLE', 'PARALLEL & PERPENDICULAR', 'ADJACENT & OPPOSITE', 'DIAGONAL MEANING', 'TYPES OF ANGLES', 'MEASURING SIDES', 'SYMMETRY BASICS'],
+        'AREA & PERIMETER': ['LENGTH & BREADTH UNITS', 'RECTANGLE & SQUARE', 'UNIT CONVERSION (cm/m)', 'MULTIPLICATION & ADDITION', 'GRAPH GRID COUNTING', 'TRIANGLE BASE & HEIGHT', 'PARALLELOGRAM SHAPE', 'CIRCLE RADIUS & π'],
+        'UNDERSTANDING 3D & 2D SHAPES': ['FACES, EDGES, VERTICES', '2D POLYGONS', 'CUBE & CUBOID', 'CYLINDER, CONE, SPHERE', 'PAPER FOLDING', 'SHADOWS & VIEWS', 'DOT GRID DRAWING', 'SPATIAL IMAGINATION'],
+        'RATIONAL NUMBERS': ['NATURAL, WHOLE & INTEGERS', 'FRACTIONS & EQUIVALENCE', 'NUMBER LINE REPRESENTATION', 'LCM & HCF', 'BASIC 4 OPERATIONS', 'SIGN RULES (+, −)', 'RECIPROCAL CONCEPT', 'DISTRIBUTIVE LAW'],
+        'LINEAR EQUATIONS IN ONE VARIABLE': ['VARIABLES & CONSTANTS', 'ALGEBRAIC EXPRESSIONS', 'BALANCE PRINCIPLE', 'TRANSPOSING RULES', 'FRACTION OPERATIONS', 'INTEGER SIGN RULES', 'BODMAS / BRACKETS', 'WORD-TO-MATH TRANSLATION'],
+        'CONSTRUCTION OF QUADRILATERALS': ['TRIANGLE CONSTRUCTIONS', 'QUADRILATERAL PROPERTIES', 'DIAGONAL CONCEPTS', 'RULER & COMPASS SKILLS', 'PROTRACTOR PRECISION', 'PARALLEL LINE DRAWING', 'ANGLE SUM = 360°', 'ROUGH SKETCHING'],
+        'EXPONENTS AND POWERS': ['REPEATED MULTIPLICATION', 'PRIME FACTORIZATION', 'LAWS OF EXPONENTS (VII)', 'PLACE VALUE (POWERS OF 10)', 'NEGATIVE NUMBERS', 'RECIPROCAL / FRACTIONS', 'LARGE NUMBER READING', 'DECIMAL SHIFTING'],
+        'COMPARING QUANTITIES USING PROPORTIONS': ['RATIO & PROPORTION', 'FRACTION TO PERCENTAGE', 'DECIMAL CONVERSION', 'UNITARY METHOD', 'PROFIT & LOSS BASICS', 'SIMPLE INTEREST FORMULA', 'DISCOUNT CONCEPT', 'COMMERCIAL BILLS'],
+        'SQUARE ROOTS AND CUBE ROOTS': ['MULTIPLICATION TABLES', 'PRIME FACTORIZATION', 'EXPONENTS (SQUARES/CUBES)', 'EVEN & ODD NUMBERS', 'LONG DIVISION METHOD', 'PLACE VALUE PAIRING', 'AREA OF SQUARE', 'VOLUME OF CUBE'],
+        'FREQUENCY DISTRIBUTION TABLES AND GRAPHS': ['TALLY MARKS & COUNTING', 'MEAN, MEDIAN, MODE', 'BAR GRAPHS', 'RANGE OF DATA', 'SCALING ON AXES', 'CLASS INTERVALS BASICS', 'PERCENTAGE & ANGLES', 'DATA INTERPRETATION'],
+        'EXPLORING GEOMETRICAL FIGURES': ['CONGRUENCY OF TRIANGLES', 'SIMILAR SHAPES BASICS', 'REFLECTION & ROTATION', 'LINE SYMMETRY', 'PARALLEL & TRANSVERSAL', 'GRAPH GRID PLOTTING', 'RATIO & PROPORTION', 'ANGLE PROPERTIES'],
+        'AREA OF PLANE FIGURES': ['AREA OF SQUARE/RECTANGLE', 'AREA OF TRIANGLE', 'AREA OF PARALLELOGRAM', 'CIRCLE AREA & π', 'PYTHAGORAS THEOREM', 'UNIT CONVERSION', 'DECOMPOSING SHAPES', 'DECIMAL MULTIPLICATION'],
+        'DIRECT AND INVERSE PROPORTIONS': ['RATIO & EQUIVALENCE', 'UNITARY METHOD', 'MULTIPLICATION & DIVISION', 'FRACTION SIMPLIFICATION', 'SPEED-DISTANCE-TIME', 'TABULAR PATTERNS', 'REAL-LIFE SCALING', 'CHECKING REASONABLENESS'],
+        'FACTORIZATION': ['PRIME FACTORIZATION', 'HCF / COMMON FACTORS', 'DISTRIBUTIVE PROPERTY', 'ALGEBRAIC MULTIPLICATION', 'ALGEBRAIC IDENTITIES', 'INTEGER SIGN RULES', 'LIKE & UNLIKE TERMS', 'SPLITTING NUMBERS'],
+        'VISUALIZING 3D AND 2D SHAPES': ['FACES, EDGES, VERTICES', 'NET DIAGRAMS', 'SYMMETRY & POLYGONS', 'TOP/FRONT/SIDE VIEWS', 'SHAPES OF PRISMS/PYRAMIDS', 'SPATIAL IMAGINATION', 'COUNTING BLOCKS', 'DRAWING ON DOT PAPER'],
+        'SURFACE AREA AND VOLUME CUBE-CUBOID': ['AREA OF RECTANGLE/SQUARE', 'PERIMETER & DIMENSIONS', 'UNIT CONVERSION (cm/m/L)', 'NETS OF CUBE & CUBOID', 'MULTIPLICATION OF 3 NUMBERS', 'SQUARE & CUBE UNITS', 'FACES & EDGES COUNT', 'WORD PROBLEM SOLVING'],
+        'REAL NUMBERS': ['RATIONAL & IRRATIONAL', 'NUMBER LINE & DENSITY', 'SQUARE ROOTS', 'PRIME FACTORIZATION', 'DECIMAL EXPANSIONS', 'LAWS OF EXPONENTS', 'EUCLID DIVISION BASICS', 'HCF & LCM'],
+        'POLYNOMIALS AND FACTORISATION': ['ALGEBRAIC EXPRESSIONS', 'EXPONENTS & DEGREE', 'LIKE & UNLIKE TERMS', 'ALGEBRAIC IDENTITIES', 'FACTORIZATION (VIII)', 'SUBSTITUTION VALUES', 'LONG DIVISION', 'INTEGER SIGN RULES'],
+        'THE ELEMENTS OF GEOMETRY': ['POINT, LINE & PLANE', 'PARALLEL & INTERSECTING', 'ANGLE DEFINITIONS', 'CIRCLE & RADIUS', 'AXIOMATIC THINKING', 'RIGHT ANGLES (90°)', 'LINE SEGMENTS', 'LOGICAL DEDUCTION'],
+        'CO-ORDINATE GEOMETRY': ['NUMBER LINE (X & Y)', 'INTEGERS (+ AND −)', 'PERPENDICULAR LINES', 'GRAPH GRID READING', 'QUADRANT DIRECTIONS', 'PLOTTING POINTS', 'ORDER OF PAIRS', 'DISTANCE ESTIMATION'],
+        'COORDINATE GEOMETRY': ['CARTESIAN PLANE (X, Y)', 'PLOTTING ORDERED PAIRS', 'PYTHAGORAS THEOREM', 'SECTION / RATIO BASICS', 'MIDPOINT CONCEPT', 'AREA OF TRIANGLE', 'HERON’S FORMULA BASICS', 'SLOPE INTUITION'],
+        'LINEAR EQUATIONS IN TWO VARIABLES': ['LINEAR EQUATION (1 VAR)', 'TRANSPOSING RULES', 'COORDINATE PLANE', 'PLOTTING ORDERED PAIRS', 'TABLE OF VALUES', 'SUBSTITUTION METHOD', 'INTEGER OPERATIONS', 'GRAPH SCALING'],
+        'PAIR OF LINEAR EQUATIONS IN TWO VARIABLES': ['LINEAR EQN IN 2 VARIABLES', 'GRAPHING STRAIGHT LINES', 'SUBSTITUTION OF VALUES', 'LCM & ELIMINATION', 'RATIO COMPARISON', 'COORDINATE PLANE', 'WORD PROBLEM FORMING', 'FRACTION SIMPLIFICATION'],
+        'TRIANGLES': ['CONGRUENCY (SSS/SAS/ASA/RHS)', 'ISOSCELES TRIANGLE', 'ANGLE SUM = 180°', 'EXTERIOR ANGLE PROPERTY', 'TRIANGLE INEQUALITY', 'PARALLEL & TRANSVERSAL', 'CPCT CONCEPT', 'LOGICAL PROOFS'],
+        'STATISTICS': ['MEAN, MEDIAN, MODE', 'FREQUENCY TABLES', 'CLASS INTERVALS', 'CUMULATIVE COUNTING', 'BAR GRAPHS & HISTOGRAMS', 'GRAPH PLOTTING', 'DECIMAL OPERATIONS', 'DATA ANALYSIS'],
+        'SURFACE AREAS AND VOLUMES': ['AREA OF RECTANGLE/CIRCLE', 'PERIMETER & CIRCUMFERENCE', 'CUBE & CUBOID (VIII)', 'NET DIAGRAMS', 'PYTHAGORAS (SLANT HEIGHT)', 'UNIT CONVERSION (cm³/L)', 'π = 22/7 OR 3.14', '3D VISUALIZATION'],
+        'AREAS': ['AREA OF RECTANGLE/SQUARE', 'AREA OF PARALLELOGRAM', 'AREA OF TRIANGLE', 'PARALLEL LINES', 'CONGRUENT TRIANGLES', 'TRAPEZIUM & RHOMBUS', 'ALTITUDE CONCEPT', 'GRAPH GRID COUNTING'],
+        'CIRCLES': ['RADIUS, DIAMETER, CHORD', 'ARC, SECTOR, SEGMENT', 'PERPENDICULAR BISECTOR', 'CONGRUENT TRIANGLES', 'ANGLE SUM OF TRIANGLE', 'ISOSCELES PROPERTIES', 'CYCLIC POINTS IDEA', 'COMPASS CONSTRUCTION'],
+        'GEOMETRICAL CONSTRUCTIONS': ['RULER & COMPASS SKILLS', 'PERPENDICULAR BISECTOR', 'ANGLE BISECTOR', '60° & 90° ANGLES', 'TRIANGLE CONGRUENCE', 'ISOSCELES PROPERTIES', 'ARC INTERSECTION', 'ANGLE SUM = 180°'],
+        'PROBABILITY': ['FRACTIONS & DECIMALS', 'PERCENTAGE CONVERSION', 'RATIO & EQUALLY LIKELY', 'COIN, DICE & CARDS', 'COUNTING OUTCOMES', 'COMPLEMENTARY IDEA', 'DATA INTERPRETATION', 'SIMPLIFYING FRACTIONS'],
+        'SETS': ['GROUPING & CLASSIFICATION', 'NUMBER SYSTEMS (N, W, Z, Q)', 'PRIME & EVEN NUMBERS', 'FACTORS & MULTIPLES', 'VENN-LIKE DIAGRAMS', 'LISTING ELEMENTS', 'SYMBOLS (<, >, ≤, ≥)', 'LOGICAL STATEMENTS'],
+        'POLYNOMIALS': ['POLYNOMIALS (CLASS IX)', 'DEGREE & ZEROES', 'FACTORIZATION (SPLITTING)', 'REMAINDER & FACTOR THM', 'GRAPHING PARABOLAS', 'QUADRATIC EQUATIONS', 'DIVISION ALGORITHM', 'INTEGER SIGN RULES'],
+        'QUADRATIC EQUATIONS': ['LINEAR EQUATIONS', 'POLYNOMIALS & ZEROES', 'FACTORIZATION (SPLITTING)', 'SQUARE ROOTS', 'ALGEBRAIC IDENTITIES', 'TRANSPOSING TERMS', 'FRACTION SIMPLIFICATION', 'WORD PROBLEM FORMING'],
+        'PROGRESSIONS': ['NUMBER PATTERNS', 'EVEN/ODD/MULTIPLES', 'INTEGERS & DIFFERENCE', 'ALGEBRAIC SUBSTITUTION', 'LINEAR EQUATIONS', 'SUM OF NUMBERS', 'RATIO & EXPONENTS', 'LOGICAL SEQUENCES'],
+        'SIMILAR TRIANGLES': ['CONGRUENCY (SSS/SAS/ASA)', 'RATIO & PROPORTION', 'PARALLEL & TRANSVERSAL', 'ANGLE SUM = 180°', 'CORRESPONDING PARTS', 'PYTHAGORAS THEOREM', 'SCALING FIGURES', 'BASIC PROPORTIONALITY'],
+        'TANGENTS AND SECANTS TO A CIRCLE': ['CIRCLE RADIUS & DIAMETER', 'CHORD PROPERTIES', 'PYTHAGORAS THEOREM', 'PERPENDICULAR (90°)', 'ANGLE IN SEMICIRCLE', 'AREA OF SECTOR BASICS', 'CONGRUENT TRIANGLES', 'LINE-CIRCLE INTERSECTION'],
+        'MENSURATION': ['SURFACE AREA (CUBE/CUBOID)', 'VOLUME FORMULAS', 'CIRCLE AREA & π', 'CYLINDER/CONE/SPHERE', 'PYTHAGORAS (SLANT HEIGHT)', 'UNIT CONVERSION', 'DECIMAL CALCULATION', 'COMBINING 3D SOLIDS'],
+        'TRIGONOMETRY': ['RIGHT-ANGLED TRIANGLES', 'HYPOTENUSE, OPP, ADJ', 'PYTHAGORAS THEOREM', 'RATIO & FRACTIONS', 'SQUARE ROOTS & RATIONALIZING', 'ALGEBRAIC IDENTITIES', 'SPECIAL ANGLES (30°,45°,60°)', 'RECIPROCAL CONCEPT'],
+        'APPLICATIONS OF TRIGONOMETRY': ['TRIGONOMETRIC RATIOS', 'STANDARD ANGLE VALUES', 'RIGHT-ANGLED SKETCHES', 'PARALLEL LINES (ALT ∠)', 'HEIGHT & DISTANCE TERMS', 'DECIMAL MULTIPLICATION', '√2 AND √3 APPROX VALUES', 'ANGLE ESTIMATION']
+      };
+      if (specific[n]) return specific[n];
+      return ['PREVIOUS CLASS BASICS', 'NUMBER SYSTEM & ZERO', 'BASIC OPERATIONS (+, −, ×, ÷)', 'MATHEMATICAL SYMBOLS', `KEY TERMS OF ${chapter.name.split(' ')[0]}`, 'DIAGRAM & TABLE READING', 'WORD PROBLEM TRANSLATION', 'ESTIMATION & CHECKING'];
+    }
+
+    // ============================================================
+    // VISUAL SVG CONCEPT MAP / MIND MAP RENDERER (4 LAYOUTS)
+    // ============================================================
+    function wrapSvgLines(text, maxChars, maxLines) {
+      const words = String(text || '').split(/\s+/);
+      const lines = [];
+      let cur = '';
+      for (const w of words) {
+        if ((cur + ' ' + w).trim().length <= maxChars) {
+          cur = (cur + ' ' + w).trim();
+        } else {
+          if (cur) lines.push(cur);
+          cur = w;
+          if (lines.length === maxLines - 1) break;
+        }
+      }
+      if (cur && lines.length < maxLines) lines.push(cur);
+      return lines;
+    }
+
+    function renderConceptMapSvg(chapter, branches, type) {
+      const titleText = `${chapter.unitNo}. ${chapter.name}`;
+      const n = branches.length;
+
+      if (type === 'radial') {
+        const W = 940;
+        const H = Math.max(580, 390 + n * 32);
+        const cx = W / 2;
+        const cy = H / 2;
+        const rx = 315;
+        const ry = Math.min(H / 2 - 74, 230);
+        let paths = '';
+        let nodes = '';
+
+        branches.forEach((b, i) => {
+          const angle = (2 * Math.PI * i) / n - Math.PI / 2;
+          const bx = cx + rx * Math.cos(angle);
+          const by = cy + ry * Math.sin(angle);
+          const mx = (cx + bx) / 2;
+          const my = cy + (by - cy) * 0.25;
+          paths += `<path d="M ${cx} ${cy} Q ${mx} ${my}, ${bx} ${by}" fill="none" stroke="${b.color}" stroke-width="3.2" stroke-linecap="round" opacity="0.85" />`;
+          paths += `<circle cx="${bx}" cy="${by}" r="5.5" fill="${b.color}" />`;
+
+          const cardW = 210;
+          const cardH = 78;
+          const x = Math.max(10, Math.min(W - cardW - 10, bx - cardW / 2));
+          const y = Math.max(10, Math.min(H - cardH - 10, by - cardH / 2));
+          const titleLines = wrapSvgLines(b.title, 20, 2);
+          const subLine = wrapSvgLines(b.items[0] || '', 24, 1)[0] || '';
+
+          nodes += `
+            <g>
+              <rect x="${x}" y="${y}" width="${cardW}" height="${cardH}" rx="12" fill="${b.bg}" stroke="${b.color}" stroke-width="2.4" />
+              <rect x="${x}" y="${y}" width="${cardW}" height="21" rx="8" fill="${b.color}" />
+              <text x="${x + 10}" y="${y + 15}" fill="#ffffff" font-size="11" font-weight="700" font-family="Inter, Arial, sans-serif">${escSvg(b.subtitle)}</text>
+              ${titleLines.map((ln, li) => `<text x="${x + 10}" y="${y + 38 + li * 15}" fill="#0f172a" font-size="12" font-weight="700" font-family="Inter, Arial, sans-serif">${escSvg(ln)}</text>`).join('')}
+              <text x="${x + 10}" y="${y + 70}" fill="#475569" font-size="10" font-family="Inter, Arial, sans-serif">${escSvg(subLine)}</text>
+            </g>
+          `;
+        });
+
+        const centerLines = wrapSvgLines(titleText, 16, 3);
+        return `
+          <svg id="concept-map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl border border-violet-200 bg-slate-50/70">
+            <defs>
+              <linearGradient id="centerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4f46e5" />
+                <stop offset="100%" stop-color="#7c3aed" />
+              </linearGradient>
+            </defs>
+            ${paths}
+            ${nodes}
+            <g>
+              <ellipse cx="${cx}" cy="${cy}" rx="118" ry="58" fill="url(#centerGrad)" stroke="#c4b5fd" stroke-width="4" />
+              ${centerLines.map((ln, li) => `<text x="${cx}" y="${cy - ((centerLines.length - 1) * 9) + li * 18 + 5}" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="800" font-family="Inter, Arial, sans-serif">${escSvg(ln)}</text>`).join('')}
+            </g>
+          </svg>
+        `;
+      }
+
+      if (type === 'flowchart') {
+        const W = 920;
+        const rowH = 96;
+        const H = 96 + n * rowH;
+        let itemsSvg = '';
+        branches.forEach((b, i) => {
+          const y = 80 + i * rowH;
+          const x = 60;
+          const boxW = W - 120;
+          const boxH = 68;
+          const subLine = wrapSvgLines(b.items.join(' • '), 76, 1)[0] || '';
+          itemsSvg += `
+            <g>
+              <rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="12" fill="${b.bg}" stroke="${b.color}" stroke-width="2.4" />
+              <rect x="${x + 12}" y="${y + 18}" width="72" height="32" rx="16" fill="${b.color}" />
+              <text x="${x + 48}" y="${y + 39}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800" font-family="Inter, Arial, sans-serif">STEP ${i + 1}</text>
+              <text x="${x + 98}" y="${y + 30}" fill="#0f172a" font-size="14.5" font-weight="800" font-family="Inter, Arial, sans-serif">${escSvg(b.title)}</text>
+              <text x="${x + 98}" y="${y + 52}" fill="#475569" font-size="11.5" font-family="Inter, Arial, sans-serif">${escSvg(subLine)}</text>
+            </g>
+          `;
+          if (i < n - 1) {
+            itemsSvg += `<line x1="${W / 2}" y1="${y + boxH}" x2="${W / 2}" y2="${y + rowH - 4}" stroke="#4f46e5" stroke-width="3" marker-end="url(#flowArrow)" />`;
+          }
+        });
+        return `
+          <svg id="concept-map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl border border-teal-200 bg-slate-50/70">
+            <defs>
+              <marker id="flowArrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L7,3 z" fill="#4f46e5" />
+              </marker>
+            </defs>
+            <rect x="170" y="14" width="${W - 340}" height="46" rx="12" fill="#312e81" />
+            <text x="${W / 2}" y="43" text-anchor="middle" fill="#ffffff" font-size="15.5" font-weight="800" font-family="Inter, Arial, sans-serif">${escSvg(titleText)}</text>
+            <line x1="${W / 2}" y1="60" x2="${W / 2}" y2="76" stroke="#4f46e5" stroke-width="3" marker-end="url(#flowArrow)" />
+            ${itemsSvg}
+          </svg>
+        `;
+      }
+
+      // Hierarchical Tree & Classification Map (multi-row connected SVG tree)
+      const cols = Math.min(4, Math.max(2, n));
+      const rows = Math.ceil(n / cols);
+      const W = 940;
+      const cardW = Math.floor((W - 40 - (cols - 1) * 16) / cols);
+      const cardH = 122;
+      const rowGap = 38;
+      const startY = 114;
+      const H = startY + rows * (cardH + rowGap) + 14;
+      const isClassif = type === 'classification';
+
+      let svgBody = `<line x1="${W / 2}" y1="62" x2="${W / 2}" y2="86" stroke="#4f46e5" stroke-width="3" />`;
+      branches.forEach((b, i) => {
+        const r = Math.floor(i / cols);
+        const c = i % cols;
+        const rowItems = Math.min(cols, n - r * cols);
+        const rowWidth = rowItems * cardW + (rowItems - 1) * 16;
+        const rowStartX = (W - rowWidth) / 2;
+        const x = rowStartX + c * (cardW + 16);
+        const y = startY + r * (cardH + rowGap);
+        const cxNode = x + cardW / 2;
+
+        if (r === 0) {
+          svgBody += `<path d="M ${W / 2} 86 L ${cxNode} 86 L ${cxNode} ${y}" fill="none" stroke="${b.color}" stroke-width="2.6" />`;
+        } else {
+          const prevY = y - rowGap / 2;
+          svgBody += `<path d="M ${W / 2} 86 L ${W / 2} ${prevY} L ${cxNode} ${prevY} L ${cxNode} ${y}" fill="none" stroke="${b.color}" stroke-width="2.2" stroke-dasharray="4 3" />`;
+        }
+
+        const tLines = wrapSvgLines(b.title, 20, 2);
+        const i1 = wrapSvgLines(b.items[0] || '', 23, 2);
+        const i2 = wrapSvgLines(b.items[1] || '', 23, 1)[0] || '';
+        svgBody += `
+          <g>
+            <rect x="${x}" y="${y}" width="${cardW}" height="${cardH}" rx="10" fill="${isClassif ? '#ffffff' : b.bg}" stroke="${b.color}" stroke-width="2.4" />
+            <rect x="${x}" y="${y}" width="${cardW}" height="${isClassif ? 9 : 26}" rx="6" fill="${b.color}" />
+            ${!isClassif ? `<text x="${x + 10}" y="${y + 18}" fill="#ffffff" font-size="11" font-weight="800" font-family="Inter, Arial, sans-serif">${escSvg(b.subtitle)}</text>` : ''}
+            ${tLines.map((ln, li) => `<text x="${x + 10}" y="${y + (isClassif ? 28 : 45) + li * 15}" fill="#0f172a" font-size="12" font-weight="800" font-family="Inter, Arial, sans-serif">${escSvg(ln)}</text>`).join('')}
+            ${i1.map((ln, li) => `<text x="${x + 10}" y="${y + (isClassif ? 64 : 78) + li * 13}" fill="#334155" font-size="10.2" font-family="Inter, Arial, sans-serif">• ${escSvg(ln)}</text>`).join('')}
+            <text x="${x + 10}" y="${y + cardH - 10}" fill="#64748b" font-size="9.5" font-family="Inter, Arial, sans-serif">• ${escSvg(i2)}</text>
+          </g>
+        `;
+      });
+
+      return `
+        <svg id="concept-map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl border border-indigo-200 bg-slate-50/70">
+          <rect x="170" y="14" width="${W - 340}" height="48" rx="12" fill="#312e81" />
+          <text x="${W / 2}" y="44" text-anchor="middle" fill="#ffffff" font-size="15.5" font-weight="800" font-family="Inter, Arial, sans-serif">${escSvg(titleText)}</text>
+          ${svgBody}
+        </svg>
+      `;
+    }
+
+    function downloadConceptMapSvg() {
+      const svgEl = document.getElementById('concept-map-svg');
+      if (!svgEl) return showToast('Open the Unit Plan to download the Concept Map.');
+      const ch = getChapter();
+      const blob = new Blob([svgEl.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Concept_Map_Class_${state.selectedClass}_Unit_${ch.unitNo}.svg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Concept Map SVG downloaded!');
+    }
+
+    // ============================================================
+    // CORE HELPERS & DATA INITIALIZATION
+    // ============================================================
+    function showToast(msg) {
+      const toastEl = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      if (!toastEl || !msgEl) return;
+      msgEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 3200);
+    }
+
+    function getChapter() {
+      const list = CHAPTER_DATA[state.selectedClass] || CHAPTER_DATA.VII;
+      return list.find(c => c.unitNo === Number(state.selectedUnitNo)) || list[0];
+    }
+
+    function getRecommendedConceptMapType(chapter) {
+      const n = (chapter?.name || '').toUpperCase();
+      if (n.includes('CONSTRUCTION') || n.includes('EQUATIONS') || n.includes('FACTOR') || n.includes('EXPONENTS') || n.includes('SQUARE ROOTS')) return 'flowchart';
+      if (n.includes('TRIANGLES') || n.includes('QUADRILATERALS') || n.includes('2D') || n.includes('3D') || n.includes('SYMMETRY') || n.includes('SETS')) return 'classification';
+      if (n.includes('NUMBERS') || n.includes('INTEGERS') || n.includes('ALGEBRA') || n.includes('POLYNOMIALS') || n.includes('CIRCLES')) return 'hierarchical';
+      return 'radial';
+    }
+
+    function getConceptMapBranches(selectedClass, chapter) {
+      const subs = (TEXTBOOK_SUBTOPICS[selectedClass] && TEXTBOOK_SUBTOPICS[selectedClass][chapter.unitNo]) || [];
+      const palette = [
+        { color: '#2563eb', bg: '#eff6ff' },
+        { color: '#0d9488', bg: '#f0fdfa' },
+        { color: '#7c3aed', bg: '#f5f3ff' },
+        { color: '#d97706', bg: '#fffbeb' },
+        { color: '#e11d48', bg: '#fff1f2' },
+        { color: '#059669', bg: '#ecfdf5' },
+        { color: '#4f46e5', bg: '#eef2ff' },
+        { color: '#c026d3', bg: '#fdf4ff' }
+      ];
+      if (subs.length > 0) {
+        return subs.map((sub, i) => {
+          const cleanTitle = sub.split('(')[0].trim();
+          const detail = sub.includes('(') ? sub.slice(sub.indexOf('(') + 1).replace(/\)$/, '') : 'Core textbook concept & properties';
+          return {
+            title: cleanTitle,
+            subtitle: `Concept ${i + 1}`,
+            color: palette[i % palette.length].color,
+            bg: palette[i % palette.length].bg,
+            items: [detail, `Exercise ${chapter.unitNo}.${Math.min(i + 1, subs.length)} & Do/Try This`]
+          };
+        });
+      }
+      return [
+        { title: 'Introduction & Prerequisites', subtitle: 'Concept 1', color: '#2563eb', bg: '#eff6ff', items: ['Recall prior ideas', 'Real-life context'] },
+        { title: 'Core Definitions & Rules', subtitle: 'Concept 2', color: '#0d9488', bg: '#f0fdfa', items: ['Key terms & symbols', 'Visual models'] },
+        { title: 'Worked Examples', subtitle: 'Concept 3', color: '#7c3aed', bg: '#f5f3ff', items: ['Step-by-step solving', 'Verification'] },
+        { title: 'Applications & Review', subtitle: 'Concept 4', color: '#d97706', bg: '#fffbeb', items: ['Word problems', 'Looking back'] }
+      ];
+    }
+
+    function buildDistribution(selectedClass, chapter, totalPeriods) {
+      const subs = (TEXTBOOK_SUBTOPICS[selectedClass] && TEXTBOOK_SUBTOPICS[selectedClass][chapter.unitNo]) || [];
+      if (subs.length > 0) {
+        const count = Math.min(subs.length, totalPeriods);
+        const base = Math.floor(totalPeriods / count);
+        let rem = totalPeriods - base * count;
+        return subs.slice(0, count).map(sub => {
+          const add = rem > 0 ? 1 : 0;
+          rem -= add;
+          return { subtopic: sub, periods: base + add };
+        });
+      }
+      return [{ subtopic: chapter.name, periods: totalPeriods }];
+    }
+
+    function buildPeriodPlans(selectedClass, chapter, totalPeriods) {
+      const subs = (TEXTBOOK_SUBTOPICS[selectedClass] && TEXTBOOK_SUBTOPICS[selectedClass][chapter.unitNo]) || [];
+      const prereqs = getChapterPrerequisites(selectedClass, chapter);
+      const plans = [];
+      for (let i = 1; i <= totalPeriods; i++) {
+        const subIdx = subs.length > 0 ? Math.min(subs.length - 1, Math.floor(((i - 1) / totalPeriods) * subs.length)) : 0;
+        const focus = subs[subIdx] || `${chapter.name} — Part ${i}`;
+        const exNum = `${chapter.unitNo}.${subIdx + 1}`;
+        plans.push({
+          period: i,
+          focus,
+          intro: `Introduce "${focus}" in ${chapter.name} using daily-life situations and visual prompts to connect prior understanding with today's concept.`,
+          prerequisites: `${prereqs.slice(0, 4).join(', ')}${i > 1 ? `, and recap of Period ${i - 1}` : ''}.`,
+          keyConcepts: `Definitions, mathematical symbols, rules, and core properties of "${focus}".`,
+          pedagogy: `Interactive explanation with ${chapter.tlm || 'charts & worksheets'}, Think-Pair-Share, textbook "Do This / Try This" tasks, and DIKSHA QR code video reinforcement.`,
+          problemSolving: `Textbook Worked Example for ${focus}:\n1. Read the problem carefully and identify given data.\n2. Recall the relevant property/formula.\n3. Solve step-by-step clearly on the board.\n4. Verify reasonableness and highlight the final answer.`,
+          activity: `Guided Practice: Students attempt selected problems from Exercise ${exNum} in pairs, compare intermediate steps, and explain one key takeaway.`,
+          assessment: `1. Oral check: State the key rule/definition taught in "${focus}".\n2. Short problem: Solve 1 direct question from Exercise ${exNum}.\n3. Application: Connect today's concept to a real-life example.`,
+          homework: `Complete remaining problems from Exercise ${exNum} (related to "${focus}") neatly in your notebook and scan the chapter DIKSHA QR code for extra practice.`
+        });
+      }
+      return plans;
+    }
+
+    function initData() {
+      const ch = getChapter();
+      const n = state.generatedPeriods || ch.officialPeriods || 10;
+      state.conceptMapType = getRecommendedConceptMapType(ch);
+      state.unitPlan = {
+        learningOutcomes: getChapterLearningOutcomes(state.selectedClass, ch),
+        prerequisites: getChapterPrerequisites(state.selectedClass, ch),
+        distribution: buildDistribution(state.selectedClass, ch, n),
+        tlm: ch.tlm || 'Charts, Geometry Box, Worksheets',
+        ictTools: 'Mathematics with AI, DIKSHA QR Videos, GeoGebra, IFP Panel',
+        references: `SCERT Telangana Class ${state.selectedClass} Mathematics Textbook (Unit ${ch.unitNo}: ${ch.name}), Teacher Handbook.`,
+        teacherReflection: '',
+        hmReflection: ''
+      };
+      state.lessonPlans = buildPeriodPlans(state.selectedClass, ch, n);
+    }
+
+    // ============================================================
+    // RENDERING FUNCTIONS
+    // ============================================================
+    function renderSidebar() {
+      const nav = document.getElementById('sidebar-nav');
+      const prof = document.getElementById('sidebar-profile');
+      if (!nav || !prof) return;
+      const items = [
+        { id: 'planner', label: 'Class & Chapter Setup' },
+        { id: 'unit-plan', label: 'Unit Plan (5 Pages)' },
+        { id: 'lesson-plans', label: `Period Plans (${state.generatedPeriods})` },
+        { id: 'profile', label: 'Teacher Profile' }
+      ];
+      nav.innerHTML = items.map(it => `
+        <button onclick="setTab('${it.id}')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${state.activeTab === it.id ? 'bg-gradient-to-r from-teal-500 to-indigo-500 text-white shadow-md' : 'text-indigo-100/80 hover:bg-white/10 hover:text-white'}">
+          ${it.label}
+        </button>
+      `).join('');
+      prof.innerHTML = `
+        <p class="text-[10px] uppercase tracking-wider text-teal-300 font-bold mb-0.5">Prepared by</p>
+        <p class="font-semibold text-white truncate">${escSvg(state.profile.name)}</p>
+        <p class="text-indigo-300">${escSvg(state.profile.designation)}</p>
+        <p class="text-teal-200 font-semibold mt-0.5">${escSvg(state.profile.phone)}</p>
+        <p class="text-indigo-300/80 mt-0.5">${escSvg(state.profile.schoolName)} • ${escSvg(state.profile.academicYear)}</p>
+      `;
+    }
+
+    function renderMain() {
+      const main = document.getElementById('main-content');
+      if (!main) return;
+      const ch = getChapter();
+      const chapterList = CHAPTER_DATA[state.selectedClass] || [];
+
+      if (state.activeTab === 'planner') {
+        main.innerHTML = `
+          <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+            <div>
+              <h2 class="text-xl font-bold text-indigo-950">SCERT Telangana Smart Academic Planner</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Select Class, Chapter, and Period count to generate a 5-Page Unit Plan (with chapter-specific Prerequisites & SVG Concept Map) and Period Plans.</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Step 1: Select Class</label>
+              <div class="grid grid-cols-5 gap-2">
+                ${['VI', 'VII', 'VIII', 'IX', 'X'].map(cls => `
+                  <button onclick="selectClass('${cls}')" class="py-2.5 rounded-xl font-bold text-sm border transition ${state.selectedClass === cls ? 'bg-indigo-600 text-white border-indigo-600 shadow' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-indigo-50'}">
+                    Class ${cls}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Step 2: Select Chapter / Unit</label>
+              <select onchange="selectUnit(this.value)" class="w-full p-3 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                ${chapterList.map(c => `<option value="${c.unitNo}" ${c.unitNo === ch.unitNo ? 'selected' : ''}>Unit ${c.unitNo}: ${c.name} (${c.month} — ${c.officialPeriods} Periods)</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-2">
+              <label class="block text-xs font-bold uppercase text-indigo-900">Step 3: Total Number of Periods</label>
+              <input type="number" min="1" step="1" value="${escSvg(state.periodInput)}" oninput="state.periodInput=this.value" class="w-full p-3 rounded-xl border border-indigo-300 bg-white text-base font-bold text-indigo-950 outline-none focus:ring-2 focus:ring-teal-500" />
+              <p class="text-xs text-indigo-700">Official Year Plan allotment for this unit: <b>${ch.officialPeriods} periods</b>.</p>
+            </div>
+
+            <button onclick="generatePlans()" class="w-full bg-gradient-to-r from-indigo-600 via-violet-600 to-teal-600 hover:opacity-95 text-white font-bold py-3.5 rounded-xl shadow-lg text-sm transition">
+              Generate 5-Page Unit Plan &amp; Period Plans
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.activeTab === 'profile') {
+        const fields = [
+          { key: 'name', label: 'Teacher Name' },
+          { key: 'designation', label: 'Designation' },
+          { key: 'phone', label: 'Mobile Number' },
+          { key: 'schoolName', label: 'School Name' },
+          { key: 'subject', label: 'Subject' },
+          { key: 'academicYear', label: 'Academic Year' }
+        ];
+        main.innerHTML = `
+          <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+            <div>
+              <h2 class="text-xl font-bold text-indigo-950">Teacher & School Profile</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Update your details below. Changes automatically appear in the sidebar, 5-Page Unit Plan, Period Plans, and Print/Word exports.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${fields.map(f => `
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">${f.label}</label>
+                  <input type="text" value="${escSvg(state.profile[f.key] || '')}" oninput="updateProfileField('${f.key}', this.value)" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none" />
+                </div>
+              `).join('')}
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button onclick="saveProfile()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow transition">Save & Update All Plans</button>
+              <button onclick="setTab('unit-plan')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-sm transition">View Unit Plan</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.activeTab === 'unit-plan') {
+        const branches = getConceptMapBranches(state.selectedClass, ch);
+        const prereqPalette = [
+          'bg-blue-50 border-blue-200 text-blue-950',
+          'bg-teal-50 border-teal-200 text-teal-950',
+          'bg-violet-50 border-violet-200 text-violet-950',
+          'bg-amber-50 border-amber-200 text-amber-950',
+          'bg-rose-50 border-rose-200 text-rose-950',
+          'bg-emerald-50 border-emerald-200 text-emerald-950',
+          'bg-indigo-50 border-indigo-200 text-indigo-950',
+          'bg-fuchsia-50 border-fuchsia-200 text-fuchsia-950'
+        ];
+        main.innerHTML = `
+          <div class="max-w-5xl mx-auto space-y-6">
+            <div class="flex flex-wrap justify-between items-center gap-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm no-print">
+              <div>
+                <h2 class="font-bold text-indigo-950">Class ${state.selectedClass} • Unit ${ch.unitNo}: ${ch.name}</h2>
+                <p class="text-xs text-slate-500">All Prerequisites & Reflections are editable directly below.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="downloadConceptMapSvg()" class="bg-violet-600 hover:bg-violet-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">Download Map (SVG)</button>
+                <button onclick="exportUnitPlanWord()" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">Export Word (.doc)</button>
+                <button onclick="printUnitPlan()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">Print / Save PDF</button>
+              </div>
+            </div>
+
+            <!-- PAGE 1: Basic Info, Learning Outcomes & Editable Prerequisites -->
+            <div class="doc-page border-2 border-indigo-500">
+              <div class="flex justify-between items-center border-b-2 border-indigo-200 pb-3 mb-4">
+                <div>
+                  <span class="inline-block bg-indigo-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">PAGE 1 OF 5 • UNIT PLAN (${escSvg(state.profile.academicYear)})</span>
+                  <h2 class="text-xl font-extrabold text-indigo-950 mt-1">${ch.unitNo}. ${ch.name}</h2>
+                </div>
+                <div class="text-right text-xs text-slate-600">
+                  <div class="font-bold text-indigo-800">Class ${state.selectedClass} • ${state.generatedPeriods} Periods</div>
+                  <div>${escSvg(state.profile.schoolName)}</div>
+                </div>
+              </div>
+
+              <!-- Teacher & School Details Table -->
+              <table class="w-full border-collapse text-sm sm:text-base mb-5">
+                <tbody>
+                  <tr class="bg-indigo-50/70">
+                    <td class="border border-slate-300 p-2.5"><b>Class:</b> ${state.selectedClass}</td>
+                    <td class="border border-slate-300 p-2.5"><b>Subject:</b> ${escSvg(state.profile.subject)}</td>
+                    <td class="border border-slate-300 p-2.5"><b>Academic Year:</b> ${escSvg(state.profile.academicYear)}</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-300 p-2.5"><b>Teacher Name:</b> ${escSvg(state.profile.name)}</td>
+                    <td class="border border-slate-300 p-2.5"><b>Designation:</b> ${escSvg(state.profile.designation)}</td>
+                    <td class="border border-slate-300 p-2.5"><b>School Name:</b> ${escSvg(state.profile.schoolName)}</td>
+                  </tr>
+                  <tr class="bg-slate-50">
+                    <td colspan="2" class="border border-slate-300 p-2.5"><b>Name of the Unit:</b> ${ch.unitNo}. ${ch.name}</td>
+                    <td class="border border-slate-300 p-2.5 bg-emerald-50 text-emerald-900"><b>Periods Allotted:</b> ${state.generatedPeriods}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-xl mb-5">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                  <h3 class="font-bold text-blue-950 text-base">Learning Outcomes (The Learner):</h3>
+                  <button onclick="addLearningOutcome()" class="no-print text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg">+ Add Outcome</button>
+                </div>
+                <textarea rows="9" oninput="state.unitPlan.learningOutcomes=this.value" class="w-full bg-white/80 border border-blue-200 rounded-lg p-3 text-base text-slate-800 leading-relaxed outline-none">${state.unitPlan.learningOutcomes}</textarea>
+              </div>
+
+              <div>
+                <div class="flex justify-between items-center mb-2">
+                  <h3 class="font-bold text-teal-900 text-base">Prerequisites (Chapter-Specific — Click any box to edit):</h3>
+                  <button onclick="addPrerequisite()" class="no-print text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white px-3 py-1.5 rounded-lg">+ Add Prerequisite</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                  ${state.unitPlan.prerequisites.map((p, idx) => `
+                    <div class="relative rounded-xl border p-3 flex flex-col justify-between ${prereqPalette[idx % prereqPalette.length]}">
+                      <span class="block text-xs font-bold opacity-60 mb-1">PREREQUISITE ${idx + 1}</span>
+                      <textarea rows="2" oninput="updatePrerequisite(${idx}, this.value)" class="w-full bg-transparent font-bold text-sm leading-snug whitespace-normal break-words resize-none outline-none pr-4">${escSvg(p)}</textarea>
+                      ${state.unitPlan.prerequisites.length > 1 ? `<button onclick="removePrerequisite(${idx})" title="Remove" class="no-print absolute top-2 right-2 text-sm opacity-50 hover:opacity-100 font-bold">×</button>` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- PAGE 2: Period Distribution Table -->
+            <div class="doc-page border-2 border-teal-500 page-break">
+              <span class="inline-block bg-teal-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full mb-1">PAGE 2 OF 5 • PERIOD DISTRIBUTION</span>
+              <h2 class="text-xl font-extrabold text-teal-950 mb-3">Period Allotment (${state.generatedPeriods} Periods)</h2>
+              <table class="w-full border-collapse text-base">
+                <thead>
+                  <tr class="bg-indigo-950 text-white">
+                    <th class="border border-indigo-900 p-3 text-left">Sub-Topics / Concepts Covered</th>
+                    <th class="border border-indigo-900 p-3 text-center w-36">No. of Periods</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${state.unitPlan.distribution.map((r, i) => `
+                    <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
+                      <td class="border border-slate-300 p-3 font-medium text-slate-800">${r.subtopic}</td>
+                      <td class="border border-slate-300 p-3 text-center font-bold text-teal-700">${r.periods}</td>
+                    </tr>
+                  `).join('')}
+                  <tr class="bg-teal-100 font-bold text-teal-950">
+                    <td class="border border-teal-400 p-3 text-right">TOTAL PERIODS</td>
+                    <td class="border border-teal-400 p-3 text-center">${state.generatedPeriods}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- PAGE 3: Interactive Visual SVG Concept Map / Mind Map -->
+            <div class="doc-page border-2 border-violet-500 page-break">
+              <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                <div>
+                  <span class="inline-block bg-violet-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">PAGE 3 OF 5 • CONCEPT / MIND MAP</span>
+                  <h2 class="text-xl font-extrabold text-violet-950 mt-0.5">Visual Concept Map (${branches.length} Chapter Concepts Covered)</h2>
+                </div>
+                <div class="flex flex-wrap gap-1.5 no-print">
+                  ${[
+                    { id: 'radial', label: 'Radial Mind Map' },
+                    { id: 'hierarchical', label: 'Hierarchical Tree' },
+                    { id: 'flowchart', label: 'Flowchart' },
+                    { id: 'classification', label: 'Classification' }
+                  ].map(t => `<button onclick="setConceptMap('${t.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${state.conceptMapType === t.id ? 'bg-violet-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-violet-100'}">${t.label}</button>`).join('')}
+                </div>
+              </div>
+
+              <!-- True SVG Diagram -->
+              <div class="overflow-x-auto mb-4">
+                ${renderConceptMapSvg(ch, branches, state.conceptMapType)}
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+                <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200"><b class="text-blue-900">Required TLM:</b> ${state.unitPlan.tlm}</div>
+                <div class="p-3.5 rounded-xl bg-violet-50 border border-violet-200"><b class="text-violet-900">ICT Tools:</b> ${state.unitPlan.ictTools}</div>
+                <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200"><b class="text-teal-900">References:</b> ${state.unitPlan.references}</div>
+              </div>
+            </div>
+
+            <!-- PAGE 4 & 5: Reflections -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 page-break">
+              <div class="doc-page border-2 border-amber-500 mb-0 flex flex-col justify-between">
+                <div>
+                  <span class="inline-block bg-amber-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full mb-1">PAGE 4 OF 5</span>
+                  <h3 class="font-bold text-lg text-amber-950 mb-2">Teacher's Reflections</h3>
+                  <textarea rows="5" oninput="state.unitPlan.teacherReflection=this.value" placeholder="Write reflections on teaching-learning process..." class="w-full bg-amber-50/70 border border-amber-200 rounded-xl p-3 text-base">${state.unitPlan.teacherReflection}</textarea>
+                </div>
+                <div class="mt-6 pt-3 border-t border-amber-300 flex justify-between text-sm text-slate-700">
+                  <div><b>Signature of the Teacher</b><br/>${escSvg(state.profile.name)} (${escSvg(state.profile.designation)})</div>
+                  <div class="text-right"><b>Date</b><br/>____ / ____ / ______</div>
+                </div>
+              </div>
+              <div class="doc-page border-2 border-emerald-500 mb-0 flex flex-col justify-between">
+                <div>
+                  <span class="inline-block bg-emerald-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full mb-1">PAGE 5 OF 5</span>
+                  <h3 class="font-bold text-lg text-emerald-950 mb-2">Headmaster / Principal's Remarks</h3>
+                  <textarea rows="5" oninput="state.unitPlan.hmReflection=this.value" placeholder="Observations & suggestions..." class="w-full bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 text-base">${state.unitPlan.hmReflection}</textarea>
+                </div>
+                <div class="mt-6 pt-3 border-t border-emerald-300 flex justify-between text-sm text-slate-700">
+                  <div><b>Signature of the Headmaster / Principal</b><br/>${escSvg(state.profile.schoolName)}</div>
+                  <div class="text-right"><b>Date & Seal</b><br/>____ / ____ / ______</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const p = state.lessonPlans[state.selectedPeriodIdx] || state.lessonPlans[0];
+      main.innerHTML = `
+        <div class="max-w-5xl mx-auto space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm no-print">
+            <div>
+              <h2 class="font-bold text-lg text-indigo-950">Period Plans • Class ${state.selectedClass} • Unit ${ch.unitNo}: ${ch.name}</h2>
+              <p class="text-sm text-slate-500">${escSvg(state.profile.name)} • ${escSvg(state.profile.schoolName)}</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="printPeriodPlan(false)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">Print Period ${p.period} PDF</button>
+              <button onclick="printPeriodPlan(true)" class="bg-violet-600 hover:bg-violet-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">Print All ${state.generatedPeriods} PDF</button>
+              <button onclick="exportAllPeriodsWord()" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">Export All Word (.doc)</button>
+            </div>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto pb-1 no-print">
+            ${state.lessonPlans.map((lp, idx) => `<button onclick="selectPeriod(${idx})" class="px-4 py-2 rounded-xl text-sm font-bold shrink-0 ${idx === state.selectedPeriodIdx ? 'bg-indigo-600 text-white shadow' : 'bg-white text-slate-700 border'}">Period ${lp.period}</button>`).join('')}
+          </div>
+
+          <div class="doc-page border-2 border-indigo-500 space-y-4">
+            <div class="bg-gradient-to-r from-indigo-700 via-violet-600 to-teal-600 text-white p-5 rounded-xl">
+              <div class="flex flex-wrap justify-between items-center gap-2 text-sm font-bold opacity-90">
+                <span>MATHEMATICS WITH AI • CLASS ${state.selectedClass} • ${escSvg(state.profile.academicYear)}</span>
+                <span class="bg-white/20 px-3 py-0.5 rounded-full">PERIOD ${p.period} OF ${state.generatedPeriods}</span>
+              </div>
+              <h2 class="text-2xl font-extrabold mt-1">Unit ${ch.unitNo}. ${ch.name}</h2>
+              <p class="text-base text-indigo-100 mt-0.5"><b>Focus:</b> ${p.focus}</p>
+            </div>
+
+            <table class="w-full border-collapse text-sm sm:text-base">
+              <tbody>
+                <tr class="bg-slate-50">
+                  <td class="border border-slate-300 p-2.5"><b>Teacher Name:</b> ${escSvg(state.profile.name)}</td>
+                  <td class="border border-slate-300 p-2.5"><b>Designation:</b> ${escSvg(state.profile.designation)}</td>
+                  <td class="border border-slate-300 p-2.5"><b>School Name:</b> ${escSvg(state.profile.schoolName)}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="space-y-3 text-base">
+              <div class="bg-blue-50 border-l-4 border-blue-600 p-3.5 rounded-r-xl"><b class="text-blue-900">1. Introduction:</b> ${p.intro}</div>
+              <div class="bg-teal-50 border-l-4 border-teal-600 p-3.5 rounded-r-xl"><b class="text-teal-900">2. Prerequisites:</b> ${p.prerequisites}</div>
+              <div class="bg-violet-50 border-l-4 border-violet-600 p-3.5 rounded-r-xl"><b class="text-violet-900">3. Key Concepts & Symbols:</b> ${p.keyConcepts}</div>
+              <div class="bg-amber-50 border-l-4 border-amber-500 p-3.5 rounded-r-xl"><b class="text-amber-900">4. Pedagogy & Strategies:</b> ${p.pedagogy}</div>
+              <div class="bg-emerald-50 border-l-4 border-emerald-600 p-3.5 rounded-r-xl whitespace-pre-line"><b class="text-emerald-900">5. Worked Example:</b>\n${p.problemSolving}</div>
+              <div class="bg-pink-50 border-l-4 border-pink-600 p-3.5 rounded-r-xl"><b class="text-pink-900">6. Guided Activity:</b> ${p.activity}</div>
+              <div class="bg-indigo-50 border-l-4 border-indigo-600 p-3.5 rounded-r-xl whitespace-pre-line"><b class="text-indigo-900">7. Assessment / Recapitulation:</b>\n${p.assessment}</div>
+              <div class="bg-rose-50 border-l-4 border-rose-600 p-3.5 rounded-r-xl"><b class="text-rose-900">8. Homework:</b> ${p.homework}</div>
+              <div class="bg-sky-50 border-l-4 border-sky-600 p-3.5 rounded-r-xl"><b class="text-sky-900">9. TLM & ICT Tools:</b> ${state.unitPlan.tlm} | ${state.unitPlan.ictTools}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // PRINT / SAVE PDF & WORD EXPORT FUNCTIONS
+    // ============================================================
+    function buildUnitPlanExportHtml() {
+      const ch = getChapter();
+      const branches = getConceptMapBranches(state.selectedClass, ch);
+      const svgMarkup = renderConceptMapSvg(ch, branches, state.conceptMapType);
+      const p = state.profile;
+      const up = state.unitPlan;
+
+      return `
+        <div class="doc-page" style="border:2px solid #4f46e5;padding:22px;border-radius:10px;margin-bottom:18px;">
+          <div style="display:flex;justify-content:space-between;border-bottom:2px solid #c7d2fe;padding-bottom:10px;margin-bottom:14px;">
+            <div>
+              <div style="font-size:14px;font-weight:bold;color:#4f46e5;">PAGE 1 OF 5 • UNIT PLAN (${escSvg(p.academicYear)})</div>
+              <div style="font-size:26px;font-weight:800;color:#1e1b4b;">${ch.unitNo}. ${ch.name}</div>
+            </div>
+            <div style="text-align:right;font-size:15px;color:#475569;">
+              <b>Class ${state.selectedClass} • ${state.generatedPeriods} Periods</b><br/>${escSvg(p.schoolName)}
+            </div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:16px;margin-bottom:16px;">
+            <tr style="background:#eef2ff;">
+              <td style="border:1px solid #94a3b8;padding:9px;"><b>Class:</b> ${state.selectedClass}</td>
+              <td style="border:1px solid #94a3b8;padding:9px;"><b>Subject:</b> ${escSvg(p.subject)}</td>
+              <td style="border:1px solid #94a3b8;padding:9px;"><b>Academic Year:</b> ${escSvg(p.academicYear)}</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #94a3b8;padding:9px;"><b>Teacher Name:</b> ${escSvg(p.name)}</td>
+              <td style="border:1px solid #94a3b8;padding:9px;"><b>Designation:</b> ${escSvg(p.designation)}</td>
+              <td style="border:1px solid #94a3b8;padding:9px;"><b>School Name:</b> ${escSvg(p.schoolName)}</td>
+            </tr>
+            <tr style="background:#f8fafc;">
+              <td colspan="2" style="border:1px solid #94a3b8;padding:9px;"><b>Unit Name:</b> ${ch.unitNo}. ${ch.name}</td>
+              <td style="border:1px solid #94a3b8;padding:9px;background:#ecfdf5;"><b>Periods Allotted:</b> ${state.generatedPeriods}</td>
+            </tr>
+          </table>
+          <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:14px 16px;margin-bottom:16px;">
+            <div style="font-weight:bold;color:#1e3a8a;margin-bottom:8px;font-size:18px;">Learning Outcomes (The Learner):</div>
+            <div style="font-size:16.5px;line-height:1.7;white-space:pre-line;">${escSvg(up.learningOutcomes)}</div>
+          </div>
+          <div style="font-weight:bold;color:#0f766e;margin-bottom:8px;font-size:18px;">Prerequisites:</div>
+          <table style="width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed;">
+            ${Array.from({ length: Math.ceil(up.prerequisites.length / 4) }, (_, rowIdx) => {
+              const rowItems = up.prerequisites.slice(rowIdx * 4, rowIdx * 4 + 4);
+              const bg = rowIdx % 2 === 0 ? '#f0fdfa' : '#eff6ff';
+              return `<tr>${rowItems.map(item => `<td style="border:1px solid #94a3b8;padding:11px 8px;text-align:center;vertical-align:middle;font-weight:bold;background:${bg};word-wrap:break-word;overflow-wrap:break-word;white-space:normal;line-height:1.45;">${escSvg(item)}</td>`).join('')}</tr>`;
+            }).join('')}
+          </table>
+        </div>
+
+        <div class="page-break"></div>
+        <div class="doc-page" style="border:2px solid #0d9488;padding:22px;border-radius:10px;margin-bottom:18px;">
+          <div style="font-size:14px;font-weight:bold;color:#0d9488;">PAGE 2 OF 5 • PERIOD DISTRIBUTION</div>
+          <h3 style="margin:6px 0 14px 0;color:#134e4a;font-size:24px;">Period Allotment (${state.generatedPeriods} Periods) — ${ch.unitNo}. ${ch.name}</h3>
+          <table style="width:100%;border-collapse:collapse;font-size:16.5px;">
+            <thead>
+              <tr style="background:#312e81;color:#fff;">
+                <th style="border:1px solid #312e81;padding:11px;text-align:left;">Sub-Topics / Concepts Covered</th>
+                <th style="border:1px solid #312e81;padding:11px;text-align:center;width:150px;">No. of Periods</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${up.distribution.map((r, i) => `
+                <tr style="background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+                  <td style="border:1px solid #94a3b8;padding:11px;">${escSvg(r.subtopic)}</td>
+                  <td style="border:1px solid #94a3b8;padding:11px;text-align:center;font-weight:bold;color:#0f766e;">${r.periods}</td>
+                </tr>
+              `).join('')}
+              <tr style="background:#ccfbf1;font-weight:bold;">
+                <td style="border:1px solid #0d9488;padding:11px;text-align:right;">TOTAL PERIODS</td>
+                <td style="border:1px solid #0d9488;padding:11px;text-align:center;">${state.generatedPeriods}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="page-break"></div>
+        <div class="doc-page" style="border:2px solid #7c3aed;padding:22px;border-radius:10px;margin-bottom:18px;">
+          <div style="font-size:14px;font-weight:bold;color:#7c3aed;">PAGE 3 OF 5 • CONCEPT / MIND MAP</div>
+          <h3 style="margin:6px 0 12px 0;color:#4c1d95;font-size:24px;">Concept Map: ${ch.unitNo}. ${ch.name}</h3>
+          <div style="margin-bottom:14px;">${svgMarkup}</div>
+          <table style="width:100%;border-collapse:collapse;font-size:15.5px;">
+            <tr><td style="border:1px solid #94a3b8;padding:10px;background:#eff6ff;width:24%;"><b>Required TLM</b></td><td style="border:1px solid #94a3b8;padding:10px;">${escSvg(up.tlm)}</td></tr>
+            <tr><td style="border:1px solid #94a3b8;padding:10px;background:#f5f3ff;"><b>ICT Tools</b></td><td style="border:1px solid #94a3b8;padding:10px;">${escSvg(up.ictTools)}</td></tr>
+            <tr><td style="border:1px solid #94a3b8;padding:10px;background:#f0fdfa;"><b>References</b></td><td style="border:1px solid #94a3b8;padding:10px;">${escSvg(up.references)}</td></tr>
+          </table>
+        </div>
+
+        <div class="page-break"></div>
+        <div class="doc-page" style="border:2px solid #d97706;padding:22px;border-radius:10px;margin-bottom:18px;">
+          <div style="font-size:14px;font-weight:bold;color:#d97706;">PAGE 4 OF 5 • TEACHER'S REFLECTIONS</div>
+          <div style="border:1.5px solid #fcd34d;background:#fffbeb;min-height:190px;padding:16px;margin-top:10px;font-size:16.5px;line-height:1.7;white-space:pre-line;">${escSvg(up.teacherReflection || ' ')}</div>
+          <div style="display:flex;justify-content:space-between;margin-top:38px;padding-top:10px;border-top:1px solid #94a3b8;font-size:15.5px;">
+            <div><b>Signature of the Teacher</b><br/>${escSvg(p.name)} (${escSvg(p.designation)})</div>
+            <div style="text-align:right;"><b>Date</b><br/>____ / ____ / ________</div>
+          </div>
+        </div>
+
+        <div class="doc-page" style="border:2px solid #059669;padding:22px;border-radius:10px;">
+          <div style="font-size:14px;font-weight:bold;color:#059669;">PAGE 5 OF 5 • HEADMASTER / PRINCIPAL'S REMARKS</div>
+          <div style="border:1.5px solid #6ee7b7;background:#ecfdf5;min-height:190px;padding:16px;margin-top:10px;font-size:16.5px;line-height:1.7;white-space:pre-line;">${escSvg(up.hmReflection || ' ')}</div>
+          <div style="display:flex;justify-content:space-between;margin-top:38px;padding-top:10px;border-top:1px solid #94a3b8;font-size:15.5px;">
+            <div><b>Signature of the Headmaster / Principal</b><br/>${escSvg(p.schoolName)}</div>
+            <div style="text-align:right;"><b>Date & Seal</b><br/>____ / ____ / ________</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildPeriodPlanExportHtml(plan) {
+      const ch = getChapter();
+      const p = state.profile;
+      const box = (title, text, bg, border) =>
+        `<div style="border-left:4px solid ${border};background:${bg};padding:12px 15px;margin-bottom:11px;font-size:16.5px;line-height:1.65;white-space:pre-line;"><b>${title}</b><br/>${escSvg(text)}</div>`;
+      return `
+        <div class="doc-page" style="border:2px solid #4f46e5;padding:20px;border-radius:10px;margin-bottom:16px;">
+          <div style="background:#312e81;color:#fff;padding:15px 18px;border-radius:8px;margin-bottom:14px;">
+            <div style="font-size:14px;font-weight:bold;">MATHEMATICS WITH AI • CLASS ${state.selectedClass} • ${escSvg(p.academicYear)} • PERIOD ${plan.period} OF ${state.generatedPeriods}</div>
+            <div style="font-size:24px;font-weight:800;margin-top:4px;">Unit ${ch.unitNo}. ${ch.name}</div>
+            <div style="font-size:16.5px;margin-top:4px;"><b>Focus:</b> ${escSvg(plan.focus)}</div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:15.5px;margin-bottom:14px;">
+            <tr style="background:#f8fafc;">
+              <td style="border:1px solid #94a3b8;padding:9px;"><b>Teacher Name:</b> ${escSvg(p.name)}</td>
+              <td style="border:1px solid #94a3b8;padding:9px;"><b>Designation:</b> ${escSvg(p.designation)}</td>
+              <td style="border:1px solid #94a3b8;padding:9px;"><b>School Name:</b> ${escSvg(p.schoolName)}</td>
+            </tr>
+          </table>
+          ${box('1. Introduction:', plan.intro, '#eff6ff', '#2563eb')}
+          ${box('2. Prerequisites:', plan.prerequisites, '#f0fdfa', '#0d9488')}
+          ${box('3. Key Concepts & Symbols:', plan.keyConcepts, '#f5f3ff', '#7c3aed')}
+          ${box('4. Pedagogy & Strategies:', plan.pedagogy, '#fffbeb', '#d97706')}
+          ${box('5. Worked Example:', plan.problemSolving, '#ecfdf5', '#059669')}
+          ${box('6. Guided Activity:', plan.activity, '#fdf2f8', '#db2777')}
+          ${box('7. Assessment / Recapitulation:', plan.assessment, '#eef2ff', '#4f46e5')}
+          ${box('8. Homework:', plan.homework, '#fff1f2', '#e11d48')}
+          ${box('9. TLM & ICT Tools:', `${state.unitPlan.tlm} | ${state.unitPlan.ictTools}`, '#f0f9ff', '#0284c7')}
+        </div>
+      `;
+    }
+
+    function openPrintWindow(title, bodyHtml) {
+      const fullHtml = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>${escSvg(title)}</title>
+  <style>
+    @page { size: A4 portrait; margin: 12mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 16.5px; margin: 0; padding: 14px; background: #e2e8f0; color: #0f172a; }
+    .doc-page { max-width: 210mm; margin: 0 auto 14px auto; background: #fff; }
+    .page-break { page-break-before: always; break-before: page; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="max-width:210mm;margin:0 auto 12px auto;background:#312e81;color:#fff;padding:10px 14px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+    <span><b>${escSvg(title)}</b> — Enable "Background graphics" in Print dialog for colours.</span>
+    <button onclick="window.print()" style="background:#14b8a6;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-weight:bold;cursor:pointer;">Print / Save as PDF</button>
+  </div>
+  ${bodyHtml}
+</body>
+</html>`;
+      try {
+        const win = window.open('', '_blank', 'width=960,height=760');
+        if (win && win.document) {
+          win.document.open();
+          win.document.write(fullHtml);
+          win.document.close();
+          setTimeout(() => {
+            try { win.focus(); win.print(); } catch (e) {}
+          }, 400);
+          return;
+        }
+      } catch (e) {
+        // Fallback below if popup is blocked inside sandboxed iframe
+      }
+
+      // Reliable in-page print fallback using dedicated #print-root container
+      const printRoot = document.getElementById('print-root');
+      if (printRoot) {
+        printRoot.innerHTML = bodyHtml;
+        document.body.classList.add('printing-custom');
+        const cleanup = () => {
+          document.body.classList.remove('printing-custom');
+          printRoot.innerHTML = '';
+          window.removeEventListener('afterprint', cleanup);
+        };
+        window.addEventListener('afterprint', cleanup);
+        setTimeout(() => {
+          try {
+            window.print();
+            showToast('Print dialog triggered. Tip: Use "Export Word (.doc)" if your preview blocks printing.');
+          } catch (e) {
+            cleanup();
+            downloadHtmlFile(title.replace(/[^a-z0-9]+/gi, '_'), title, bodyHtml);
+          }
+          setTimeout(cleanup, 2000);
+        }, 120);
+      }
+    }
+
+    function downloadHtmlFile(filename, title, bodyHtml) {
+      const fullHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escSvg(title)}</title>
+  <style>
+    @page { size: A4 portrait; margin: 12mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 16px; background: #e2e8f0; color: #0f172a; }
+    .doc-page { max-width: 210mm; margin: 0 auto 16px auto; background: #fff; }
+    .page-break { page-break-before: always; break-before: page; }
+    @media print { body { background: #fff; padding: 0; } .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="max-width:210mm;margin:0 auto 12px auto;background:#312e81;color:#fff;padding:10px 14px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+    <span><b>${escSvg(title)}</b> — Click Print / Save as PDF</span>
+    <button onclick="window.print()" style="background:#14b8a6;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-weight:bold;cursor:pointer;">Print / Save as PDF</button>
+  </div>
+  ${bodyHtml}
+</body>
+</html>`;
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${filename}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`${filename}.html downloaded! Open it in your browser and press Ctrl+P to Save as PDF.`);
+    }
+
+    function downloadWordDoc(filename, title, bodyHtml) {
+      const wordHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head><meta charset="utf-8" /><title>${escSvg(title)}</title>
+<style>body { font-family: Calibri, Arial, sans-serif; font-size: 13.5pt; } .page-break { page-break-before: always; }</style>
+</head><body>${bodyHtml}</body></html>`;
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${filename}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`${filename}.doc downloaded!`);
+    }
+
+    function printUnitPlan() {
+      const ch = getChapter();
+      openPrintWindow(`Unit Plan - Class ${state.selectedClass} Unit ${ch.unitNo}`, buildUnitPlanExportHtml());
+    }
+
+    function exportUnitPlanWord() {
+      const ch = getChapter();
+      downloadWordDoc(`Unit_Plan_Class_${state.selectedClass}_Unit_${ch.unitNo}`, `Unit Plan - ${ch.name}`, buildUnitPlanExportHtml());
+    }
+
+    function exportUnitPlanHtml() {
+      const ch = getChapter();
+      downloadHtmlFile(`Unit_Plan_Class_${state.selectedClass}_Unit_${ch.unitNo}`, `Unit Plan - Class ${state.selectedClass} Unit ${ch.unitNo}`, buildUnitPlanExportHtml());
+    }
+
+    function printPeriodPlan(all) {
+      const ch = getChapter();
+      if (all) {
+        const html = state.lessonPlans.map((lp, i) => `${i > 0 ? '<div class="page-break"></div>' : ''}${buildPeriodPlanExportHtml(lp)}`).join('');
+        openPrintWindow(`All Period Plans - Class ${state.selectedClass} Unit ${ch.unitNo}`, html);
+      } else {
+        const p = state.lessonPlans[state.selectedPeriodIdx] || state.lessonPlans[0];
+        openPrintWindow(`Period ${p.period} - Class ${state.selectedClass} Unit ${ch.unitNo}`, buildPeriodPlanExportHtml(p));
+      }
+    }
+
+    function exportAllPeriodsWord() {
+      const ch = getChapter();
+      const html = state.lessonPlans.map((lp, i) => `${i > 0 ? '<div class="page-break"></div>' : ''}${buildPeriodPlanExportHtml(lp)}`).join('');
+      downloadWordDoc(`Period_Plans_Class_${state.selectedClass}_Unit_${ch.unitNo}`, `Period Plans - ${ch.name}`, html);
+    }
+
+    function exportAllPeriodsHtml() {
+      const ch = getChapter();
+      const html = state.lessonPlans.map((lp, i) => `${i > 0 ? '<div class="page-break"></div>' : ''}${buildPeriodPlanExportHtml(lp)}`).join('');
+      downloadHtmlFile(`Period_Plans_Class_${state.selectedClass}_Unit_${ch.unitNo}`, `All Period Plans - Class ${state.selectedClass} Unit ${ch.unitNo}`, html);
+    }
+
+    // ============================================================
+    // ACTIONS
+    // ============================================================
+    function setTab(tab) { state.activeTab = tab; renderSidebar(); renderMain(); }
+    function updateProfileField(key, val) {
+      state.profile[key] = val;
+      renderSidebar();
+    }
+    function saveProfile() {
+      renderSidebar();
+      showToast('Teacher & School details updated across all plans!');
+    }
+    function selectClass(cls) {
+      state.selectedClass = cls;
+      const first = CHAPTER_DATA[cls][0];
+      state.selectedUnitNo = first.unitNo;
+      state.periodInput = String(first.officialPeriods);
+      renderMain();
+    }
+    function selectUnit(no) {
+      state.selectedUnitNo = Number(no);
+      const ch = getChapter();
+      state.periodInput = String(ch.officialPeriods);
+      renderMain();
+    }
+    function selectPeriod(idx) { state.selectedPeriodIdx = idx; renderMain(); }
+    function setConceptMap(type) { state.conceptMapType = type; renderMain(); }
+    function updatePrerequisite(idx, val) {
+      if (state.unitPlan && state.unitPlan.prerequisites) {
+        state.unitPlan.prerequisites[idx] = val;
+      }
+    }
+    function addLearningOutcome() {
+      if (!state.unitPlan) return;
+      const cur = (state.unitPlan.learningOutcomes || '').trim();
+      state.unitPlan.learningOutcomes = cur ? `${cur}\n• ` : '• ';
+      renderMain();
+      showToast('Added a new bullet line under Learning Outcomes!');
+    }
+    function addPrerequisite() {
+      if (!state.unitPlan) return;
+      state.unitPlan.prerequisites.push('New Prerequisite');
+      renderMain();
+    }
+    function removePrerequisite(idx) {
+      if (!state.unitPlan || state.unitPlan.prerequisites.length <= 1) return;
+      state.unitPlan.prerequisites.splice(idx, 1);
+      renderMain();
+    }
+    function generatePlans() {
+      const n = parseInt(state.periodInput, 10);
+      if (!n || n <= 0) return showToast('Please enter a valid positive number of periods.');
+      state.generatedPeriods = n;
+      state.selectedPeriodIdx = 0;
+      initData();
+      state.activeTab = 'unit-plan';
+      renderSidebar();
+      renderMain();
+      showToast(`Generated Unit Plan & ${n} Period Plans!`);
+    }
+
+    // Initialize App
+    initData();
+    renderSidebar();
+    renderMain();
+  </script>
+</body>
+</html>

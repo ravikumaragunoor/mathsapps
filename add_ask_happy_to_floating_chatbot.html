@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HAPPY – Mathematics AI Companion | Mathematics With AI</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet" />
+  
+  <!-- KaTeX for Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --font-display: 'Baloo 2', 'Inter', sans-serif;
+      --font-body: 'Inter', 'Noto Sans Telugu', sans-serif;
+      --font-chalk: 'Caveat', cursive;
+    }
+    body {
+      font-family: var(--font-body);
+      background: #f0f4f8;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+    .font-chalk {
+      font-family: var(--font-chalk);
+    }
+    .blackboard {
+      background: radial-gradient(circle at 50% 30%, #244734 0%, #162e21 100%);
+      border: 10px solid #7c4d25;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.5), 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .tab-active {
+      background-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .seg-active {
+      background-color: #1e293b;
+      color: #ffffff;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .typing-dot {
+      animation: bounce 1.4s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+    @keyframes happy-float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes happy-blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.15); }
+    }
+    @keyframes happy-dot-pulse {
+      0%, 80%, 100% { opacity: 0.35; transform: scale(0.85); }
+      40% { opacity: 1; transform: scale(1.1); }
+    }
+    .happy-float {
+      animation: happy-float 3.2s ease-in-out infinite;
+    }
+    .happy-eyes {
+      transform-origin: center 54px;
+      animation: happy-blink 4.5s infinite;
+    }
+    .happy-dot {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: happy-dot-pulse 1.5s infinite ease-in-out;
+    }
+    .happy-dot-2 { animation-delay: 0.2s; }
+    .happy-dot-3 { animation-delay: 0.4s; }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- SVG Robot Mascot -->
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-100 to-cyan-200 border border-sky-300 flex items-center justify-center shadow-md shrink-0">
+          <svg viewBox="0 0 120 120" class="w-11 h-11" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="hHead" cx="40%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#c9eef5"/>
+                <stop offset="60%" stop-color="#8ec7d6"/>
+                <stop offset="100%" stop-color="#5d99aa"/>
+              </radialGradient>
+              <radialGradient id="hBody" cx="35%" cy="30%" r="75%">
+                <stop offset="0%" stop-color="#bde8f2"/>
+                <stop offset="65%" stop-color="#7eb9c9"/>
+                <stop offset="100%" stop-color="#4e8595"/>
+              </radialGradient>
+            </defs>
+            <g transform="rotate(8 60 60)">
+              <rect x="57" y="14" width="4" height="16" rx="2" fill="#7eb9c9"/>
+              <circle cx="59" cy="12" r="4.5" fill="#9fd4e2"/>
+              <rect x="44" y="25" width="30" height="8" rx="4" fill="#6ea9b9"/>
+              <ellipse cx="59" cy="54" rx="34" ry="26" fill="url(#hHead)"/>
+              <rect x="33" y="42" width="52" height="28" rx="14" fill="#06121b"/>
+              <path d="M40 56 C40 48, 54 48, 54 56 Z" fill="#98f7ff"/>
+              <path d="M64 56 C64 48, 78 48, 78 56 Z" fill="#98f7ff"/>
+              <path d="M51 60 Q59 69 67 60 Q59 64 51 60 Z" fill="#98f7ff"/>
+              <ellipse cx="54" cy="92" rx="18" ry="16" fill="url(#hBody)"/>
+              <path d="M36 86 Q28 96 34 106" stroke="#5d99aa" stroke-width="8" stroke-linecap="round" fill="none"/>
+              <path d="M70 90 Q86 92 94 82" stroke="#8ec7d6" stroke-width="8" stroke-linecap="round" fill="none"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold tracking-widest text-blue-600 uppercase leading-none">Mathematics With AI</div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">HAPPY <span class="text-slate-500 font-semibold text-base sm:text-lg hidden sm:inline">– Mathematics AI Companion</span></h1>
+          <div class="text-xs text-slate-500 font-medium"><b>Learn Smart. Think Deep.</b> <i class="hidden md:inline">• Explore • Visualize • Practise • Master</i></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="agent-status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          AI Agent Ready
+        </span>
+        <button id="btn-settings" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">⚙ Settings</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <button class="tab-btn tab-active px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition" data-view="chat">Ask HAPPY</button>
+      <button class="tab-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition" data-view="lab">Visual Lab</button>
+      <button class="tab-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition" data-view="board">Blackboard</button>
+      <button class="tab-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition" data-view="quiz">Practice &amp; Quiz</button>
+      <button class="tab-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition" data-view="dict">Dictionary</button>
+    </div>
+  </header>
+
+  <!-- Global Filters Bar -->
+  <div class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-500 uppercase">Class</span>
+          <div class="inline-flex bg-slate-100 p-0.5 rounded-xl border border-slate-200">
+            <button class="cls-btn seg-active px-2.5 py-1 rounded-lg text-xs font-bold transition" data-c="">Any</button>
+            <button class="cls-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition" data-c="6">VI</button>
+            <button class="cls-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition" data-c="7">VII</button>
+            <button class="cls-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition" data-c="8">VIII</button>
+            <button class="cls-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition" data-c="9">IX</button>
+            <button class="cls-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition" data-c="10">X</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-500 uppercase">Language</span>
+          <div class="inline-flex bg-slate-100 p-0.5 rounded-xl border border-slate-200">
+            <button class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition" data-l="en">English</button>
+            <button class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition" data-l="te">తెలుగు</button>
+            <button class="lang-btn seg-active px-2.5 py-1 rounded-lg text-xs font-bold transition" data-l="bi">Bilingual</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Voice Controls -->
+      <div class="flex items-center gap-2 text-xs">
+        <button id="v-mute" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold border border-emerald-200 transition">🔊 Voice: ON</button>
+        <button id="v-stop" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 font-semibold border border-rose-200 hidden">■ Stop</button>
+        <label class="flex items-center gap-1.5 text-slate-500 font-semibold">
+          Speed
+          <input id="v-rate" type="range" min="0.7" max="1.3" step="0.1" value="1" class="w-16 accent-blue-600" />
+          <span id="v-rate-val" class="text-slate-700 w-7">1.0×</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5">
+
+    <!-- 1. ASK HAPPY (AI AGENT CHAT) -->
+    <section id="view-chat" class="view-section">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- Chat Panel -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[calc(100vh-220px)] min-h-[500px] overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+            <div>
+              <span class="font-bold text-slate-800">Chat with HAPPY</span>
+              <span id="cls-label" class="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">Any Class</span>
+              <span id="lang-label" class="ml-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Bilingual</span>
+            </div>
+            <button id="btn-new-chat" class="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline">New chat</button>
+          </div>
+
+          <!-- Messages Log -->
+          <div id="chat-log" class="flex-1 overflow-y-auto p-4 space-y-4">
+            <!-- Welcome message injected by JS -->
+          </div>
+
+          <!-- Image Preview Strip -->
+          <div id="img-preview-bar" class="px-4 py-2 bg-slate-50 border-t border-slate-200 hidden items-center gap-3">
+            <img id="img-preview" src="" alt="Upload preview" class="h-14 w-14 object-cover rounded-lg border border-slate-300" />
+            <div class="flex-1 text-xs text-slate-600">
+              <div class="font-bold text-slate-800">Image attached</div>
+              <div>Ask HAPPY to solve or explain the maths problem in this photo.</div>
+            </div>
+            <button id="btn-remove-img" class="p-1.5 rounded-lg bg-slate-200 hover:bg-rose-100 hover:text-rose-600 text-slate-600 font-bold text-xs">✕ Remove</button>
+          </div>
+
+          <!-- Quick Prompts -->
+          <div class="px-4 pt-2 pb-1 flex gap-1.5 overflow-x-auto border-t border-slate-100 bg-white">
+            <button class="quick-prompt shrink-0 text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 font-medium border border-slate-200 transition">Solve 3x + 5 = 20</button>
+            <button class="quick-prompt shrink-0 text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 font-medium border border-slate-200 transition">Explain Pythagoras theorem</button>
+            <button class="quick-prompt shrink-0 text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 font-medium border border-slate-200 transition">What is an Integer?</button>
+            <button class="quick-prompt shrink-0 text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 font-medium border border-slate-200 transition">Factorise x² - 5x + 6</button>
+          </div>
+
+          <!-- Composer -->
+          <form id="chat-form" class="p-3 bg-white flex items-end gap-2">
+            <label class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer transition shrink-0" title="Upload a photo of a problem">
+              <input type="file" id="file-input" accept="image/*" class="hidden" />
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>
+              </svg>
+            </label>
+
+            <button type="button" id="btn-mic" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition shrink-0" title="Ask by voice">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>
+              </svg>
+            </button>
+
+            <textarea id="chat-input" rows="1" placeholder="Type a maths word or problem… e.g. Integer, or 3x + 5 = 20" class="flex-1 resize-none rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 max-h-32"></textarea>
+
+            <button type="submit" id="btn-send" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-sm shadow-sm transition shrink-0">Ask</button>
+          </form>
+        </div>
+
+        <!-- Chapters Sidebar -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 h-fit max-h-[calc(100vh-220px)] overflow-y-auto">
+          <h3 class="font-bold text-lg text-slate-900 mb-1">SCERT Chapters</h3>
+          <p class="text-xs text-slate-500 mb-3">Click any chapter to ask HAPPY to explain it or give you a worked example.</p>
+          <div id="chapter-list" class="space-y-2"></div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- 2. VISUAL LAB -->
+    <section id="view-lab" class="view-section hidden">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-5">
+        <h2 class="text-xl font-extrabold text-slate-900">Interactive Visual Lab</h2>
+        <p class="text-sm text-slate-500 mb-4">Slide, adjust and explore mathematics visually.</p>
+        <div class="flex flex-wrap gap-2" id="lab-nav">
+          <button class="lab-tab tab-active px-4 py-2 rounded-xl text-sm font-bold transition" data-lab="quad">Quadratic Parabola</button>
+          <button class="lab-tab px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-lab="pyth">Pythagoras Theorem</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div id="lab-quad" class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-5 space-y-4">
+            <h3 class="text-lg font-bold text-slate-800">Explore $y = ax^2 + bx + c$</h3>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 font-mono text-center text-base font-bold text-blue-700" id="quad-eq">y = 1x² + 0x + 0</div>
+            <div>
+              <label class="flex justify-between text-xs font-bold text-slate-600 mb-1"><span>Coefficient a</span><span id="val-a">1</span></label>
+              <input id="sl-a" type="range" min="-3" max="3" step="0.5" value="1" class="w-full accent-blue-600" />
+            </div>
+            <div>
+              <label class="flex justify-between text-xs font-bold text-slate-600 mb-1"><span>Coefficient b</span><span id="val-b">0</span></label>
+              <input id="sl-b" type="range" min="-5" max="5" step="0.5" value="0" class="w-full accent-blue-600" />
+            </div>
+            <div>
+              <label class="flex justify-between text-xs font-bold text-slate-600 mb-1"><span>Constant c</span><span id="val-c">0</span></label>
+              <input id="sl-c" type="range" min="-5" max="5" step="0.5" value="0" class="w-full accent-blue-600" />
+            </div>
+            <div id="quad-info" class="text-xs text-slate-600 bg-blue-50 p-3 rounded-xl border border-blue-100"></div>
+          </div>
+          <div class="md:col-span-7 flex justify-center">
+            <canvas id="quad-canvas" class="w-full max-w-lg aspect-square bg-slate-50 rounded-2xl border border-slate-200"></canvas>
+          </div>
+        </div>
+
+        <div id="lab-pyth" class="hidden grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-5 space-y-4">
+            <h3 class="text-lg font-bold text-slate-800">Right Triangle: $a^2 + b^2 = c^2$</h3>
+            <div>
+              <label class="flex justify-between text-xs font-bold text-slate-600 mb-1"><span>Base (a)</span><span id="val-pa">3</span></label>
+              <input id="sl-pa" type="range" min="1" max="10" step="1" value="3" class="w-full accent-emerald-600" />
+            </div>
+            <div>
+              <label class="flex justify-between text-xs font-bold text-slate-600 mb-1"><span>Height (b)</span><span id="val-pb">4</span></label>
+              <input id="sl-pb" type="range" min="1" max="10" step="1" value="4" class="w-full accent-emerald-600" />
+            </div>
+            <div id="pyth-info" class="text-sm font-bold text-emerald-800 bg-emerald-50 p-4 rounded-xl border border-emerald-200"></div>
+          </div>
+          <div class="md:col-span-7 flex justify-center">
+            <canvas id="pyth-canvas" class="w-full max-w-lg aspect-square bg-slate-50 rounded-2xl border border-slate-200"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ANIMATED BLACKBOARD (AI-POWERED) -->
+    <section id="view-board" class="view-section hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <h2 class="text-xl font-extrabold text-slate-900">Animated Blackboard</h2>
+        <p class="text-sm text-slate-500 mb-3">Type any maths problem and HAPPY will write out the step-by-step classroom lesson on the board.</p>
+        <div class="flex flex-wrap gap-2">
+          <input id="board-input" type="text" value="x^2 - 5x + 6 = 0" class="flex-1 min-w-[220px] rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="Enter a problem…" />
+          <button id="btn-board-go" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">Teach me</button>
+        </div>
+      </div>
+
+      <div class="blackboard rounded-2xl p-6 min-h-[340px] flex flex-col justify-between text-amber-50">
+        <div id="board-content" class="font-chalk text-2xl sm:text-3xl leading-relaxed space-y-3 whitespace-pre-wrap">
+          Press "Teach me" above and HAPPY will write each step on the chalkboard!
+        </div>
+        <div class="pt-4 mt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex gap-2">
+            <button id="b-prev" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">◀ Prev</button>
+            <button id="b-next" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-xs font-bold">Next Step ▶</button>
+            <button id="b-speak" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">🔊 Read Aloud</button>
+          </div>
+          <span id="b-step-info" class="text-xs font-semibold text-emerald-200">Step 0 / 0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PRACTICE & QUIZ (AI-POWERED) -->
+    <section id="view-quiz" class="view-section hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h2 class="text-xl font-extrabold text-slate-900 mb-1">Practice &amp; Quiz</h2>
+          <p class="text-sm text-slate-500 mb-4">Generate a fresh question tailored to your class and topic.</p>
+          
+          <div class="flex flex-wrap gap-3 mb-5">
+            <select id="quiz-topic" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+              <option value="Knowing Our Numbers">Knowing Our Numbers</option>
+              <option value="Integers">Integers</option>
+              <option value="Simple Equations">Simple Equations</option>
+              <option value="Rational Numbers">Rational Numbers</option>
+              <option value="Linear Equations in One Variable">Linear Equations in One Variable</option>
+              <option value="Polynomials and Factorisation">Polynomials and Factorisation</option>
+              <option value="Quadratic Equations">Quadratic Equations</option>
+              <option value="Progressions">Progressions</option>
+              <option value="Similar Triangles">Similar Triangles</option>
+              <option value="Trigonometry">Trigonometry</option>
+              <option value="Probability">Probability</option>
+              <option value="Statistics">Statistics</option>
+            </select>
+            <select id="quiz-level" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Challenging">Challenging</option>
+            </select>
+            <button id="btn-quiz-gen" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">Generate Question</button>
+          </div>
+
+          <div id="quiz-area" class="bg-slate-50 border border-slate-200 rounded-2xl p-5 min-h-[180px] flex flex-col justify-center">
+            <p class="text-sm text-slate-500 text-center">Choose a topic and click <b>Generate Question</b> to start practising!</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit">
+          <h3 class="font-bold text-lg text-slate-900 mb-3">My Session Progress</h3>
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+              <div id="score-correct" class="text-2xl font-extrabold text-emerald-700">0</div>
+              <div class="text-xs font-bold text-emerald-600">Correct</div>
+            </div>
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
+              <div id="score-total" class="text-2xl font-extrabold text-blue-700">0</div>
+              <div class="text-xs font-bold text-blue-600">Attempted</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-4">Hints are free. Wrong answers just show you the way—learning is about progress!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. DICTIONARY -->
+    <section id="view-dict" class="view-section hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <h2 class="text-xl font-extrabold text-slate-900">Mathematics Dictionary</h2>
+        <p class="text-sm text-slate-500 mb-4">English &amp; Telugu terms for Classes VI–X. Click "Ask HAPPY" on any card for a deeper AI explanation.</p>
+        <input id="dict-search" type="search" placeholder="Search any term in English or Telugu…" class="w-full max-w-md rounded-xl border border-slate-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+      <div id="dict-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center mt-auto">
+    <div class="text-xs font-bold text-slate-700">Developed for Mathematics With AI | Prepared by RAVI KUMAR AGUNOOR, TGT MATHEMATICS</div>
+    <div class="text-[11px] text-slate-500 mt-1">SCERT Telangana Mathematics Companion (Classes VI–X) powered by live AI Agent.</div>
+  </footer>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">AI Agent Settings</h3>
+        <button id="close-settings" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">×</button>
+      </div>
+      <p class="text-xs text-slate-600 mb-4">
+        <b>Ask HAPPY</b> is already connected to the built-in Gemini AI Agent (`gemini-3-flash-preview`). You can optionally customize the AI's teaching style below.
+      </p>
+      <label class="block text-xs font-bold text-slate-700 mb-1">Custom Teaching Instruction (optional)</label>
+      <textarea id="custom-system" rows="3" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none mb-4" placeholder="e.g. Give extra real-life examples from daily life in Telangana."></textarea>
+      <button id="save-settings" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm">Save Preferences</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity z-50"></div>
+
+  <!-- Floating HAPPY Chatbot Mascot -->
+  <button id="happy-fab" type="button" title="Ask HAPPY!" aria-label="Ask HAPPY" class="fixed bottom-4 right-4 z-40 group cursor-pointer focus:outline-none happy-float">
+    <svg viewBox="0 0 220 155" class="w-40 sm:w-48 h-auto drop-shadow-xl transition-transform duration-200 group-hover:scale-105" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="fabHead" cx="38%" cy="28%" r="72%">
+          <stop offset="0%" stop-color="#d2f2f8"/>
+          <stop offset="55%" stop-color="#8ec7d6"/>
+          <stop offset="100%" stop-color="#538d9e"/>
+        </radialGradient>
+        <radialGradient id="fabBody" cx="35%" cy="25%" r="75%">
+          <stop offset="0%" stop-color="#c3ebf4"/>
+          <stop offset="60%" stop-color="#7eb9c9"/>
+          <stop offset="100%" stop-color="#487c8c"/>
+        </radialGradient>
+        <linearGradient id="fabVisor" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0a1f2c"/>
+          <stop offset="100%" stop-color="#02080d"/>
+        </linearGradient>
+        <radialGradient id="fabBubble" cx="35%" cy="25%" r="75%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="80%" stop-color="#f5f6f3"/>
+          <stop offset="100%" stop-color="#dfe4e6"/>
+        </radialGradient>
+        <filter id="cyanGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="2.5" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+
+      <!-- Speech Bubble with "ASK HAPPY" and 3 Dots -->
+      <g transform="translate(106, 20)">
+        <path d="M52 4 C84 4, 102 24, 102 47 C102 70, 80 88, 48 88 C32 88, 16 85, 2 92 C11 80, 13 69, 13 55 C13 24, 24 4, 52 4 Z" fill="url(#fabBubble)" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="56" y="37" text-anchor="middle" fill="#0f3b4c" font-family="'Baloo 2', 'Inter', sans-serif" font-size="14.5" font-weight="800" letter-spacing="0.6">ASK HAPPY</text>
+        <circle cx="40" cy="57" r="5" fill="#6ea9b9" class="happy-dot"/>
+        <circle cx="56" cy="57" r="5" fill="#6ea9b9" class="happy-dot happy-dot-2"/>
+        <circle cx="72" cy="57" r="5" fill="#6ea9b9" class="happy-dot happy-dot-3"/>
+        <circle cx="38.5" cy="55.5" r="1.6" fill="#d8f4fa" opacity="0.85"/>
+        <circle cx="54.5" cy="55.5" r="1.6" fill="#d8f4fa" opacity="0.85"/>
+        <circle cx="70.5" cy="55.5" r="1.6" fill="#d8f4fa" opacity="0.85"/>
+      </g>
+
+      <!-- HAPPY Robot tilted slightly like reference -->
+      <g transform="rotate(10 66 80)">
+        <!-- Antenna -->
+        <rect x="63" y="13" width="4.5" height="20" rx="2.2" fill="#7eb9c9"/>
+        <circle cx="65.2" cy="11" r="5" fill="#9fd4e2"/>
+        <circle cx="63.6" cy="9.4" r="1.8" fill="#e5f9fc"/>
+        <!-- Antenna Base -->
+        <ellipse cx="65" cy="33" rx="14" ry="5" fill="#73afc0"/>
+
+        <!-- Head -->
+        <ellipse cx="65" cy="64" rx="40" ry="31" fill="url(#fabHead)"/>
+        <!-- Specular head highlight -->
+        <ellipse cx="48" cy="43" rx="15" ry="6" fill="#ffffff" opacity="0.35" transform="rotate(-18 48 43)"/>
+
+        <!-- Visor -->
+        <rect x="33" y="48" width="64" height="36" rx="18" fill="url(#fabVisor)"/>
+        <!-- Visor gloss -->
+        <path d="M48 51 Q76 49 88 60 Q72 56 48 51 Z" fill="#ffffff" opacity="0.22"/>
+
+        <!-- Glowing Happy Eyes & Smile -->
+        <g filter="url(#cyanGlow)" class="happy-eyes">
+          <path d="M42 66 C42 54, 60 54, 60 66 Z" fill="#9ef7ff"/>
+          <path d="M68 66 C68 54, 86 54, 86 66 Z" fill="#9ef7ff"/>
+        </g>
+        <path filter="url(#cyanGlow)" d="M54 71 Q64 82 74 71 Q64 75 54 71 Z" fill="#9ef7ff"/>
+
+        <!-- Body -->
+        <ellipse cx="58" cy="112" rx="22" ry="20" fill="url(#fabBody)"/>
+        <!-- Left Arm -->
+        <path d="M37 104 Q28 118 35 129" stroke="#5d99aa" stroke-width="11" stroke-linecap="round" fill="none"/>
+        <!-- Right Waving Arm pointing at speech bubble -->
+        <path d="M74 110 Q95 113 108 100" stroke="#8ec7d6" stroke-width="11" stroke-linecap="round" fill="none"/>
+      </g>
+    </svg>
+  </button>
+
+  <script>
+    // ==========================================
+    // CORE STATE & CURRICULUM DATA
+    // ==========================================
+    const state = {
+      cls: '',
+      lang: 'bi',
+      autoVoice: true,
+      history: [],
+      attachedImage: null,
+      boardSteps: [],
+      boardIdx: 0,
+      currentQuiz: null,
+      quizCorrect: 0,
+      quizTotal: 0,
+      customInstruction: ''
+    };
+
+    const CHAPTERS = [
+      // Class VI (14 chapters - SCERT Telangana 2025-26)
+      { cls: '6', name: '1. Knowing Our Numbers', te: 'మన సంఖ్యలను తెలుసుకుందాం' },
+      { cls: '6', name: '2. Whole Numbers', te: 'పూర్ణాంకాలు' },
+      { cls: '6', name: '3. Playing with Numbers', te: 'సంఖ్యలతో ఆడుకుందాం' },
+      { cls: '6', name: '4. Basic Geometrical Ideas', te: 'ప్రాథమిక జ్యామితీయ భావనలు' },
+      { cls: '6', name: '5. Measures of Lines and Angles', te: 'రేఖలు మరియు కోణాల కొలతలు' },
+      { cls: '6', name: '6. Integers', te: 'పూర్ణ సంఖ్యలు' },
+      { cls: '6', name: '7. Fractions and Decimals', te: 'భిన్నాలు మరియు దశాంశాలు' },
+      { cls: '6', name: '8. Data Handling', te: 'దత్తాంశ నిర్వహణ' },
+      { cls: '6', name: '9. Introduction to Algebra', te: 'బీజగణిత పరిచయం' },
+      { cls: '6', name: '10. Perimeter and Area', te: 'చుట్టుకొలత మరియు వైశాల్యం' },
+      { cls: '6', name: '11. Ratio and Proportion', te: 'నిష్పత్తి మరియు అనుపాతం' },
+      { cls: '6', name: '12. Symmetry', te: 'సౌష్ఠవం' },
+      { cls: '6', name: '13. Practical Geometry', te: 'ప్రాయోగిక జ్యామితి' },
+      { cls: '6', name: '14. Understanding 3D and 2D Shapes', te: '3D మరియు 2D ఆకారాలను అవగాహన చేసుకోవడం' },
+
+      // Class VII (15 chapters - SCERT Telangana 2025-26)
+      { cls: '7', name: '1. Integers', te: 'పూర్ణ సంఖ్యలు' },
+      { cls: '7', name: '2. Fractions, Decimals and Rational Numbers', te: 'భిన్నాలు, దశాంశాలు మరియు అకరణీయ సంఖ్యలు' },
+      { cls: '7', name: '3. Simple Equations', te: 'సామాన్య సమీకరణాలు' },
+      { cls: '7', name: '4. Lines and Angles', te: 'రేఖలు మరియు కోణాలు' },
+      { cls: '7', name: '5. Triangle and Its Properties', te: 'త్రిభుజం మరియు దాని ధర్మాలు' },
+      { cls: '7', name: '6. Ratio - Applications', te: 'నిష్పత్తి - అనువర్తనాలు' },
+      { cls: '7', name: '7. Data Handling', te: 'దత్తాంశ నిర్వహణ' },
+      { cls: '7', name: '8. Congruency of Triangles', te: 'త్రిభుజాల సర్వసమానత్వం' },
+      { cls: '7', name: '9. Construction of Triangles', te: 'త్రిభుజాల నిర్మాణాలు' },
+      { cls: '7', name: '10. Algebraic Expressions', te: 'బీజీయ సమాసాలు' },
+      { cls: '7', name: '11. Powers and Exponents', te: 'ఘాతాంకాలు మరియు ఘాతాలు' },
+      { cls: '7', name: '12. Quadrilaterals', te: 'చతుర్భుజాలు' },
+      { cls: '7', name: '13. Area and Perimeter', te: 'వైశాల్యం మరియు చుట్టుకొలత' },
+      { cls: '7', name: '14. Understanding 3D and 2D Shapes', te: '3D మరియు 2D ఆకారాలను అవగాహన చేసుకోవడం' },
+      { cls: '7', name: '15. Symmetry', te: 'సౌష్ఠవం' },
+
+      // Class VIII (15 chapters - SCERT Telangana 2025-26)
+      { cls: '8', name: '1. Rational Numbers', te: 'అకరణీయ సంఖ్యలు' },
+      { cls: '8', name: '2. Linear Equations in One Variable', te: 'ఏకచరరాశిలో రేఖీయ సమీకరణాలు' },
+      { cls: '8', name: '3. Construction of Quadrilaterals', te: 'చతుర్భుజాల నిర్మాణాలు' },
+      { cls: '8', name: '4. Exponents and Powers', te: 'ఘాతాంకాలు మరియు ఘాతాలు' },
+      { cls: '8', name: '5. Comparing Quantities using Proportion', te: 'అనుపాతంతో రాశులను పోల్చడం' },
+      { cls: '8', name: '6. Square Roots and Cube Roots', te: 'వర్గమూలాలు మరియు ఘనమూలాలు' },
+      { cls: '8', name: '7. Frequency Distribution Tables and Graphs', te: 'పౌనఃపున్య విభాజన పట్టికలు మరియు గ్రాఫ్‌లు' },
+      { cls: '8', name: '8. Exploring Geometrical Figures', te: 'జ్యామితీయ పటాల అన్వేషణ' },
+      { cls: '8', name: '9. Area of Plane Figures', te: 'సమతల పటాల వైశాల్యాలు' },
+      { cls: '8', name: '10. Direct and Inverse Proportions', te: 'అనులోమ మరియు విలోమ అనుపాతాలు' },
+      { cls: '8', name: '11. Algebraic Expressions', te: 'బీజీయ సమాసాలు' },
+      { cls: '8', name: '12. Factorisation', te: 'కారణాంక విభజన' },
+      { cls: '8', name: '13. Visualising 3-D in 2-D', te: '3D వస్తువులను 2D లో చూపుట' },
+      { cls: '8', name: '14. Surface Areas and Volume (Cube and Cuboid)', te: 'ఉపరితల వైశాల్యాలు మరియు ఘనపరిమాణం' },
+      { cls: '8', name: '15. Playing with Numbers', te: 'సంఖ్యలతో ఆడుకుందాం' },
+
+      // Class IX (15 chapters - SCERT Telangana 2025-26)
+      { cls: '9', name: '1. Real Numbers', te: 'వాస్తవ సంఖ్యలు' },
+      { cls: '9', name: '2. Polynomials and Factorisation', te: 'బహుపదులు మరియు కారణాంక విభజన' },
+      { cls: '9', name: '3. The Elements of Geometry', te: 'జ్యామితి మూలకాలు' },
+      { cls: '9', name: '4. Lines and Angles', te: 'రేఖలు మరియు కోణాలు' },
+      { cls: '9', name: '5. Co-Ordinate Geometry', te: 'నిరూపక రేఖాగణితం' },
+      { cls: '9', name: '6. Linear Equations in Two Variables', te: 'రెండు చరరాశులలో రేఖీయ సమీకరణాలు' },
+      { cls: '9', name: '7. Triangles', te: 'త్రిభుజాలు' },
+      { cls: '9', name: '8. Quadrilaterals', te: 'చతుర్భుజాలు' },
+      { cls: '9', name: '9. Statistics', te: 'సాంఖ్యక శాస్త్రం' },
+      { cls: '9', name: '10. Surface Areas and Volumes', te: 'ఉపరితల వైశాల్యాలు మరియు ఘనపరిమాణాలు' },
+      { cls: '9', name: '11. Areas', te: 'వైశాల్యాలు' },
+      { cls: '9', name: '12. Circles', te: 'వృత్తాలు' },
+      { cls: '9', name: '13. Geometrical Constructions', te: 'జ్యామితీయ నిర్మాణాలు' },
+      { cls: '9', name: '14. Probability', te: 'సంభావ్యత' },
+      { cls: '9', name: '15. Proofs in Mathematics', te: 'గణితంలో నిరూపణలు' },
+
+      // Class X (14 chapters - SCERT Telangana 2025-26)
+      { cls: '10', name: '1. Real Numbers', te: 'వాస్తవ సంఖ్యలు' },
+      { cls: '10', name: '2. Sets', te: 'సమితులు' },
+      { cls: '10', name: '3. Polynomials', te: 'బహుపదులు' },
+      { cls: '10', name: '4. Pair of Linear Equations in Two Variables', te: 'రెండు చరరాశులలో రేఖీయ సమీకరణాల జత' },
+      { cls: '10', name: '5. Quadratic Equations', te: 'వర్గ సమీకరణాలు' },
+      { cls: '10', name: '6. Progressions', te: 'శ్రేఢులు' },
+      { cls: '10', name: '7. Coordinate Geometry', te: 'నిరూపక రేఖాగణితం' },
+      { cls: '10', name: '8. Similar Triangles', te: 'సరూప త్రిభుజాలు' },
+      { cls: '10', name: '9. Tangents and Secants to a Circle', te: 'వృత్తానికి స్పర్శరేఖలు మరియు ఛేదనరేఖలు' },
+      { cls: '10', name: '10. Mensuration', te: 'క్షేత్రమితి' },
+      { cls: '10', name: '11. Trigonometry', te: 'త్రికోణమితి' },
+      { cls: '10', name: '12. Applications of Trigonometry', te: 'త్రికోణమితి అనువర్తనాలు' },
+      { cls: '10', name: '13. Probability', te: 'సంభావ్యత' },
+      { cls: '10', name: '14. Statistics', te: 'సాంఖ్యక శాస్త్రం' }
+    ];
+
+    const DICT_TERMS = [
+      { en: 'Integer', te: 'పూర్ణ సంఖ్య', def: 'A whole number that can be positive, negative, or zero (…, -2, -1, 0, 1, 2, …).' },
+      { en: 'Rational Number', te: 'అకరణీయ సంఖ్య', def: 'Any number that can be expressed in the form p/q where p and q are integers and q ≠ 0.' },
+      { en: 'Variable', te: 'చరరాశి', def: 'A symbol (usually a letter like x or y) that represents an unknown value.' },
+      { en: 'Equation', te: 'సమీకరణం', def: 'A mathematical statement showing that two expressions are equal (=).' },
+      { en: 'Hypotenuse', te: 'కర్ణం', def: 'The longest side of a right-angled triangle, opposite the 90° angle.' },
+      { en: 'Discriminant', te: 'విచక్షణి', def: 'The value Δ = b² - 4ac which determines the nature of roots of a quadratic equation.' },
+      { en: 'Polynomial', te: 'బహుపది', def: 'An algebraic expression consisting of variables and coefficients with non-negative integer exponents.' },
+      { en: 'Probability', te: 'సంభావ్యత', def: 'A measure of the likelihood that an event will occur, ranging from 0 to 1.' }
+    ];
+
+    // ==========================================
+    // UTILITY & GEMINI AGENT HELPERS
+    // ==========================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2800);
+    }
+
+    function formatMathText(text) {
+      if (!text) return '';
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+        .replace(/\*(.*?)\*/g, '<i>$1</i>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function renderKaTeX(el) {
+      if (!el || typeof window.renderMathInElement !== 'function') return;
+      try {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      } catch (e) {}
+    }
+
+    function buildSystemPrompt() {
+      const langRule = state.lang === 'te'
+        ? 'Reply mainly in simple Telugu.'
+        : state.lang === 'en'
+          ? 'Reply in simple, clear English.'
+          : 'Reply bilingually (simple English with key Telugu translations).';
+      const clsRule = state.cls ? `Tailor explanations strictly for SCERT Telangana Class ${state.cls} Mathematics Textbook (2025-26 edition).` : 'Tailor explanations for SCERT Telangana Classes VI–X Mathematics Textbooks (2025-26 editions).';
+      const custom = state.customInstruction ? ` Extra teacher instruction: ${state.customInstruction}` : '';
+      return `You are HAPPY, a friendly, patient Mathematics AI Agent grounded in the official SCERT Telangana Mathematics Textbooks (Classes VI–X, 2025–26). ${clsRule} ${langRule}
+Follow the textbook's teaching approach:
+1. Reference the exact chapter name & class when relevant.
+2. Solve problems step by step (Given, Formula/Concept, Steps, Final Answer, Verification).
+3. Use textbook-style "Do This" or "Try This" practice questions when helpful.
+4. Format all math expressions in LaTeX inside $...$. Always double-check calculations.${custom}`;
+    }
+
+    async function callGeminiAgent(contents, systemInstruction = '', jsonMode = false) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents,
+        systemInstruction: systemInstruction ? { parts: [{ text: systemInstruction }] } : undefined,
+        generationConfig: jsonMode ? { responseMimeType: 'application/json' } : undefined
+      };
+
+      const maxRetries = 3;
+      let delay = 1000;
+      let lastError = null;
+
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            const errBody = await res.text().catch(() => '');
+            throw new Error(`HTTP ${res.status}${errBody ? ': ' + errBody.slice(0, 120) : ''}`);
+          }
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Empty response from Gemini API');
+          return text;
+        } catch (err) {
+          lastError = err;
+          if (attempt < maxRetries) {
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+          }
+        }
+      }
+      throw lastError || new Error('Failed to reach Gemini API');
+    }
+
+    // ==========================================
+    // GEMINI TTS AUDIO HELPERS
+    // ==========================================
+    let currentAudio = null;
+    let activeSpeakId = 0;
+
+    function base64ToArrayBuffer(base64) {
+      const binaryString = atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binaryString.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    function pcmToWav(pcm16, sampleRate) {
+      const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+      const view = new DataView(buffer);
+      const writeString = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + pcm16.length * 2, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeString(36, 'data');
+      view.setUint32(40, pcm16.length * 2, true);
+      for (let i = 0; i < pcm16.length; i++) {
+        view.setInt16(44 + i * 2, pcm16[i], true);
+      }
+      return new Blob([view], { type: 'audio/wav' });
+    }
+
+    function cleanForSpeech(text) {
+      let s = String(text || '');
+
+      // Normalize Unicode math symbols first
+      s = s
+        .replace(/²/g, ' squared')
+        .replace(/³/g, ' cubed')
+        .replace(/√\(([^)]+)\)/g, ' square root of $1 ')
+        .replace(/√([a-zA-Z0-9]+)/g, ' square root of $1 ')
+        .replace(/×/g, ' times ')
+        .replace(/÷/g, ' divided by ')
+        .replace(/±/g, ' plus or minus ')
+        .replace(/≠/g, ' not equal to ')
+        .replace(/≤/g, ' less than or equal to ')
+        .replace(/≥/g, ' greater than or equal to ')
+        .replace(/≈/g, ' approximately ')
+        .replace(/π/g, ' pi ')
+        .replace(/θ/g, ' theta ')
+        .replace(/α/g, ' alpha ')
+        .replace(/β/g, ' beta ')
+        .replace(/γ/g, ' gamma ')
+        .replace(/Δ/g, ' delta ')
+        .replace(/∠/g, ' angle ');
+
+      // Convert common LaTeX expressions into natural speech
+      s = s
+        .replace(/\$\$/g, ' ')
+        .replace(/\$/g, ' ')
+        .replace(/\\text\{([^}]+)\}/g, ' $1 ')
+        .replace(/\\mathrm\{([^}]+)\}/g, ' $1 ')
+        .replace(/\\mathbf\{([^}]+)\}/g, ' $1 ')
+        .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, ' $1 over $2 ')
+        .replace(/\\sqrt\[([^\]]+)\]\{([^}]+)\}/g, ' $1th root of $2 ')
+        .replace(/\\sqrt\{([^}]+)\}/g, ' square root of $1 ')
+        .replace(/\^\{2\}/g, ' squared ')
+        .replace(/\^\{3\}/g, ' cubed ')
+        .replace(/\^2\b/g, ' squared ')
+        .replace(/\^3\b/g, ' cubed ')
+        .replace(/\^\{([^}]+)\}/g, ' to the power $1 ')
+        .replace(/\^([a-zA-Z0-9]+)/g, ' to the power $1 ')
+        .replace(/_\{([^}]+)\}/g, ' sub $1 ')
+        .replace(/_([a-zA-Z0-9]+)/g, ' sub $1 ')
+        .replace(/\\times/g, ' times ')
+        .replace(/\\cdot/g, ' times ')
+        .replace(/\\div/g, ' divided by ')
+        .replace(/\\pm/g, ' plus or minus ')
+        .replace(/\\mp/g, ' minus or plus ')
+        .replace(/\\neq/g, ' not equal to ')
+        .replace(/\\le\b|\\leq\b/g, ' less than or equal to ')
+        .replace(/\\ge\b|\\geq\b/g, ' greater than or equal to ')
+        .replace(/\\approx/g, ' approximately ')
+        .replace(/\\rightarrow|\\to/g, ' gives ')
+        .replace(/\\Rightarrow/g, ' implies ')
+        .replace(/\\therefore/g, ' therefore ')
+        .replace(/\\because/g, ' because ')
+        .replace(/\\pi/g, ' pi ')
+        .replace(/\\theta/g, ' theta ')
+        .replace(/\\alpha/g, ' alpha ')
+        .replace(/\\beta/g, ' beta ')
+        .replace(/\\gamma/g, ' gamma ')
+        .replace(/\\Delta/g, ' delta ')
+        .replace(/\\angle/g, ' angle ')
+        .replace(/\\sin/g, ' sine ')
+        .replace(/\\cos/g, ' cosine ')
+        .replace(/\\tan/g, ' tangent ');
+
+      // Read operators and comparisons naturally inside equations
+      s = s
+        .replace(/([a-zA-Z0-9\)])\s*\+\s*([a-zA-Z0-9\(])/g, '$1 plus $2')
+        .replace(/([a-zA-Z0-9\)])\s*-\s*([a-zA-Z0-9\(])/g, '$1 minus $2')
+        .replace(/\s*=\s*/g, ' equals ')
+        .replace(/\s*<\s*/g, ' less than ')
+        .replace(/\s*>\s*/g, ' greater than ')
+        .replace(/\s*\+\s*/g, ' plus ')
+        .replace(/\s*-\s*/g, ' minus ');
+
+      // Clean up remaining punctuation/markup and keep chunk concise for speech
+      return s
+        .replace(/[*#`\\{}]/g, ' ')
+        .replace(/[()\[\]]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 360);
+    }
+
+    function stopAllVoice() {
+      activeSpeakId++;
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+      }
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+      document.getElementById('v-stop').classList.add('hidden');
+    }
+
+    async function speakText(text) {
+      stopAllVoice();
+      const mySpeakId = activeSpeakId;
+      const clean = cleanForSpeech(text);
+      if (!clean) return;
+
+      const stopBtn = document.getElementById('v-stop');
+      stopBtn.classList.remove('hidden');
+
+      // Use instant browser SpeechSynthesis first for zero-latency voice response
+      if ('speechSynthesis' in window) {
+        try {
+          const utter = new SpeechSynthesisUtterance(clean);
+          const rate = parseFloat(document.getElementById('v-rate').value) || 1;
+          utter.rate = rate;
+          utter.pitch = 1.45; // Bright, cheerful 10-year-old Indian girl tone
+          utter.lang = state.lang === 'te' ? 'te-IN' : 'en-IN';
+
+          const voices = window.speechSynthesis.getVoices();
+          const indianFemaleRegex = /female|woman|girl|neerja|heera|priya|veena|lekha|kalpana|swara|shruti|kavya|aditi|raveena|tara/i;
+          const preferred =
+            voices.find(v => v.lang === utter.lang && indianFemaleRegex.test(v.name)) ||
+            voices.find(v => v.lang.toLowerCase().includes('in') && indianFemaleRegex.test(v.name)) ||
+            voices.find(v => v.lang === utter.lang) ||
+            voices.find(v => v.lang.startsWith(state.lang === 'te' ? 'te' : 'en-IN')) ||
+            voices.find(v => indianFemaleRegex.test(v.name)) ||
+            voices.find(v => v.lang.startsWith('en'));
+          if (preferred) utter.voice = preferred;
+
+          utter.onend = () => {
+            if (mySpeakId === activeSpeakId) stopBtn.classList.add('hidden');
+          };
+          utter.onerror = () => {
+            if (mySpeakId === activeSpeakId) stopBtn.classList.add('hidden');
+          };
+
+          window.speechSynthesis.speak(utter);
+          return;
+        } catch (e) {
+          // Fall through to Gemini TTS if browser speech fails
+        }
+      }
+
+      // Fallback: Gemini TTS API
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+        const langHint = state.lang === 'te' ? 'in Telugu' : 'in a warm Indian accent';
+        const payload = {
+          contents: [{
+            parts: [{ text: `Say cheerfully like a friendly 10-year-old Indian girl ${langHint}: ${clean}` }]
+          }],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: "Leda" }
+              }
+            }
+          },
+          model: "gemini-2.5-flash-preview-tts"
+        };
+
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (mySpeakId !== activeSpeakId) return;
+        if (!res.ok) throw new Error(`TTS HTTP ${res.status}`);
+        const result = await res.json();
+        const part = result?.candidates?.[0]?.content?.parts?.[0];
+        const audioData = part?.inlineData?.data;
+        const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
+
+        if (!audioData) throw new Error('No audio returned');
+        const rateMatch = mimeType.match(/rate=(\d+)/);
+        const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+        const pcmData = base64ToArrayBuffer(audioData);
+        const pcm16 = new Int16Array(pcmData);
+        const wavBlob = pcmToWav(pcm16, sampleRate);
+        const audioUrl = URL.createObjectURL(wavBlob);
+
+        if (mySpeakId !== activeSpeakId) {
+          URL.revokeObjectURL(audioUrl);
+          return;
+        }
+
+        currentAudio = new Audio(audioUrl);
+        currentAudio.playbackRate = parseFloat(document.getElementById('v-rate').value) || 1;
+        currentAudio.onended = () => {
+          URL.revokeObjectURL(audioUrl);
+          if (mySpeakId === activeSpeakId) stopBtn.classList.add('hidden');
+          currentAudio = null;
+        };
+        currentAudio.onerror = () => {
+          URL.revokeObjectURL(audioUrl);
+          if (mySpeakId === activeSpeakId) stopBtn.classList.add('hidden');
+          currentAudio = null;
+        };
+        await currentAudio.play();
+      } catch (err) {
+        if (mySpeakId === activeSpeakId) stopBtn.classList.add('hidden');
+      }
+    }
+
+    // ==========================================
+    // CHAT LOGIC
+    // ==========================================
+    const chatLog = document.getElementById('chat-log');
+
+    function addMessage(role, text, imgUrl = null) {
+      const wrap = document.createElement('div');
+      wrap.className = `flex gap-3 ${role === 'user' ? 'justify-end' : 'justify-start'}`;
+
+      if (role === 'bot') {
+        const av = document.createElement('div');
+        av.className = 'w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xs font-extrabold shrink-0 shadow-sm mt-1';
+        av.textContent = 'H';
+        wrap.appendChild(av);
+      }
+
+      const bubble = document.createElement('div');
+      bubble.className = role === 'user'
+        ? 'bg-blue-600 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-[85%] text-sm shadow-sm'
+        : 'bg-slate-50 border border-slate-200 text-slate-800 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[85%] text-sm shadow-sm leading-relaxed';
+
+      if (imgUrl) {
+        const img = document.createElement('img');
+        img.src = imgUrl;
+        img.className = 'max-h-48 rounded-lg mb-2 border border-white/20';
+        bubble.appendChild(img);
+      }
+
+      const content = document.createElement('div');
+      content.innerHTML = role === 'user' ? text.replace(/\n/g, '<br>') : formatMathText(text);
+      bubble.appendChild(content);
+
+      if (role === 'bot') {
+        const actions = document.createElement('div');
+        actions.className = 'mt-2 pt-2 border-t border-slate-200 flex gap-3 text-[11px] font-bold text-slate-500';
+        const readBtn = document.createElement('button');
+        readBtn.className = 'hover:text-blue-600';
+        readBtn.textContent = '🔊 Read aloud';
+        readBtn.onclick = () => speakText(text);
+        actions.appendChild(readBtn);
+        bubble.appendChild(actions);
+      }
+
+      wrap.appendChild(bubble);
+      chatLog.appendChild(wrap);
+      renderKaTeX(content);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function addTypingIndicator() {
+      const wrap = document.createElement('div');
+      wrap.id = 'typing-indicator';
+      wrap.className = 'flex gap-3 justify-start';
+      wrap.innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xs font-extrabold shrink-0">H</div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 flex items-center gap-1.5">
+          <span class="w-2 h-2 bg-blue-500 rounded-full typing-dot"></span>
+          <span class="w-2 h-2 bg-blue-500 rounded-full typing-dot"></span>
+          <span class="w-2 h-2 bg-blue-500 rounded-full typing-dot"></span>
+        </div>`;
+      chatLog.appendChild(wrap);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      const el = document.getElementById('typing-indicator');
+      if (el) el.remove();
+    }
+
+    function resetChat() {
+      state.history = [];
+      chatLog.innerHTML = '';
+      addMessage('bot', `**Hello! I am HAPPY, your AI Mathematics Agent.** 🤖\nనమస్కారం! నేను హ్యాపీ, మీ గణిత AI మిత్రుడిని.\n\nAsk me any maths question, upload a photo of a textbook problem, or click a chapter on the right to start learning step by step!`);
+    }
+
+    async function handleAsk(userText) {
+      const text = userText.trim();
+      if (!text && !state.attachedImage) return;
+
+      const sendBtn = document.getElementById('btn-send');
+      const imgObj = state.attachedImage;
+
+      addMessage('user', text || 'Please solve the problem in this image.', imgObj?.dataUrl || null);
+
+      const parts = [{ text: text || 'Please read the maths problem from this image and solve it step by step.' }];
+      if (imgObj) {
+        parts.push({ inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 } });
+      }
+      state.history.push({ role: 'user', parts });
+
+      // Clear input & image preview
+      document.getElementById('chat-input').value = '';
+      state.attachedImage = null;
+      document.getElementById('img-preview-bar').classList.add('hidden');
+      document.getElementById('img-preview-bar').classList.remove('flex');
+
+      sendBtn.disabled = true;
+      addTypingIndicator();
+
+      try {
+        const reply = await callGeminiAgent(state.history, buildSystemPrompt());
+        state.history.push({ role: 'model', parts: [{ text: reply }] });
+        removeTypingIndicator();
+        addMessage('bot', reply);
+        if (state.autoVoice) speakText(reply);
+      } catch (err) {
+        removeTypingIndicator();
+        addMessage('bot', `Sorry, I could not reach the AI Agent right now. (${err.message || 'Network error'})\n\nPlease try again in a moment.`);
+        state.history.pop();
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    // ==========================================
+    // VISUAL LAB (CANVAS)
+    // ==========================================
+    function drawQuad() {
+      const canvas = document.getElementById('quad-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = canvas.offsetWidth || 400;
+      const h = canvas.height = canvas.offsetHeight || 400;
+
+      const a = parseFloat(document.getElementById('sl-a').value);
+      const b = parseFloat(document.getElementById('sl-b').value);
+      const c = parseFloat(document.getElementById('sl-c').value);
+
+      document.getElementById('val-a').textContent = a;
+      document.getElementById('val-b').textContent = b;
+      document.getElementById('val-c').textContent = c;
+      document.getElementById('quad-eq').textContent = `y = ${a}x² ${b >= 0 ? '+' : ''}${b}x ${c >= 0 ? '+' : ''}${c}`;
+
+      ctx.clearRect(0, 0, w, h);
+      const scale = w / 12;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      // Grid
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let i = -6; i <= 6; i++) {
+        ctx.beginPath(); ctx.moveTo(cx + i * scale, 0); ctx.lineTo(cx + i * scale, h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, cy + i * scale); ctx.lineTo(w, cy + i * scale); ctx.stroke();
+      }
+
+      // Axes
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+
+      // Curve
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      let started = false;
+      for (let px = 0; px <= w; px += 2) {
+        const x = (px - cx) / scale;
+        const y = a * x * x + b * x + c;
+        const py = cy - y * scale;
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      const info = document.getElementById('quad-info');
+      if (a === 0) {
+        info.innerHTML = 'When <b>a = 0</b>, the graph is a straight line (linear equation).';
+      } else {
+        const D = b * b - 4 * a * c;
+        info.innerHTML = `Discriminant <b>Δ = b² - 4ac = ${D.toFixed(1)}</b><br>` +
+          (D > 0 ? 'Two distinct real roots (crosses x-axis twice).' : D === 0 ? 'One repeated real root (touches x-axis once).' : 'No real roots (does not cross x-axis).');
+      }
+    }
+
+    function drawPyth() {
+      const canvas = document.getElementById('pyth-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = canvas.offsetWidth || 400;
+      const h = canvas.height = canvas.offsetHeight || 400;
+
+      const a = parseInt(document.getElementById('sl-pa').value, 10);
+      const b = parseInt(document.getElementById('sl-pb').value, 10);
+      const c = Math.sqrt(a * a + b * b);
+
+      document.getElementById('val-pa').textContent = a;
+      document.getElementById('val-pb').textContent = b;
+      document.getElementById('pyth-info').innerHTML = `${a}² + ${b}² = ${a * a} + ${b * b} = ${a * a + b * b}<br>Hypotenuse c = √${a * a + b * b} ≈ <b>${c.toFixed(2)}</b>`;
+
+      ctx.clearRect(0, 0, w, h);
+      const maxDim = Math.max(a, b, 6);
+      const unit = (w * 0.65) / maxDim;
+      const ox = w * 0.2;
+      const oy = h * 0.8;
+
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.15)';
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ox + a * unit, oy);
+      ctx.lineTo(ox, oy - b * unit);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Right angle mark
+      ctx.strokeRect(ox, oy - 14, 14, 14);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 14px Inter, sans-serif';
+      ctx.fillText(`a = ${a}`, ox + (a * unit) / 2 - 15, oy + 22);
+      ctx.fillText(`b = ${b}`, ox - 45, oy - (b * unit) / 2);
+      ctx.fillText(`c ≈ ${c.toFixed(2)}`, ox + (a * unit) / 2 + 10, oy - (b * unit) / 2 - 8);
+    }
+
+    // ==========================================
+    // BLACKBOARD LOGIC
+    // ==========================================
+    function cleanBoardText(text) {
+      return String(text || '')
+        .replace(/\\text\{([^}]+)\}/g, '$1')
+        .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '$1 / $2')
+        .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
+        .replace(/\\times/g, '×')
+        .replace(/\\div/g, '÷')
+        .replace(/\\pm/g, '±')
+        .replace(/\\neq/g, '≠')
+        .replace(/\\approx/g, '≈')
+        .replace(/\^2/g, '²')
+        .replace(/\^3/g, '³')
+        .replace(/\$/g, '')
+        .replace(/[\\{}]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    async function loadBlackboard() {
+      const prob = document.getElementById('board-input').value.trim();
+      if (!prob) return;
+      const content = document.getElementById('board-content');
+      content.textContent = 'HAPPY is writing the lesson on the chalkboard…';
+
+      const prompt = `Break down the solution for "${prob}" into 4 to 6 short, clear classroom steps (Given, Formula, Steps, Final Answer).
+IMPORTANT: Do NOT use dollar signs ($), LaTeX, or backslash commands like \\frac or \\text. Use clean plain text and Unicode math symbols only (e.g., x², √, ×, ÷, 92 / 2 = 46).
+Return strictly a JSON array of strings, where each string is one short chalkboard step.`;
+
+      try {
+        const res = await callGeminiAgent([{ role: 'user', parts: [{ text: prompt }] }], buildSystemPrompt(), true);
+        state.boardSteps = JSON.parse(res).map(cleanBoardText);
+        state.boardIdx = 0;
+        renderBoardStep();
+      } catch (e) {
+        content.textContent = 'Could not generate blackboard steps right now. Please try again.';
+      }
+    }
+
+    function renderBoardStep() {
+      const content = document.getElementById('board-content');
+      const info = document.getElementById('b-step-info');
+      if (!state.boardSteps.length) return;
+      content.innerHTML = state.boardSteps
+        .slice(0, state.boardIdx + 1)
+        .map((s, i) => `<div class="${i === state.boardIdx ? 'text-amber-300' : 'text-amber-50/80'}">${i + 1}. ${cleanBoardText(s)}</div>`)
+        .join('');
+      info.textContent = `Step ${state.boardIdx + 1} / ${state.boardSteps.length}`;
+      if (state.autoVoice && state.boardSteps[state.boardIdx]) {
+        speakText(state.boardSteps[state.boardIdx]);
+      }
+    }
+
+    async function generateQuiz() {
+      const topic = document.getElementById('quiz-topic').value;
+      const level = document.getElementById('quiz-level').value;
+      const area = document.getElementById('quiz-area');
+      const btn = document.getElementById('btn-quiz-gen');
+
+      btn.disabled = true;
+      area.innerHTML = '<p class="text-sm text-slate-500 text-center">Generating a fresh question…</p>';
+
+      const prompt = `Create one ${level} multiple-choice maths question on the topic "${topic}" suitable for SCERT Telangana ${state.cls ? 'Class ' + state.cls : 'Classes VI–X'}.
+Return strictly a JSON object with keys:
+- "question": string (use LaTeX inside $...$ if needed)
+- "options": array of 4 strings
+- "answerIndex": integer (0 to 3)
+- "explanation": string (brief step-by-step explanation)`;
+
+      try {
+        const res = await callGeminiAgent([{ role: 'user', parts: [{ text: prompt }] }], buildSystemPrompt(), true);
+        const q = JSON.parse(res);
+        state.currentQuiz = q;
+
+        area.innerHTML = `
+          <div class="font-bold text-slate-800 text-base mb-4">${formatMathText(q.question)}</div>
+          <div id="quiz-opts" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${q.options.map((opt, i) => `
+              <button class="text-left px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 hover:border-blue-400 text-sm font-semibold transition" onclick="checkQuizAnswer(${i}, this)">
+                ${String.fromCharCode(65 + i)}. ${formatMathText(opt)}
+              </button>
+            `).join('')}
+          </div>
+          <div id="quiz-feedback" class="hidden"></div>
+        `;
+        renderKaTeX(area);
+      } catch (e) {
+        area.innerHTML = '<p class="text-sm text-rose-600 text-center">Could not generate a quiz question right now. Please try again.</p>';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function checkQuizAnswer(idx, clickedBtn) {
+      const q = state.currentQuiz;
+      if (!q) return;
+      const buttons = document.querySelectorAll('#quiz-opts button');
+      buttons.forEach(b => b.disabled = true);
+
+      state.quizTotal++;
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+
+      if (idx === q.answerIndex) {
+        state.quizCorrect++;
+        clickedBtn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-800');
+        fb.className = 'mt-4 text-sm p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800';
+        fb.innerHTML = `<b>✅ Correct!</b> ${q.explanation}`;
+      } else {
+        clickedBtn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-800');
+        buttons[q.answerIndex].classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-800');
+        fb.className = 'mt-4 text-sm p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800';
+        fb.innerHTML = `<b>Not quite.</b> ${q.explanation}`;
+      }
+      renderKaTeX(fb);
+      document.getElementById('score-correct').textContent = state.quizCorrect;
+      document.getElementById('score-total').textContent = state.quizTotal;
+    }
+
+    // ==========================================
+    // RENDER SIDEBAR & DICTIONARY
+    // ==========================================
+    function renderChapters() {
+      const container = document.getElementById('chapter-list');
+      const filtered = state.cls ? CHAPTERS.filter(c => c.cls === state.cls) : CHAPTERS;
+      container.innerHTML = filtered.map(c => `
+        <button class="chapter-btn w-full text-left p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50 transition group" data-name="${c.name}" data-cls="${c.cls}">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 group-hover:text-blue-700">${c.name}</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">Class ${c.cls}</span>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${c.te}</div>
+        </button>
+      `).join('');
+
+      container.querySelectorAll('.chapter-btn').forEach(btn => {
+        btn.onclick = () => {
+          switchView('chat');
+          handleAsk(`Teach me the key concepts of "${btn.dataset.name}" (Class ${btn.dataset.cls}) from the SCERT Telangana textbook with one worked example.`);
+        };
+      });
+
+      // Keep Quiz Topic dropdown synced with selected class chapters
+      const quizTopic = document.getElementById('quiz-topic');
+      if (quizTopic) {
+        const uniqueNames = [...new Set(filtered.map(c => c.name.replace(/^\d+\.\s*/, '')))];
+        quizTopic.innerHTML = uniqueNames.map(n => `<option value="${n}">${n}</option>`).join('');
+      }
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.view === viewId;
+        btn.classList.toggle('tab-active', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+
+      if (viewId === 'lab') {
+        setTimeout(() => { drawQuad(); drawPyth(); }, 50);
+      }
+    }
+
+    function renderDictionary(query = '') {
+      const container = document.getElementById('dict-list');
+      if (!container) return;
+      const q = query.trim().toLowerCase();
+      const filtered = DICT_TERMS.filter(t =>
+        !q || t.en.toLowerCase().includes(q) || t.te.includes(q) || t.def.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        const safeQ = query.trim().replace(/"/g, '&quot;');
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-6 text-center shadow-sm">
+            <p class="text-sm text-slate-600 mb-3">No built-in term matched "<b>${safeQ}</b>".</p>
+            <button id="btn-dict-ask" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+              Ask HAPPY to define "${safeQ}"
+            </button>
+          </div>
+        `;
+        const askBtn = document.getElementById('btn-dict-ask');
+        if (askBtn) {
+          askBtn.onclick = () => {
+            switchView('chat');
+            handleAsk(`Define the mathematics term "${query.trim()}" in simple English and Telugu with an example.`);
+          };
+        }
+        return;
+      }
+
+      container.innerHTML = filtered.map((t, i) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="font-extrabold text-slate-900 text-base">${t.en}</h4>
+              <button class="dict-speak text-xs px-2 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-600 font-bold" data-i="${i}" title="Read aloud">🔊</button>
+            </div>
+            <div class="text-xs font-bold text-blue-600 mb-2">${t.te}</div>
+            <p class="text-xs text-slate-600 leading-relaxed">${t.def}</p>
+          </div>
+          <button class="dict-ask mt-3 text-left text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline" data-en="${t.en}">
+            Ask HAPPY for more →
+          </button>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.dict-speak').forEach(btn => {
+        btn.onclick = () => {
+          const item = filtered[parseInt(btn.dataset.i, 10)];
+          speakText(`${item.en}. ${item.def}`);
+        };
+      });
+
+      container.querySelectorAll('.dict-ask').forEach(btn => {
+        btn.onclick = () => {
+          switchView('chat');
+          handleAsk(`Explain the term "${btn.dataset.en}" with examples in English and Telugu.`);
+        };
+      });
+    }
+
+    // ==========================================
+    // INIT & EVENT LISTENERS
+    // ==========================================
+    function initApp() {
+      if (window.__happyInitialized) return;
+      window.__happyInitialized = true;
+
+      // Preload browser voices so the Indian female voice is ready immediately
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }
+
+      resetChat();
+      renderChapters();
+      renderDictionary();
+
+      // Navigation tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.onclick = () => switchView(btn.dataset.view);
+      });
+
+      // Class selector
+      document.querySelectorAll('.cls-btn').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.cls-btn').forEach(b => b.classList.remove('seg-active'));
+          btn.classList.add('seg-active');
+          state.cls = btn.dataset.c;
+          document.getElementById('cls-label').textContent = state.cls ? `Class ${state.cls}` : 'Any Class';
+          renderChapters();
+          showToast(`Class set to ${state.cls || 'Any'}`);
+        };
+      });
+
+      // Language selector
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('seg-active'));
+          btn.classList.add('seg-active');
+          state.lang = btn.dataset.l;
+          const labels = { en: 'English', te: 'తెలుగు', bi: 'Bilingual' };
+          document.getElementById('lang-label').textContent = labels[state.lang];
+          showToast(`Language set to ${labels[state.lang]}`);
+        };
+      });
+
+      // Chat form
+      document.getElementById('chat-form').onsubmit = (e) => {
+        e.preventDefault();
+        handleAsk(document.getElementById('chat-input').value);
+      };
+
+      // Enter to submit
+      document.getElementById('chat-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          handleAsk(e.target.value);
+        }
+      });
+
+      document.getElementById('btn-new-chat').onclick = resetChat;
+
+      // Quick prompts
+      document.querySelectorAll('.quick-prompt').forEach(btn => {
+        btn.onclick = () => handleAsk(btn.textContent);
+      });
+
+      // Image Upload
+      document.getElementById('file-input').onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const dataUrl = ev.target.result;
+          const base64 = dataUrl.split(',')[1];
+          state.attachedImage = { mimeType: file.type, base64, dataUrl };
+          document.getElementById('img-preview').src = dataUrl;
+          document.getElementById('img-preview-bar').classList.remove('hidden');
+          document.getElementById('img-preview-bar').classList.add('flex');
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      };
+
+      document.getElementById('btn-remove-img').onclick = () => {
+        state.attachedImage = null;
+        document.getElementById('img-preview-bar').classList.add('hidden');
+        document.getElementById('img-preview-bar').classList.remove('flex');
+      };
+
+      // Voice Input (Speech Recognition)
+      document.getElementById('btn-mic').onclick = () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          showToast('Voice input is not supported in this browser.');
+          return;
+        }
+        const rec = new SR();
+        rec.lang = state.lang === 'te' ? 'te-IN' : 'en-IN';
+        showToast('Listening… speak your question.');
+        rec.onresult = (ev) => {
+          document.getElementById('chat-input').value = ev.results[0][0].transcript;
+        };
+        rec.onerror = () => showToast('Could not hear audio. Please try again.');
+        rec.start();
+      };
+
+      // Voice Controls
+      document.getElementById('v-mute').onclick = (e) => {
+        state.autoVoice = !state.autoVoice;
+        const btn = e.currentTarget;
+        if (state.autoVoice) {
+          btn.textContent = '🔊 Voice: ON';
+          btn.className = 'px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold border border-emerald-200 transition';
+          showToast('Voice turned ON');
+        } else {
+          stopAllVoice();
+          btn.textContent = '🔇 Muted';
+          btn.className = 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold border border-slate-300 transition';
+          showToast('Voice muted');
+        }
+      };
+      document.getElementById('v-rate').oninput = (e) => {
+        const rate = parseFloat(e.target.value);
+        document.getElementById('v-rate-val').textContent = `${rate.toFixed(1)}×`;
+        if (currentAudio) currentAudio.playbackRate = rate;
+      };
+      document.getElementById('v-stop').onclick = stopAllVoice;
+
+      // Visual Lab tabs & sliders
+      document.querySelectorAll('.lab-tab').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.lab-tab').forEach(b => {
+            b.classList.remove('tab-active');
+            b.classList.add('bg-slate-100', 'text-slate-700');
+          });
+          btn.classList.add('tab-active');
+          btn.classList.remove('bg-slate-100', 'text-slate-700');
+          document.getElementById('lab-quad').classList.toggle('hidden', btn.dataset.lab !== 'quad');
+          document.getElementById('lab-pyth').classList.toggle('hidden', btn.dataset.lab !== 'pyth');
+          drawQuad();
+          drawPyth();
+        };
+      });
+      ['sl-a', 'sl-b', 'sl-c'].forEach(id => document.getElementById(id).oninput = drawQuad);
+      ['sl-pa', 'sl-pb'].forEach(id => document.getElementById(id).oninput = drawPyth);
+
+      // Blackboard
+      document.getElementById('btn-board-go').onclick = loadBlackboard;
+      document.getElementById('b-prev').onclick = () => {
+        if (state.boardIdx > 0) { state.boardIdx--; renderBoardStep(); }
+      };
+      document.getElementById('b-next').onclick = () => {
+        if (state.boardIdx < state.boardSteps.length - 1) { state.boardIdx++; renderBoardStep(); }
+      };
+      document.getElementById('b-speak').onclick = () => {
+        if (state.boardSteps[state.boardIdx]) speakText(state.boardSteps[state.boardIdx]);
+      };
+
+      // Quiz
+      document.getElementById('btn-quiz-gen').onclick = generateQuiz;
+
+      // Dictionary search
+      document.getElementById('dict-search').oninput = (e) => renderDictionary(e.target.value);
+
+      // Floating HAPPY Mascot click -> jump to Ask HAPPY chat
+      const happyFab = document.getElementById('happy-fab');
+      if (happyFab) {
+        happyFab.onclick = () => {
+          switchView('chat');
+          const input = document.getElementById('chat-input');
+          if (input) input.focus();
+          showToast('Hi! I am HAPPY. Ask me any maths question!');
+        };
+      }
+
+      // Settings modal
+      const modal = document.getElementById('modal-settings');
+      document.getElementById('btn-settings').onclick = () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      };
+      document.getElementById('close-settings').onclick = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+      document.getElementById('save-settings').onclick = () => {
+        state.customInstruction = document.getElementById('custom-system').value.trim();
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        showToast('Preferences saved!');
+      };
+
+      window.addEventListener('resize', () => {
+        if (!document.getElementById('view-lab').classList.contains('hidden')) {
+          drawQuad();
+          drawPyth();
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
