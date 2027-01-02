@@ -79,6 +79,9 @@
             <button id="gridToggleBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 flex items-center gap-1.5 transition" title="Switch Background">
                 <i class="fa-solid fa-border-all text-slate-600"></i><span id="gridLabel" class="hidden sm:inline">Grid</span>
             </button>
+            <button id="expandBoardBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 flex items-center gap-1.5 transition" title="Add More Page Space">
+                <i class="fa-solid fa-up-right-and-down-left-from-center"></i><span class="hidden sm:inline">Expand</span>
+            </button>
             <button id="undoBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 transition" title="Undo (Ctrl+Z)">
                 <i class="fa-solid fa-rotate-left"></i>
             </button>
@@ -101,6 +104,7 @@
         <button data-tool="rect" class="tool-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0"><i class="fa-regular fa-square"></i>Rect</button>
         <button data-tool="text" class="tool-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-font"></i>Text</button>
         <button data-tool="move" class="tool-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-up-down-left-right"></i>Move</button>
+        <button data-tool="pan" class="tool-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0" title="Drag to scroll the board"><i class="fa-regular fa-hand"></i>Pan</button>
         <button data-tool="eraser" class="tool-btn px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-eraser"></i>Eraser</button>
 
         <div class="h-5 w-px bg-slate-200 mx-1 shrink-0"></div>
@@ -121,7 +125,8 @@
     </div>
 
     <!-- Main Canvas Area -->
-    <main id="canvasContainer" class="relative flex-1 w-full bg-white bg-grid overflow-hidden">
+    <main id="canvasContainer" class="relative flex-1 w-full bg-white bg-grid overflow-auto">
+        <div id="boardSurface" class="relative bg-grid" style="min-width: 100%; min-height: 100%;">
         <!-- Coordinate Axes Plane SVG (visible only in axes mode) -->
         <svg id="axesOverlay" class="hidden pointer-events-none absolute inset-0 w-full h-full z-0">
             <line id="xAxisLine" x1="0" y1="50%" x2="100%" y2="50%" stroke="#334155" stroke-width="2" />
@@ -193,6 +198,7 @@
                 <circle id="compassRing" cx="0" cy="0" r="84" fill="none" stroke="rgba(225,29,72,0.22)" stroke-width="1" stroke-dasharray="4 4" />
                 <path id="compassArcPreview" fill="none" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 3" />
             </svg>
+        </div>
         </div>
     </main>
 
@@ -274,6 +280,7 @@
         const canvas = document.getElementById('boardCanvas');
         const ctx = canvas.getContext('2d');
         const container = document.getElementById('canvasContainer');
+        const boardSurface = document.getElementById('boardSurface');
         const colorPicker = document.getElementById('colorPicker');
         const sizeSlider = document.getElementById('sizeSlider');
         const sizeVal = document.getElementById('sizeVal');
@@ -286,6 +293,12 @@
         let snapshot = null;
         let history = [];
         let voiceCursorY = 60;
+
+        // Multi-page expandable board dimensions
+        let boardWidth = 0;
+        let boardHeight = 0;
+        let isPanning = false;
+        let panStartX = 0, panStartY = 0, panScrollLeft = 0, panScrollTop = 0;
 
         // Move / Resize selection state
         let moveRect = null;
@@ -309,10 +322,39 @@
             toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
         }
 
+        function saveState() {
+            if (canvas.width <= 0 || canvas.height <= 0) return;
+            history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+            if (history.length > 30) history.shift();
+        }
+
+        function undo() {
+            commitMove();
+            if (history.length === 0) {
+                showToast('Nothing to undo', 'fa-rotate-left');
+                return;
+            }
+            const prev = history.pop();
+            ctx.putImageData(prev, 0, 0);
+            showToast('Undid last action', 'fa-rotate-left');
+        }
+
+        document.getElementById('undoBtn').addEventListener('click', undo);
+        window.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && document.activeElement !== textInput && document.activeElement !== document.getElementById('ocrResultText')) {
+                e.preventDefault();
+                undo();
+            }
+        });
+
         function resizeCanvas() {
             const temp = canvas.width > 0 && canvas.height > 0 ? ctx.getImageData(0, 0, canvas.width, canvas.height) : null;
-            canvas.width = container.clientWidth;
-            canvas.height = container.clientHeight;
+            boardWidth = Math.max(boardWidth, container.clientWidth);
+            boardHeight = Math.max(boardHeight, container.clientHeight);
+            boardSurface.style.width = `${boardWidth}px`;
+            boardSurface.style.height = `${boardHeight}px`;
+            canvas.width = boardWidth;
+            canvas.height = boardHeight;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             if (temp) ctx.putImageData(temp, 0, 0);
@@ -320,26 +362,19 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        function saveState() {
-            if (history.length > 25) history.shift();
-            history.push(canvas.toDataURL());
-        }
-
-        function undo() {
-            if (!history.length) return;
-            const img = new Image();
-            img.onload = () => {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.drawImage(img, 0, 0);
-            };
-            img.src = history.pop();
-        }
-        document.getElementById('undoBtn').addEventListener('click', undo);
-        window.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-                e.preventDefault();
-                undo();
-            }
+        document.getElementById('expandBoardBtn').addEventListener('click', () => {
+            saveState();
+            const temp = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            boardWidth = Math.max(boardWidth, container.clientWidth);
+            boardHeight += 800;
+            boardSurface.style.width = `${boardWidth}px`;
+            boardSurface.style.height = `${boardHeight}px`;
+            canvas.width = boardWidth;
+            canvas.height = boardHeight;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.putImageData(temp, 0, 0);
+            showToast(`Expanded board height to ${boardHeight}px`, 'fa-up-right-and-down-left-from-center');
         });
 
         // Stroke size label
@@ -355,7 +390,7 @@
                 currentTool = btn.dataset.tool;
                 activeStamp = null;
                 document.querySelectorAll('.stamp-btn').forEach(s => s.classList.remove('bg-indigo-600', 'text-white'));
-                canvas.style.cursor = currentTool === 'text' ? 'text' : currentTool === 'move' ? 'move' : 'crosshair';
+                canvas.style.cursor = currentTool === 'text' ? 'text' : currentTool === 'move' ? 'move' : currentTool === 'pan' ? 'grab' : 'crosshair';
             });
         });
 
@@ -392,8 +427,12 @@
             bgIdx = (bgIdx + 1) % bgModes.length;
             const mode = bgModes[bgIdx];
             container.classList.remove('bg-grid', 'bg-dots', 'bg-isometric', 'bg-axes');
+            boardSurface.classList.remove('bg-grid', 'bg-dots', 'bg-isometric', 'bg-axes');
             axesOverlay.classList.add('hidden');
-            if (mode !== 'blank') container.classList.add(`bg-${mode}`);
+            if (mode !== 'blank') {
+                container.classList.add(`bg-${mode}`);
+                boardSurface.classList.add(`bg-${mode}`);
+            }
             if (mode === 'axes') axesOverlay.classList.remove('hidden');
             document.getElementById('gridLabel').textContent = bgLabels[mode];
             showToast(`Background: ${bgLabels[mode]}`, 'fa-border-all');
@@ -434,6 +473,16 @@
         }
 
         function startDraw(e) {
+            if (currentTool === 'pan') {
+                const pt = e.touches ? e.touches[0] : e;
+                isPanning = true;
+                panStartX = pt.clientX;
+                panStartY = pt.clientY;
+                panScrollLeft = container.scrollLeft;
+                panScrollTop = container.scrollTop;
+                canvas.style.cursor = 'grabbing';
+                return;
+            }
             const { x, y } = getPos(e);
             if (currentTool === 'stamp' && activeStamp) {
                 saveState();
@@ -487,6 +536,13 @@
         }
 
         function draw(e) {
+            if (isPanning && currentTool === 'pan') {
+                e.preventDefault();
+                const pt = e.touches ? e.touches[0] : e;
+                container.scrollLeft = panScrollLeft - (pt.clientX - panStartX);
+                container.scrollTop = panScrollTop - (pt.clientY - panStartY);
+                return;
+            }
             const { x, y } = getPos(e);
             if (currentTool === 'move' && moveMode) {
                 if (moveMode === 'select') {
@@ -552,6 +608,11 @@
         }
 
         function stopDraw(e) {
+            if (isPanning) {
+                isPanning = false;
+                canvas.style.cursor = 'grab';
+                return;
+            }
             if (currentTool === 'move' && moveMode === 'select') {
                 const { x, y } = getPos(e.changedTouches ? e.changedTouches[0] : e);
                 const rx = Math.min(startX, x), ry = Math.min(startY, y);
